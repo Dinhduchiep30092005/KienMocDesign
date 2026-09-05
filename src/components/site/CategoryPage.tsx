@@ -14,7 +14,7 @@ export default function CategoryPage({ slug }: { slug: string }) {
 /** Mirrors the per-route <title>/<meta name="description"> the original server injects. */
 export function categoryMetadata(slug: string): Metadata {
   const category = getCategory(slug);
-  const title = "NUT Design | " + category.name.trim();
+  const title = "Kiến Mộc Design | " + category.name.trim();
   const description = category.description || category.name;
   return {
     title,
@@ -23,7 +23,7 @@ export function categoryMetadata(slug: string): Metadata {
       title,
       description,
       type: "website",
-      siteName: "NUT Design",
+      siteName: "Kiến Mộc Design",
       images: category.backgroundImg ? [category.backgroundImg] : undefined,
     },
     twitter: {

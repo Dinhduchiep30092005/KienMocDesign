@@ -4,8 +4,8 @@ import MainLayout from "@/components/site/layout/MainLayout";
 
 export const metadata: Metadata = {
   metadataBase: new URL("http://localhost:3000"),
-  title: "NUT Design",
-  description: "NUT Design - Sáng tạo những gì bạn muốn",
+  title: "Kiến Mộc Design",
+  description: "Kiến Mộc Design - Nội thất & Kiến trúc",
   icons: {
     icon: [
       { url: "/favicon.ico" },
