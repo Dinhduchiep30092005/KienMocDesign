@@ -10,7 +10,7 @@ import { useVueTransition } from "./useVueTransition";
 import { useScreen } from "@/lib/screen";
 
 const V = "data-v-3d049e95";
-export const LOGO_SRC = "/assets/logo_basic-DEnciplp.png";
+export const LOGO_SRC = "/assets/logo-kienmoc.png";
 
 /**
  * Port of HeaderComponent. Fixed, 120 px tall, `bg-dark-95` (rgba(8,8,8,.85)); it does not react to
@@ -79,7 +79,7 @@ export default function Header({ headerRef }: { headerRef?: React.Ref<HTMLElemen
               href="/"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...{ [V]: "" }} src={LOGO_SRC} alt="Logo NUT Design" className="img-logo" />
+              <img {...{ [V]: "" }} src={LOGO_SRC} alt="Logo Kiến Mộc Design" className="img-logo" />
             </Link>
             <div {...{ [V]: "" }} className="header__menu-right-pc flex justify-end">
               {right.map(navBtn)}

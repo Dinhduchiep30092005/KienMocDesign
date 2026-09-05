@@ -7,7 +7,7 @@ import QIcon from "../quasar/QIcon";
 import type { MenuEntry } from "./menu";
 
 const V = "data-v-ccd8944f";
-const LOGO_SRC = "/assets/logo_basic-DEnciplp.png";
+const LOGO_SRC = "/assets/logo-kienmoc.png";
 
 /**
  * Port of HeaderMobile (rendered below 1024 px). The Quasar QDrawer is reproduced with the class
@@ -43,7 +43,7 @@ export default function MobileHeader({ menu }: { menu: MenuEntry[] }) {
           href="/"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...{ [V]: "" }} src={LOGO_SRC} alt="Logo NUT Design" className="img-logo-sp" />
+          <img {...{ [V]: "" }} src={LOGO_SRC} alt="Logo Kiến Mộc Design" className="img-logo-sp" />
         </Link>
         <div {...{ [V]: "" }} className="header__menu-link-sp">
           <QBtn
@@ -90,7 +90,7 @@ export default function MobileHeader({ menu }: { menu: MenuEntry[] }) {
           </QBtn>
           <Link {...{ [V]: "" }} href="/" className="column items-center logo-scale text-underline-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...{ [V]: "" }} src={LOGO_SRC} alt="Logo NUT Design" className="img-logo-sp" />
+            <img {...{ [V]: "" }} src={LOGO_SRC} alt="Logo Kiến Mộc Design" className="img-logo-sp" />
           </Link>
           <div {...{ [V]: "" }} className="header__menu-link-sp" />
         </div>
