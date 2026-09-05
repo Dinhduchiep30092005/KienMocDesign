@@ -95,7 +95,7 @@ function ItemCard({
 }
 
 export default function StrengthsSection({
-  title = "Triết lý thiết kế của NUT Design",
+  title = "Triết lý thiết kế của Kiến Mộc Design",
   items = DEFAULT_ITEMS,
   backgroundImg = DEFAULT_NO_IMAGE,
   minHeight = 320,

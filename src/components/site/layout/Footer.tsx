@@ -39,7 +39,7 @@ export default function Footer() {
           <div {...{ [V]: "" }} className={"column " + (screen.ltMd ? "q-mb-xl q-pr-md" : "")}>
             <div {...{ [V]: "" }} className={"column justify-start " + (screen.ltMd ? "" : "q-pr-xl")}>
               <div {...{ [V]: "" }} className={headingClass}>
-                NUT Design
+                Kiến Mộc Design
               </div>
               {lines.map((line) => (
                 <div key={line.type} {...{ [V]: "" }} className="q-mb-sm">
@@ -59,7 +59,7 @@ export default function Footer() {
                 data-v={V}
               >
                 <QIcon name="map" className="on-left" data-v={V} />
-                <span className="block">NUT Design trên Google Map</span>
+                <span className="block">Kiến Mộc Design trên Google Map</span>
               </QBtn>
             </div>
           </div>
@@ -111,7 +111,7 @@ export default function Footer() {
             </div>
             <div {...{ [V]: "" }}>
               <p {...{ [V]: "" }} className="q-mb-none">
-                Đặt lịch hẹn trực tiếp tại showroom để được các KTS NUT Design tư vấn.
+                Đặt lịch hẹn trực tiếp tại showroom để được các KTS Kiến Mộc Design tư vấn.
               </p>
               <div {...{ [V]: "" }}>
                 <Link
@@ -216,7 +216,7 @@ export default function Footer() {
         </div>
       </div>
       <div {...{ [V]: "" }} className="border-top text-center q-py-md font-size-14">
-        2025 – Copyright by NUT Design
+        2025 – Copyright by Kiến Mộc Design
       </div>
     </footer>
   );

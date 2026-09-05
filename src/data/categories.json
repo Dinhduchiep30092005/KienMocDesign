@@ -58,8 +58,8 @@
    {
     "name": "IntroSection",
     "props": {
-     "content": "<div>NUT Design dần khẳng định mình là đơn vị Hàng đầu trong lĩnh vực nội thất kiến trúc Hiện đại. Chuyên cung cấp giải pháp thiết kế – thi công kiến trúc nội thất trọn gói, với mục tiêu mang đến những không gian sống hiện đại, tinh tế và bền vững cho mỗi gia đình.</div> ",
-     "title": "NUT Design - Sáng tạo những gì bạn muốn ",
+     "content": "<div>Kiến Mộc Design dần khẳng định mình là đơn vị Hàng đầu trong lĩnh vực nội thất kiến trúc Hiện đại. Chuyên cung cấp giải pháp thiết kế – thi công kiến trúc nội thất trọn gói, với mục tiêu mang đến những không gian sống hiện đại, tinh tế và bền vững cho mỗi gia đình.</div> ",
+     "title": "Kiến Mộc Design - Sáng tạo những gì bạn muốn ",
      "fontSizeTitle": "30"
     }
    },
@@ -113,7 +113,7 @@
    {
     "name": "IntroSection",
     "props": {
-     "content": "<div>Phong cách thiết kế NUT Design theo đuổi là HIện đại, tập trung vào sự chỉn chu trong từng chi tiết, sự bền vững trong vật liệu, và sự thoải mái dành cho gia chủ.Mỗi không gian đều được NUT thiết kế với sự cân bằng giữa thẩm mỹ và công năng, tối ưu hoá không gian và trải nghiệm sống và tạo nên giá trị bền vững cho gia chủ.</div> ",
+     "content": "<div>Phong cách thiết kế Kiến Mộc Design theo đuổi là HIện đại, tập trung vào sự chỉn chu trong từng chi tiết, sự bền vững trong vật liệu, và sự thoải mái dành cho gia chủ.Mỗi không gian đều được Kiến Mộc thiết kế với sự cân bằng giữa thẩm mỹ và công năng, tối ưu hoá không gian và trải nghiệm sống và tạo nên giá trị bền vững cho gia chủ.</div> ",
      "dark": true,
      "fontSizeTitle": "32",
      "title": "dấu ấn hiện đại "
@@ -195,7 +195,7 @@
    {
     "name": "ProjectSearch",
     "props": {
-     "content": "<p style=\"box-sizing: border-box;\">NUT Design mỗi một công trình mang phong cách cá nhân hóa riêng của gia chủ.</p>",
+     "content": "<p style=\"box-sizing: border-box;\">Kiến Mộc Design mỗi một công trình mang phong cách cá nhân hóa riêng của gia chủ.</p>",
      "perPage": "12",
      "title": "DỰ ÁN",
      "projects": [
@@ -297,7 +297,7 @@
    {
     "name": "BannerOverlay",
     "props": {
-     "content": "Giải pháp thiết kế thi công trọn gói của NUT Design mang lại cho khách hàng một quy trình hoàn chỉnh, đồng bộ và tối ưu không gian cuối cùng vừa đẹp, vừa tiện nghi và đúng với mong muốn ban đầu của gia chủ.",
+     "content": "Giải pháp thiết kế thi công trọn gói của Kiến Mộc Design mang lại cho khách hàng một quy trình hoàn chỉnh, đồng bộ và tối ưu không gian cuối cùng vừa đẹp, vừa tiện nghi và đúng với mong muốn ban đầu của gia chủ.",
      "title": "DỊCH VỤ",
      "image": "/files/25cfa8fe-afe9-4d42-aa5b-346313d6f82d.jpg"
     }
@@ -320,7 +320,7 @@
    {
     "name": "IntroSection",
     "props": {
-     "content": "<div><b>B1: Tư vấn Online – Thu thập thông tin ban đầu</b></div><div>NUT tiếp nhận yêu cầu từ khách hàng thông qua hình thức tư vấn online.</div><div>Chúng tôi thu thập đầy đủ thông tin quan trọng như:</div><div>- Diện tích căn hộ / khu đất</div><div>- Tên dự án</div><div>- Phong cách mong muốn</div><div>- Nhu cầu của từng phòng – từng thành viên</div><div>- Mức ngân sách dự kiến</div><div>Đây là bước giúp chúng tôi hiểu rõ đề bài trước khi đưa ra phương án phù hợp.</div><div><br></div><div><b>B2: Tư vấn trực tiếp &amp; Ký hợp đồng thiết kế</b></div><div>Dựa trên thông tin đã thu thập, NUT tiến hành buổi tư vấn trực tiếp để trao đổi thông nhất sâu hơn về:</div><div>- Phong cách thiết kế phù hợp</div><div>- Công năng cho từng không gian</div><div>- Thời gian thiết kế và thi công</div><div>Sau khi thống nhất, hai bên tiến hành ký Hợp đồng Thiết kế.</div><div><br></div><div><b>B3: Thiết kế công trình - Quy trình thiết kế bao gồm 3 giai đoạn:</b></div><div>&nbsp;- Khảo sát hiện trạng: Tiến hành khảo sát thực tế, lấy thông số, hình ảnh cần thiết cho thiết kế. Trao đổi hình ảnh định hướng phong cách.&nbsp;</div><div>- Thiết kế mặt bằng 2D (3–5 ngày): NUT lên phương án bố trí mặt bằng nội thất, tối ưu công năng và dòng di chuyển.</div><div>- Phối cảnh 3D &amp; Hồ sơ kỹ thuật: Dựng 3D mô phỏng trực quan không gian, chỉnh sửa theo mong muốn khách hàng (15–20 ngày)</div><div>Sau khi chốt 3D, tiến hành lập Hồ sơ kỹ thuật (chi tiết thi công cho từng hạng mục)</div><div><br></div><div><b>B4: Báo giá &amp; lựa chọn vật liêu&nbsp;</b></div><div>Dựa toàn bộ phối cảnh 3D &amp; bản vẽ kĩ thuật đã thống nhất. NUT đề xuất phương án thi công, vật liệu sử dụng phù hợp với mức đầu tư.&nbsp;</div><div>Khách hàng nhận báo giá chi tiết, trao đổi và thống nhất trước khi ký Hợp đồng Thi công.</div><div><br></div><div><b>B5: Thi công &amp; hoàn thiện&nbsp;</b></div><div>Đội ngũ NUT triển khai thi công các hạng mục theo hợp đồng, đảm bảo:</div><div>- Đúng tiến độ</div><div>- Đúng vật liệu</div><div>- Đúng tiêu chuẩn kỹ thuật</div><div>- Đúng thiết kế</div><div>Quá trình thi công được giám sát chặt chẽ nhằm đảm bảo chất lượng hoàn thiện cao nhất.</div><div><br></div><div><b>B6: Nghiệm thu&nbsp;</b></div><div>NUT phối hợp nghiệm thu với 3 bên: khách hàng – nhà thầu – đội ngũ giám sát của NUT.</div><div>Tất cả hạng mục được đối chiếu theo hồ sơ thiết kế, biện pháp thi công và vật liệu đã cam kết trong hợp đồng.</div><div><br></div><div><b>B7: Quyết toán &amp; thanh lý hợp đồng&nbsp;</b></div><div>Sau khi nghiệm thu hoàn tất và thống nhất toàn bộ hạng mục:</div><div>Khách hàng thanh toán theo giá trị quyết toán</div><div>NUT chuyển sang giai đoạn bảo hành – bảo trì theo chính sách cam kết</div>",
+     "content": "<div><b>B1: Tư vấn Online – Thu thập thông tin ban đầu</b></div><div>Kiến Mộc tiếp nhận yêu cầu từ khách hàng thông qua hình thức tư vấn online.</div><div>Chúng tôi thu thập đầy đủ thông tin quan trọng như:</div><div>- Diện tích căn hộ / khu đất</div><div>- Tên dự án</div><div>- Phong cách mong muốn</div><div>- Nhu cầu của từng phòng – từng thành viên</div><div>- Mức ngân sách dự kiến</div><div>Đây là bước giúp chúng tôi hiểu rõ đề bài trước khi đưa ra phương án phù hợp.</div><div><br></div><div><b>B2: Tư vấn trực tiếp &amp; Ký hợp đồng thiết kế</b></div><div>Dựa trên thông tin đã thu thập, Kiến Mộc tiến hành buổi tư vấn trực tiếp để trao đổi thông nhất sâu hơn về:</div><div>- Phong cách thiết kế phù hợp</div><div>- Công năng cho từng không gian</div><div>- Thời gian thiết kế và thi công</div><div>Sau khi thống nhất, hai bên tiến hành ký Hợp đồng Thiết kế.</div><div><br></div><div><b>B3: Thiết kế công trình - Quy trình thiết kế bao gồm 3 giai đoạn:</b></div><div>&nbsp;- Khảo sát hiện trạng: Tiến hành khảo sát thực tế, lấy thông số, hình ảnh cần thiết cho thiết kế. Trao đổi hình ảnh định hướng phong cách.&nbsp;</div><div>- Thiết kế mặt bằng 2D (3–5 ngày): Kiến Mộc lên phương án bố trí mặt bằng nội thất, tối ưu công năng và dòng di chuyển.</div><div>- Phối cảnh 3D &amp; Hồ sơ kỹ thuật: Dựng 3D mô phỏng trực quan không gian, chỉnh sửa theo mong muốn khách hàng (15–20 ngày)</div><div>Sau khi chốt 3D, tiến hành lập Hồ sơ kỹ thuật (chi tiết thi công cho từng hạng mục)</div><div><br></div><div><b>B4: Báo giá &amp; lựa chọn vật liêu&nbsp;</b></div><div>Dựa toàn bộ phối cảnh 3D &amp; bản vẽ kĩ thuật đã thống nhất. Kiến Mộc đề xuất phương án thi công, vật liệu sử dụng phù hợp với mức đầu tư.&nbsp;</div><div>Khách hàng nhận báo giá chi tiết, trao đổi và thống nhất trước khi ký Hợp đồng Thi công.</div><div><br></div><div><b>B5: Thi công &amp; hoàn thiện&nbsp;</b></div><div>Đội ngũ Kiến Mộc triển khai thi công các hạng mục theo hợp đồng, đảm bảo:</div><div>- Đúng tiến độ</div><div>- Đúng vật liệu</div><div>- Đúng tiêu chuẩn kỹ thuật</div><div>- Đúng thiết kế</div><div>Quá trình thi công được giám sát chặt chẽ nhằm đảm bảo chất lượng hoàn thiện cao nhất.</div><div><br></div><div><b>B6: Nghiệm thu&nbsp;</b></div><div>Kiến Mộc phối hợp nghiệm thu với 3 bên: khách hàng – nhà thầu – đội ngũ giám sát của Kiến Mộc.</div><div>Tất cả hạng mục được đối chiếu theo hồ sơ thiết kế, biện pháp thi công và vật liệu đã cam kết trong hợp đồng.</div><div><br></div><div><b>B7: Quyết toán &amp; thanh lý hợp đồng&nbsp;</b></div><div>Sau khi nghiệm thu hoàn tất và thống nhất toàn bộ hạng mục:</div><div>Khách hàng thanh toán theo giá trị quyết toán</div><div>Kiến Mộc chuyển sang giai đoạn bảo hành – bảo trì theo chính sách cam kết</div>",
      "title": "Quy trình làm việc"
     }
    },
@@ -371,7 +371,7 @@
    {
     "name": "BannerOverlay",
     "props": {
-     "content": "By NUT Design",
+     "content": "By Kiến Mộc Design",
      "title": "VIDEO DỰ ÁN THỰC TẾ",
      "image": "/files/57da7f27-e837-4b0c-a494-b15cb6790ed3.jpg"
     }
@@ -405,7 +405,7 @@
        "url": "https://www.youtube.com/embed/YS3r93m_WJE "
       },
       {
-       "name": "NUTDESIGN cùng NhaF khám Phá Căn Hộ Công Nghệ Đẹp Hơn 3D tại The Matrix One",
+       "name": "KIẾN MỘC DESIGN cùng NhaF khám Phá Căn Hộ Công Nghệ Đẹp Hơn 3D tại The Matrix One",
        "url": "https://www.youtube.com/embed/UsbOhB1ytBE "
       },
       {
@@ -437,7 +437,7 @@
        "url": "https://www.youtube.com/embed/Njp-GEvcWno "
       },
       {
-       "name": "NUTDESIGN cùng NhaF Trải Nghiệm Căn Hộ ''Thông Minh'' Tại Golden Land - 275 Nguyễn Trãi",
+       "name": "KIẾN MỘC DESIGN cùng NhaF Trải Nghiệm Căn Hộ ''Thông Minh'' Tại Golden Land - 275 Nguyễn Trãi",
        "url": "https://www.youtube.com/embed/s5KKkdVevDM?rel=0&modestbranding=1 "
       },
       {
@@ -483,7 +483,7 @@
    {
     "name": "BannerOverlay",
     "props": {
-     "content": "NUT Design",
+     "content": "Kiến Mộc Design",
      "title": "VỀ CHÚNG TÔI",
      "image": "/files/13134c30-983e-418e-8c40-46613c0a6072.jpg"
     }
@@ -491,14 +491,14 @@
    {
     "name": "IntroSection",
     "props": {
-     "content": "<div>NUT Design được thành lập vào năm 2021, xuất phát từ mong muốn tạo ra những không gian sống hiện đại, tinh tế và thật sự phù hợp với nhu cầu của từng gia đình. Trải qua từng công trình, NUT Design xây dựng cho mình vị thế là đơn vị thiết kế – thi công nội thất hiện đại uy tín hàng đầu miền Bắc, đặc biệt trong phân khúc căn hộ cao cấp, nhà phố và các không gian hiện đại. Mỗi dự án với chúng tôi không chỉ là một công trình, mà là một hành trình đồng hành cùng khách hàng để tạo nên: một không gian đẹp, tiện nghi, bền vững và giàu cảm xúc.</div><div><br></div> ",
+     "content": "<div>Kiến Mộc Design được thành lập vào năm 2021, xuất phát từ mong muốn tạo ra những không gian sống hiện đại, tinh tế và thật sự phù hợp với nhu cầu của từng gia đình. Trải qua từng công trình, Kiến Mộc Design xây dựng cho mình vị thế là đơn vị thiết kế – thi công nội thất hiện đại uy tín hàng đầu miền Bắc, đặc biệt trong phân khúc căn hộ cao cấp, nhà phố và các không gian hiện đại. Mỗi dự án với chúng tôi không chỉ là một công trình, mà là một hành trình đồng hành cùng khách hàng để tạo nên: một không gian đẹp, tiện nghi, bền vững và giàu cảm xúc.</div><div><br></div> ",
      "title": "Câu chuyện thương hiệu"
     }
    },
    {
     "name": "ImageContentSection",
     "props": {
-     "content": "<div>Chúng tôi đặt câu hỏi:</div><div>&nbsp;“Điều gì khiến một tổ ấm trở nên trọn vẹn?”</div><div>Từ câu hỏi đó, NUT Design ra đời với triết lý rõ ràng:</div><div>&nbsp;Thiết kế tốt phải bắt đầu từ sự lắng nghe và thấu hiểu. Chúng tôi lựa chọn hướng đến những giá trị bền vững.&nbsp;</div><div>Slogan “Sáng tạo những gì bạn muốn” là kim chỉ nam cho mọi dự án. Đại diện cho cam kết của NUT: Biến mong ước của khách hàng thành không gian sống lý tưởng, bằng sự sáng tạo, chuyên môn và sự tận tâm trong từng chi tiết.</div><div><br></div> ",
+     "content": "<div>Chúng tôi đặt câu hỏi:</div><div>&nbsp;“Điều gì khiến một tổ ấm trở nên trọn vẹn?”</div><div>Từ câu hỏi đó, Kiến Mộc Design ra đời với triết lý rõ ràng:</div><div>&nbsp;Thiết kế tốt phải bắt đầu từ sự lắng nghe và thấu hiểu. Chúng tôi lựa chọn hướng đến những giá trị bền vững.&nbsp;</div><div>Slogan “Sáng tạo những gì bạn muốn” là kim chỉ nam cho mọi dự án. Đại diện cho cam kết của Kiến Mộc: Biến mong ước của khách hàng thành không gian sống lý tưởng, bằng sự sáng tạo, chuyên môn và sự tận tâm trong từng chi tiết.</div><div><br></div> ",
      "title": "SÁNG TẠO NHỮNG GÌ BẠN MUỐN",
      "contentCenter": true,
      "image": "/files/a6442cee-0294-4a32-9962-754e871d0475.jpg"
@@ -507,7 +507,7 @@
    {
     "name": "ImageContentSection",
     "props": {
-     "content": "<div>NUT Design hướng đến trở thành một trong những đơn vị thiết kế – thi công kiến trúc nội thất hiện đại uy tín hàng đầu. Chúng tôi định hướng phát triển thành thương hiệu đi đầu trong việc thiết kế không gian hiện đại – chỉn chu – bền vững, tạo ra những tổ ấm có giá trị cao và trải nghiệm sống chất lượng cho khách hàng.</div><div><br></div> ",
+     "content": "<div>Kiến Mộc Design hướng đến trở thành một trong những đơn vị thiết kế – thi công kiến trúc nội thất hiện đại uy tín hàng đầu. Chúng tôi định hướng phát triển thành thương hiệu đi đầu trong việc thiết kế không gian hiện đại – chỉn chu – bền vững, tạo ra những tổ ấm có giá trị cao và trải nghiệm sống chất lượng cho khách hàng.</div><div><br></div> ",
      "reverse": true,
      "imagePosition": "right",
      "title": " Tầm nhìn",
@@ -518,7 +518,7 @@
    {
     "name": "ImageContentSection",
     "props": {
-     "content": "<div>Sứ mệnh của NUT Design là mang đến những giải pháp thiết kế – thi công nội thất hiện đại, tiện nghi và bền vững, đáp ứng trọn vẹn mong muốn của gia chủ. Chúng tôi tạo ra không gian sống không chỉ đẹp về hình thức, mà còn thật sự vận hành tốt, mang lại cảm xúc và giá trị lâu dài</div><div>NUT mong muốn được đồng hành cùng khách hàng để xây dựng một tổ ấm hiện đại và giàu trải nghiệm.</div><div><br></div> ",
+     "content": "<div>Sứ mệnh của Kiến Mộc Design là mang đến những giải pháp thiết kế – thi công nội thất hiện đại, tiện nghi và bền vững, đáp ứng trọn vẹn mong muốn của gia chủ. Chúng tôi tạo ra không gian sống không chỉ đẹp về hình thức, mà còn thật sự vận hành tốt, mang lại cảm xúc và giá trị lâu dài</div><div>Kiến Mộc mong muốn được đồng hành cùng khách hàng để xây dựng một tổ ấm hiện đại và giàu trải nghiệm.</div><div><br></div> ",
      "title": "Sứ mệnh",
      "contentCenter": true,
      "image": "/files/256f703d-1c55-4486-aa1b-f46533adf5d6.png"
@@ -527,7 +527,7 @@
    {
     "name": "ImageContentSection",
     "props": {
-     "content": "Tại NUT Design, khách hàng là trung tâm của mọi quyết định thiết kế. Chúng tôi bắt đầu bằng việc lắng nghe để thấu hiểu nhu cầu thật của gia chủ, từ đó phát triển giải pháp hiện đại, chỉn chu và bền vững. NUT cam kết đồng hành cùng khách hàng từ ý tưởng đến hoàn thiện, đảm bảo trải nghiệm minh bạch, chuyên nghiệp và chất lượng nhất. ",
+     "content": "Tại Kiến Mộc Design, khách hàng là trung tâm của mọi quyết định thiết kế. Chúng tôi bắt đầu bằng việc lắng nghe để thấu hiểu nhu cầu thật của gia chủ, từ đó phát triển giải pháp hiện đại, chỉn chu và bền vững. Kiến Mộc cam kết đồng hành cùng khách hàng từ ý tưởng đến hoàn thiện, đảm bảo trải nghiệm minh bạch, chuyên nghiệp và chất lượng nhất. ",
      "imagePosition": "right",
      "title": "Giá trị cốt lõi",
      "reverse": true,
@@ -606,7 +606,7 @@
    {
     "name": "BannerOverlay",
     "props": {
-     "content": "NUT DESIGN",
+     "content": "KIẾN MỘC DESIGN",
      "title": "LIÊN HỆ VỚI CHÚNG TÔI",
      "image": "/files/a1f70457-59e5-4229-b4bd-ccf9fbb2a4ee.jpg"
     }
@@ -1010,7 +1010,7 @@
    {
     "name": "BannerOverlay",
     "props": {
-     "content": "Giải pháp thiết kế thi công trọn gói của NUT Design mang lại cho khách hàng một quy trình hoàn chỉnh, đồng bộ và tối ưu không gian cuối cùng vừa đẹp, vừa tiện nghi và đúng với mong muốn ban đầu của gia chủ.",
+     "content": "Giải pháp thiết kế thi công trọn gói của Kiến Mộc Design mang lại cho khách hàng một quy trình hoàn chỉnh, đồng bộ và tối ưu không gian cuối cùng vừa đẹp, vừa tiện nghi và đúng với mong muốn ban đầu của gia chủ.",
      "image": "/files/6ea7ca5d-9d0d-4d07-8862-20ff718cc79c.jpg",
      "title": "DỊCH VỤ"
     }
@@ -1022,7 +1022,7 @@
    {
     "name": "IntroSection",
     "props": {
-     "content": "<div><b>B1: Tư vấn Online – Thu thập thông tin ban đầu</b></div><div>NUT tiếp nhận yêu cầu từ khách hàng thông qua hình thức tư vấn online.</div><div>Chúng tôi thu thập đầy đủ thông tin quan trọng như:</div><div>- Diện tích căn hộ / khu đất</div><div>- Tên dự án</div><div>- Phong cách mong muốn</div><div>- Nhu cầu của từng phòng – từng thành viên</div><div>- Mức ngân sách dự kiến</div><div>Đây là bước giúp chúng tôi hiểu rõ đề bài trước khi đưa ra phương án phù hợp.</div><div><br></div><div><div><b>B2: Tư vấn trực tiếp &amp; Ký hợp đồng thiết kế</b></div><div>Dựa trên thông tin đã thu thập, NUT tiến hành buổi tư vấn trực tiếp để trao đổi thông nhất sâu hơn về:</div><div>- Phong cách thiết kế phù hợp</div><div>- Công năng cho từng không gian</div><div>- Thời gian thiết kế và thi công</div><div>Sau khi thống nhất, hai bên tiến hành ký Hợp đồng Thiết kế.</div></div><div><br></div><div><div><b>B3: Thiết kế công trình - Quy trình thiết kế bao gồm 3 giai đoạn:</b></div><div>&nbsp;- Khảo sát hiện trạng: Tiến hành khảo sát thực tế, lấy thông số, hình ảnh cần thiết cho thiết kế. Trao đổi hình ảnh định hướng phong cách.&nbsp;</div><div>- Thiết kế mặt bằng 2D (3–5 ngày): NUT lên phương án bố trí mặt bằng nội thất, tối ưu công năng và dòng di chuyển.</div><div>- Phối cảnh 3D &amp; Hồ sơ kỹ thuật: Dựng 3D mô phỏng trực quan không gian, chỉnh sửa theo mong muốn khách hàng (15–20 ngày)</div><div>Sau khi chốt 3D, tiến hành lập Hồ sơ kỹ thuật (chi tiết thi công cho từng hạng mục)</div></div><div><br></div><div><div><b>B4: Báo giá &amp; lựa chọn vật liêu&nbsp;</b></div><div>Dựa toàn bộ phối cảnh 3D &amp; bản vẽ kĩ thuật đã thống nhất. NUT đề xuất phương án thi công, vật liệu sử dụng phù hợp với mức đầu tư.&nbsp;</div><div>Khách hàng nhận báo giá chi tiết, trao đổi và thống nhất trước khi ký Hợp đồng Thi công.</div></div><div><br></div><div><div><b>B5: Thi công &amp; hoàn thiện&nbsp;</b></div><div>Đội ngũ NUT triển khai thi công các hạng mục theo hợp đồng, đảm bảo:</div><div>- Đúng tiến độ</div><div>- Đúng vật liệu</div><div>- Đúng tiêu chuẩn kỹ thuật</div><div>- Đúng thiết kế</div><div>Quá trình thi công được giám sát chặt chẽ nhằm đảm bảo chất lượng hoàn thiện cao nhất.</div></div><div><br></div><div><div><b>B6: Nghiệm thu&nbsp;</b></div><div>NUT phối hợp nghiệm thu với 3 bên: khách hàng – nhà thầu – đội ngũ giám sát của NUT.</div><div>Tất cả hạng mục được đối chiếu theo hồ sơ thiết kế, biện pháp thi công và vật liệu đã cam kết trong hợp đồng.</div></div><div><br></div><div><div><b>B7: Quyết toán &amp; thanh lý hợp đồng&nbsp;</b></div><div>Sau khi nghiệm thu hoàn tất và thống nhất toàn bộ hạng mục:</div><div>Khách hàng thanh toán theo giá trị quyết toán</div><div>NUT chuyển sang giai đoạn bảo hành – bảo trì theo chính sách cam kết</div></div>",
+     "content": "<div><b>B1: Tư vấn Online – Thu thập thông tin ban đầu</b></div><div>Kiến Mộc tiếp nhận yêu cầu từ khách hàng thông qua hình thức tư vấn online.</div><div>Chúng tôi thu thập đầy đủ thông tin quan trọng như:</div><div>- Diện tích căn hộ / khu đất</div><div>- Tên dự án</div><div>- Phong cách mong muốn</div><div>- Nhu cầu của từng phòng – từng thành viên</div><div>- Mức ngân sách dự kiến</div><div>Đây là bước giúp chúng tôi hiểu rõ đề bài trước khi đưa ra phương án phù hợp.</div><div><br></div><div><div><b>B2: Tư vấn trực tiếp &amp; Ký hợp đồng thiết kế</b></div><div>Dựa trên thông tin đã thu thập, Kiến Mộc tiến hành buổi tư vấn trực tiếp để trao đổi thông nhất sâu hơn về:</div><div>- Phong cách thiết kế phù hợp</div><div>- Công năng cho từng không gian</div><div>- Thời gian thiết kế và thi công</div><div>Sau khi thống nhất, hai bên tiến hành ký Hợp đồng Thiết kế.</div></div><div><br></div><div><div><b>B3: Thiết kế công trình - Quy trình thiết kế bao gồm 3 giai đoạn:</b></div><div>&nbsp;- Khảo sát hiện trạng: Tiến hành khảo sát thực tế, lấy thông số, hình ảnh cần thiết cho thiết kế. Trao đổi hình ảnh định hướng phong cách.&nbsp;</div><div>- Thiết kế mặt bằng 2D (3–5 ngày): Kiến Mộc lên phương án bố trí mặt bằng nội thất, tối ưu công năng và dòng di chuyển.</div><div>- Phối cảnh 3D &amp; Hồ sơ kỹ thuật: Dựng 3D mô phỏng trực quan không gian, chỉnh sửa theo mong muốn khách hàng (15–20 ngày)</div><div>Sau khi chốt 3D, tiến hành lập Hồ sơ kỹ thuật (chi tiết thi công cho từng hạng mục)</div></div><div><br></div><div><div><b>B4: Báo giá &amp; lựa chọn vật liêu&nbsp;</b></div><div>Dựa toàn bộ phối cảnh 3D &amp; bản vẽ kĩ thuật đã thống nhất. Kiến Mộc đề xuất phương án thi công, vật liệu sử dụng phù hợp với mức đầu tư.&nbsp;</div><div>Khách hàng nhận báo giá chi tiết, trao đổi và thống nhất trước khi ký Hợp đồng Thi công.</div></div><div><br></div><div><div><b>B5: Thi công &amp; hoàn thiện&nbsp;</b></div><div>Đội ngũ Kiến Mộc triển khai thi công các hạng mục theo hợp đồng, đảm bảo:</div><div>- Đúng tiến độ</div><div>- Đúng vật liệu</div><div>- Đúng tiêu chuẩn kỹ thuật</div><div>- Đúng thiết kế</div><div>Quá trình thi công được giám sát chặt chẽ nhằm đảm bảo chất lượng hoàn thiện cao nhất.</div></div><div><br></div><div><div><b>B6: Nghiệm thu&nbsp;</b></div><div>Kiến Mộc phối hợp nghiệm thu với 3 bên: khách hàng – nhà thầu – đội ngũ giám sát của Kiến Mộc.</div><div>Tất cả hạng mục được đối chiếu theo hồ sơ thiết kế, biện pháp thi công và vật liệu đã cam kết trong hợp đồng.</div></div><div><br></div><div><div><b>B7: Quyết toán &amp; thanh lý hợp đồng&nbsp;</b></div><div>Sau khi nghiệm thu hoàn tất và thống nhất toàn bộ hạng mục:</div><div>Khách hàng thanh toán theo giá trị quyết toán</div><div>Kiến Mộc chuyển sang giai đoạn bảo hành – bảo trì theo chính sách cam kết</div></div>",
      "title": "Quy trình làm việc"
     }
    },
@@ -1073,7 +1073,7 @@
    {
     "name": "BannerOverlay",
     "props": {
-     "content": "NUT DESIGN",
+     "content": "KIẾN MỘC DESIGN",
      "title": "BẢO HÀNH VÀ BẢO TRÌ",
      "image": "/files/60fc5ff9-02a9-41ce-95d1-28d6cedff9d4.jpg"
     }
@@ -1081,8 +1081,8 @@
    {
     "name": "IntroSection",
     "props": {
-     "content": "<div><b>I. THỜI GIAN BẢO HÀNH</b></div><div>Mọi sản phẩm được cung cấp bởi NUT Design đều được bảo hành trong 12 tháng kể từ ngày nghiệm thu cuối của sản phẩm.</div><div><br></div><div><b>II. ĐIỀU KIỆN BẢO HÀNH</b></div><div>NUT Design sẽ bảo hành đối với các sản phẩm bị lỗi do nhà sản xuất, quá trình vận chuyển hoặc lỗi trong quá trình lắp đặt gây ra.</div><div>Sau khi hết thời hạn bảo hành, Đối với các sản phẩm được cung cấp bởi NUT Design, chúng tôi sẽ tiếp tục hỗ trợ khách hàng lắp đặt và sửa chữa tuy nhiên chi phí sẽ được tính dựa trên thực tế sửa chữa sản phẩm.</div><div><br></div><div><b>III. TRƯỜNG HỢP KHÔNG ÁP DỤNG CHÍNH SÁCH BẢO HÀNH</b></div><div>Đối với những sản phẩm bị hỏng hóc do lỗi người sử dụng như: Gãy, vỡ, trầy, biến dạng, sản phẩm bị thay đổi kết cấu, sản phẩm bị ngập nước, tác động hơi nước hoặc nhiệt độ cao. Tất cả trường hợp trên hoặc tương tự NUT Design vẫn sẽ hỗ trợ khách hàng sửa chữa tuy nhiên chi phí vật tư linh kiện thay thế khách hàng sẽ thanh toán.</div><div><br></div><div><b>VI. THỜI GIAN TRIỂN KHAI BẢO HÀNH</b></div><div>Trong vòng 24 tiếng kể từ khi nhận được yêu cầu của khách hàng, NUT Design sẽ cử chuyên viên kỹ thuật tới khảo sát thực tế và lên kế hoạch sửa chữa cụ thể với khách hàng.</div><div>Bất kỳ thắc mắc nào về quy trình bảo hành, xin vui lòng liên hệ hotline hoặc truy cập website của NUT Design để được tư vấn chi tiết. Chúng tôi cam kết mang lại trải nghiệm tốt nhất cho quý khách hàng và luôn sẵn lòng hỗ trợ trong mọi tình huống.</div>",
-     "title": "CHÍNH SÁCH BẢO HÀNH TẠI NUT Design "
+     "content": "<div><b>I. THỜI GIAN BẢO HÀNH</b></div><div>Mọi sản phẩm được cung cấp bởi Kiến Mộc Design đều được bảo hành trong 12 tháng kể từ ngày nghiệm thu cuối của sản phẩm.</div><div><br></div><div><b>II. ĐIỀU KIỆN BẢO HÀNH</b></div><div>Kiến Mộc Design sẽ bảo hành đối với các sản phẩm bị lỗi do nhà sản xuất, quá trình vận chuyển hoặc lỗi trong quá trình lắp đặt gây ra.</div><div>Sau khi hết thời hạn bảo hành, Đối với các sản phẩm được cung cấp bởi Kiến Mộc Design, chúng tôi sẽ tiếp tục hỗ trợ khách hàng lắp đặt và sửa chữa tuy nhiên chi phí sẽ được tính dựa trên thực tế sửa chữa sản phẩm.</div><div><br></div><div><b>III. TRƯỜNG HỢP KHÔNG ÁP DỤNG CHÍNH SÁCH BẢO HÀNH</b></div><div>Đối với những sản phẩm bị hỏng hóc do lỗi người sử dụng như: Gãy, vỡ, trầy, biến dạng, sản phẩm bị thay đổi kết cấu, sản phẩm bị ngập nước, tác động hơi nước hoặc nhiệt độ cao. Tất cả trường hợp trên hoặc tương tự Kiến Mộc Design vẫn sẽ hỗ trợ khách hàng sửa chữa tuy nhiên chi phí vật tư linh kiện thay thế khách hàng sẽ thanh toán.</div><div><br></div><div><b>VI. THỜI GIAN TRIỂN KHAI BẢO HÀNH</b></div><div>Trong vòng 24 tiếng kể từ khi nhận được yêu cầu của khách hàng, Kiến Mộc Design sẽ cử chuyên viên kỹ thuật tới khảo sát thực tế và lên kế hoạch sửa chữa cụ thể với khách hàng.</div><div>Bất kỳ thắc mắc nào về quy trình bảo hành, xin vui lòng liên hệ hotline hoặc truy cập website của Kiến Mộc Design để được tư vấn chi tiết. Chúng tôi cam kết mang lại trải nghiệm tốt nhất cho quý khách hàng và luôn sẵn lòng hỗ trợ trong mọi tình huống.</div>",
+     "title": "CHÍNH SÁCH BẢO HÀNH TẠI Kiến Mộc Design "
     }
    },
    {
@@ -1122,7 +1122,7 @@
    {
     "name": "IntroSection",
     "props": {
-     "content": "<div><b>Bước 1: Tiếp nhận &amp; xác nhận thông tin</b></div><div>Khách hàng thông báo vấn đề qua hotline hoặc các kênh hỗ trợ.</div><div>NUT xác nhận tình trạng sơ bộ và lên lịch kiểm tra.</div><div><br></div><div><div><b>Bước 2: Kiểm tra hiện trạng &amp; đề xuất phương án</b></div><div>Đội kỹ thuật đến công trình để kiểm tra trực tiếp, đánh giá nguyên nhân và mức độ ảnh hưởng.</div><div>Từ đó, NUT đề xuất lịch bảo trì và phương án xử lý phù hợp: điều chỉnh kỹ thuật – sửa chữa – thay thế (nếu cần)&nbsp;</div></div><div><b><br></b></div><div><div><b>Bước 3:&nbsp;Tiến hành bảo trì</b></div><div>Kỹ thuật viên thực hiện bảo trì theo đúng tiêu chuẩn kỹ thuật và vật liệu đã cam kết, đảm bảo an toàn và vệ sinh trong quá trình thi công.</div></div><div><br></div><div><div><b>Bước 4: Nghiệm thu &amp; cập nhật hồ sơ bảo trì</b></div><div>Khách hàng kiểm tra và xác nhận hạng mục đã được xử lý hoàn chỉnh.</div><div>NUT cập nhật hồ sơ để tiếp tục theo dõi và hỗ trợ trong các lần bảo trì tiếp theo.&nbsp;</div><div>Tùy từng loại công trình, NUT có thể: nhắc lịch bảo trì định kỳ (3 tháng / 6 tháng / 1 năm). Kiểm tra tổng thể công năng và độ ổn định của nội thất</div></div><div><br></div>",
+     "content": "<div><b>Bước 1: Tiếp nhận &amp; xác nhận thông tin</b></div><div>Khách hàng thông báo vấn đề qua hotline hoặc các kênh hỗ trợ.</div><div>Kiến Mộc xác nhận tình trạng sơ bộ và lên lịch kiểm tra.</div><div><br></div><div><div><b>Bước 2: Kiểm tra hiện trạng &amp; đề xuất phương án</b></div><div>Đội kỹ thuật đến công trình để kiểm tra trực tiếp, đánh giá nguyên nhân và mức độ ảnh hưởng.</div><div>Từ đó, Kiến Mộc đề xuất lịch bảo trì và phương án xử lý phù hợp: điều chỉnh kỹ thuật – sửa chữa – thay thế (nếu cần)&nbsp;</div></div><div><b><br></b></div><div><div><b>Bước 3:&nbsp;Tiến hành bảo trì</b></div><div>Kỹ thuật viên thực hiện bảo trì theo đúng tiêu chuẩn kỹ thuật và vật liệu đã cam kết, đảm bảo an toàn và vệ sinh trong quá trình thi công.</div></div><div><br></div><div><div><b>Bước 4: Nghiệm thu &amp; cập nhật hồ sơ bảo trì</b></div><div>Khách hàng kiểm tra và xác nhận hạng mục đã được xử lý hoàn chỉnh.</div><div>Kiến Mộc cập nhật hồ sơ để tiếp tục theo dõi và hỗ trợ trong các lần bảo trì tiếp theo.&nbsp;</div><div>Tùy từng loại công trình, Kiến Mộc có thể: nhắc lịch bảo trì định kỳ (3 tháng / 6 tháng / 1 năm). Kiểm tra tổng thể công năng và độ ổn định của nội thất</div></div><div><br></div>",
      "title": "Quy trình bảo hành - bảo trì  "
     }
    },
@@ -1146,7 +1146,7 @@
    {
     "name": "BannerOverlay",
     "props": {
-     "content": "NUT Design",
+     "content": "Kiến Mộc Design",
      "image": "/files/7d6da3b8-1b5e-4257-a3f9-a4ef72e73656.jpg",
      "title": "VỀ CHÚNG TÔI"
     }
@@ -1158,14 +1158,14 @@
    {
     "name": "IntroSection",
     "props": {
-     "content": "<div>NUT Design được thành lập vào năm 2021, xuất phát từ mong muốn tạo ra những không gian sống hiện đại, tinh tế và thật sự phù hợp với nhu cầu của từng gia đình. Trải qua từng công trình, NUT Design xây dựng cho mình vị thế là đơn vị thiết kế – thi công nội thất hiện đại uy tín hàng đầu miền Bắc, đặc biệt trong phân khúc căn hộ cao cấp, nhà phố và các không gian hiện đại. Mỗi dự án với chúng tôi không chỉ là một công trình, mà là một hành trình đồng hành cùng khách hàng để tạo nên: một không gian đẹp, tiện nghi, bền vững và giàu cảm xúc.</div><div><br></div>",
+     "content": "<div>Kiến Mộc Design được thành lập vào năm 2021, xuất phát từ mong muốn tạo ra những không gian sống hiện đại, tinh tế và thật sự phù hợp với nhu cầu của từng gia đình. Trải qua từng công trình, Kiến Mộc Design xây dựng cho mình vị thế là đơn vị thiết kế – thi công nội thất hiện đại uy tín hàng đầu miền Bắc, đặc biệt trong phân khúc căn hộ cao cấp, nhà phố và các không gian hiện đại. Mỗi dự án với chúng tôi không chỉ là một công trình, mà là một hành trình đồng hành cùng khách hàng để tạo nên: một không gian đẹp, tiện nghi, bền vững và giàu cảm xúc.</div><div><br></div>",
      "title": "Câu chuyện thương hiệu"
     }
    },
    {
     "name": "ImageContentSection",
     "props": {
-     "content": "<div>Chúng tôi đặt câu hỏi:</div><div>&nbsp;“Điều gì khiến một tổ ấm trở nên trọn vẹn?”</div><div>Từ câu hỏi đó, NUT Design ra đời với triết lý rõ ràng:</div><div>&nbsp;Thiết kế tốt phải bắt đầu từ sự lắng nghe và thấu hiểu. Chúng tôi lựa chọn hướng đến những giá trị bền vững.&nbsp;</div><div>Slogan “Sáng tạo những gì bạn muốn” là kim chỉ nam cho mọi dự án. Đại diện cho cam kết của NUT: Biến mong ước của khách hàng thành không gian sống lý tưởng, bằng sự sáng tạo, chuyên môn và sự tận tâm trong từng chi tiết.</div>",
+     "content": "<div>Chúng tôi đặt câu hỏi:</div><div>&nbsp;“Điều gì khiến một tổ ấm trở nên trọn vẹn?”</div><div>Từ câu hỏi đó, Kiến Mộc Design ra đời với triết lý rõ ràng:</div><div>&nbsp;Thiết kế tốt phải bắt đầu từ sự lắng nghe và thấu hiểu. Chúng tôi lựa chọn hướng đến những giá trị bền vững.&nbsp;</div><div>Slogan “Sáng tạo những gì bạn muốn” là kim chỉ nam cho mọi dự án. Đại diện cho cam kết của Kiến Mộc: Biến mong ước của khách hàng thành không gian sống lý tưởng, bằng sự sáng tạo, chuyên môn và sự tận tâm trong từng chi tiết.</div>",
      "imagePosition": "left",
      "title": "SÁNG TẠO NHỮNG GÌ BẠN MUỐN",
      "contentCenter": true,
@@ -1175,7 +1175,7 @@
    {
     "name": "ImageContentSection",
     "props": {
-     "content": "NUT Design hướng đến trở thành một trong những đơn vị thiết kế – thi công kiến trúc nội thất hiện đại uy tín hàng đầu. Chúng tôi định hướng phát triển thành thương hiệu đi đầu trong việc thiết kế không gian hiện đại – chỉn chu – bền vững, tạo ra những tổ ấm có giá trị cao và trải nghiệm sống chất lượng cho khách hàng.",
+     "content": "Kiến Mộc Design hướng đến trở thành một trong những đơn vị thiết kế – thi công kiến trúc nội thất hiện đại uy tín hàng đầu. Chúng tôi định hướng phát triển thành thương hiệu đi đầu trong việc thiết kế không gian hiện đại – chỉn chu – bền vững, tạo ra những tổ ấm có giá trị cao và trải nghiệm sống chất lượng cho khách hàng.",
      "imagePosition": "right",
      "title": "Tầm nhìn",
      "contentCenter": true,
@@ -1186,7 +1186,7 @@
    {
     "name": "ImageContentSection",
     "props": {
-     "content": "<div>Sứ mệnh của NUT Design là mang đến những giải pháp thiết kế – thi công nội thất hiện đại, tiện nghi và bền vững, đáp ứng trọn vẹn mong muốn của gia chủ. Chúng tôi tạo ra không gian sống không chỉ đẹp về hình thức, mà còn thật sự vận hành tốt, mang lại cảm xúc và giá trị lâu dài</div><div>NUT mong muốn được đồng hành cùng khách hàng để xây dựng một tổ ấm hiện đại và giàu trải nghiệm</div>",
+     "content": "<div>Sứ mệnh của Kiến Mộc Design là mang đến những giải pháp thiết kế – thi công nội thất hiện đại, tiện nghi và bền vững, đáp ứng trọn vẹn mong muốn của gia chủ. Chúng tôi tạo ra không gian sống không chỉ đẹp về hình thức, mà còn thật sự vận hành tốt, mang lại cảm xúc và giá trị lâu dài</div><div>Kiến Mộc mong muốn được đồng hành cùng khách hàng để xây dựng một tổ ấm hiện đại và giàu trải nghiệm</div>",
      "contentCenter": true,
      "title": "Sứ mệnh",
      "image": "/files/8f5657c6-83e9-412a-9d40-570728e73e43.png"
@@ -1195,7 +1195,7 @@
    {
     "name": "ImageContentSection",
     "props": {
-     "content": "Tại NUT Design, khách hàng là trung tâm của mọi quyết định thiết kế. Chúng tôi bắt đầu bằng việc lắng nghe để thấu hiểu nhu cầu thật của gia chủ, từ đó phát triển giải pháp hiện đại, chỉn chu và bền vững. NUT cam kết đồng hành cùng khách hàng từ ý tưởng đến hoàn thiện, đảm bảo trải nghiệm minh bạch, chuyên nghiệp và chất lượng nhất.",
+     "content": "Tại Kiến Mộc Design, khách hàng là trung tâm của mọi quyết định thiết kế. Chúng tôi bắt đầu bằng việc lắng nghe để thấu hiểu nhu cầu thật của gia chủ, từ đó phát triển giải pháp hiện đại, chỉn chu và bền vững. Kiến Mộc cam kết đồng hành cùng khách hàng từ ý tưởng đến hoàn thiện, đảm bảo trải nghiệm minh bạch, chuyên nghiệp và chất lượng nhất.",
      "imagePosition": "right",
      "title": "Giá trị cốt lõi",
      "contentCenter": true,
@@ -1231,7 +1231,7 @@
    {
     "name": "TeamArchitect",
     "props": {
-     "content": "<div>Đội ngũ kiến trúc sư của NUT Design là những người trẻ giàu chuyên môn, giàu cảm hứng và sở hữu tư duy thiết kế hiện đại. Chúng tôi làm việc dựa trên nền tảng lắng nghe và thấu hiểu, từ đó phát triển những giải pháp không chỉ đẹp về thẩm mỹ mà còn hiệu quả trong công năng và bền vững trong vận hành.&nbsp;</div><div><br></div><div>Tinh thần làm việc chỉn chu, trách nhiệm và sáng tạo giúp chúng tôi tạo dựng nên phong cách đặc trưng mang dấu ấn NUT Design: hiện đại, tinh gọn và giàu tính ứng dụng. Không ngừng học hỏi, cập nhật xu hướng và nâng cao chuyên môn, đội ngũ KTS NUT Design cam kết đồng hành cùng khách hàng trong suốt quá trình kiến tạo tổ ấm mang đến những không gian sống chất lượng, đúng mong muốn và có giá trị lâu dài cho mỗi gia đình.</div>",
+     "content": "<div>Đội ngũ kiến trúc sư của Kiến Mộc Design là những người trẻ giàu chuyên môn, giàu cảm hứng và sở hữu tư duy thiết kế hiện đại. Chúng tôi làm việc dựa trên nền tảng lắng nghe và thấu hiểu, từ đó phát triển những giải pháp không chỉ đẹp về thẩm mỹ mà còn hiệu quả trong công năng và bền vững trong vận hành.&nbsp;</div><div><br></div><div>Tinh thần làm việc chỉn chu, trách nhiệm và sáng tạo giúp chúng tôi tạo dựng nên phong cách đặc trưng mang dấu ấn Kiến Mộc Design: hiện đại, tinh gọn và giàu tính ứng dụng. Không ngừng học hỏi, cập nhật xu hướng và nâng cao chuyên môn, đội ngũ KTS Kiến Mộc Design cam kết đồng hành cùng khách hàng trong suốt quá trình kiến tạo tổ ấm mang đến những không gian sống chất lượng, đúng mong muốn và có giá trị lâu dài cho mỗi gia đình.</div>",
      "title": "Đội Ngũ Tâm huyết sáng tạo",
      "teams": [
       {
