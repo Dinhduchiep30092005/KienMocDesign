@@ -1,0 +1,7 @@
+.video-wrapper[data-v-2739319e]{position:relative;width:100%;padding-bottom:56.25%;background:#000;overflow:hidden}
+.video-placeholder[data-v-2739319e]{position:absolute;top:0;right:0;bottom:0;left:0;background-size:cover;background-position:center}
+.video-iframe[data-v-2739319e]{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;border:none}
+.block-video[data-v-2739319e]{display:grid;grid-template-columns:1fr 1fr;gap:50px 30px;padding:5% 5% 0%}
+.title[data-v-2739319e]{font-size:1.2rem}
+@media (max-width: 1024px){.title[data-v-2739319e]{font-size:1rem}}
+@media (max-width: 768px){.title[data-v-2739319e]{font-size:.875rem}.block-video[data-v-2739319e]{grid-template-columns:1fr;gap:20px}}

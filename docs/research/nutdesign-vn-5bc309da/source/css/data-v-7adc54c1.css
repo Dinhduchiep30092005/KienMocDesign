@@ -1,0 +1,18 @@
+.banner-box[data-v-7adc54c1]{width:100%;position:relative;overflow:hidden;transition:.5s}
+.banner-image[data-v-7adc54c1]{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.text-body1[data-v-7adc54c1]{line-height:1.8;max-width:600px}
+.overlay-custom[data-v-7adc54c1]{background-color:#0009}
+.news-box[data-v-7adc54c1]{padding:5%}
+.block-news[data-v-7adc54c1]{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:30px}
+.news-image-box[data-v-7adc54c1]{width:100%;height:320px;overflow:hidden;background:#eee}
+.news-image[data-v-7adc54c1]{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.link-custom:hover .news-image-box .news-image[data-v-7adc54c1],.news-image-box:hover .news-image[data-v-7adc54c1]{transform:scale(1.1)}
+.news-title[data-v-7adc54c1]{font-size:1.2rem}
+.search-container[data-v-7adc54c1]{margin-top:28px;width:100%;display:flex;justify-content:center}
+.search-form__container[data-v-7adc54c1]{position:relative;width:600px;max-width:90%}
+.search-form__input[data-v-7adc54c1]{width:100%;height:40px;padding-left:46px;padding-right:20px;border-radius:4px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:15px;-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);outline:none;transition:all .3s ease}
+.search-form__input[data-v-7adc54c1]::placeholder{color:#ffffffb3;font-weight:300}
+.search-form__input[data-v-7adc54c1]:focus{border-color:#fff}
+.search-form__icon[data-v-7adc54c1]{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:#fff;font-size:16px;opacity:.8;pointer-events:none;z-index:1}
+@media (max-width: 1024px){.block-news[data-v-7adc54c1]{grid-template-columns:repeat(2,1fr)}.news-image-box[data-v-7adc54c1]{height:220px}.news-title[data-v-7adc54c1]{font-size:1rem}}
+@media (max-width: 768px){.block-news[data-v-7adc54c1]{grid-template-columns:repeat(1,1fr);grid-gap:20px}.text-body1[data-v-7adc54c1]{font-size:.8rem}.search-form__container[data-v-7adc54c1]{width:100%}.search-form__input[data-v-7adc54c1]{height:46px;font-size:14px}}

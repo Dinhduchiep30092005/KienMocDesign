@@ -1,0 +1,918 @@
+[
+ {
+  "id": 1,
+  "name": "Vì sao gia đình trẻ ưu thích nội thất hiện đại tối giản?",
+  "description": "Tin tức - Vì sao gia đình trẻ ưu thích nội thất hiện đại tối giản?",
+  "slug": "tin-tuc/vi-sao-gia-dinh-tre-uu-thich-noi-that-hien-dai-toi-gian",
+  "backgroundImg": "/files/c6cebc96-bf3d-49fc-b9bc-9d6bc7ec66be.jpg",
+  "categoryId": 3,
+  "subCategoryIds": []
+ },
+ {
+  "id": 2,
+  "name": "Nội thất tối giản ấm (Warm Minimalism) – Tại sao được ưa chuộng?",
+  "description": "Tin tức - Nội thất tối giản ấm (Warm Minimalism) – Tại sao được ưa chuộng?",
+  "slug": "tin-tuc/noi-that-toi-gian-am-warm-minimalism-tai-sao-duoc-ua-chuong",
+  "backgroundImg": "/files/9f2c32c0-b5eb-49b4-a584-546d0b0dab4c.jpg",
+  "categoryId": 3,
+  "subCategoryIds": []
+ },
+ {
+  "id": 3,
+  "name": "Xu hướng nội thất hiện đại 2025",
+  "description": "Tin tức - Xu hướng nội thất hiện đại 2025",
+  "slug": "tin-tuc/xu-huong-noi-that-hien-dai-2025",
+  "backgroundImg": "/files/7758802f-6a97-4fb9-a46c-602deaf27114.png",
+  "categoryId": 3,
+  "subCategoryIds": []
+ },
+ {
+  "id": 4,
+  "name": "VINHOMES D'CAPITALE",
+  "description": "Dự án chung cư Vinhomes D'Capital ",
+  "slug": "du-an/vinhomes-dcapitale",
+  "backgroundImg": "/files/61bd889a-e93e-4029-8426-21af9739a7da.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 5,
+  "name": "HAN JARDIN",
+  "description": "Dự án HAN JARDIN",
+  "slug": "du-an/han-jardin",
+  "backgroundImg": "/files/76cabe7f-7d6f-4edd-ab3d-ad1155c613ee.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 6,
+  "name": "HAVEN PARK RESIDENCES - ECOPARK",
+  "description": "Dự án HAVENPARK - ECOPARK",
+  "slug": "du-an/haven-park-residences-ecopark",
+  "backgroundImg": "/files/17ca609a-f821-4242-809c-d7aa6f9b048c.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 7,
+  "name": "CT8 MỸ ĐÌNH",
+  "description": "Dự án CT8 Mỹ Đình",
+  "slug": "du-an/thiet-ke/ct8-my-dinh",
+  "backgroundImg": "/files/2508ce96-ad26-4db4-ae5a-9bb24cd913ae.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 8,
+  "name": "MULBERRY LANE ",
+  "description": "Dự án MULBERRY LANE - MỖ LAO",
+  "slug": "du-an/mulberry-lane",
+  "backgroundImg": "/files/9b224af0-b245-43a5-a1ae-07562490bd04.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 9,
+  "name": "THE PAVILION - Vinhomes Ocean Park ",
+  "description": "Dự án PAVILION",
+  "slug": "du-an/the-pavilion-vinhomes-ocean-park",
+  "backgroundImg": "/files/be64681f-e5dc-4453-8ee4-ae6698ed6511.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 10,
+  "name": "CIPUTRA VILLA I",
+  "description": "Dự án CIPUTRA VILLA",
+  "slug": "du-an/ciputra-villa-i",
+  "backgroundImg": "/files/76ce6573-766b-494c-af75-e254d0289941.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   13,
+   10
+  ]
+ },
+ {
+  "id": 11,
+  "name": "SAFIRA KHANG ĐIỀN",
+  "description": "Dự án SAFIRA KHANG ĐIỀN",
+  "slug": "du-an/safira-khang-dien",
+  "backgroundImg": "/files/049d89a3-ea39-4bb4-b3bb-47578e72492d.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 12,
+  "name": "THE SAPPHIRE 3 - Vinhomes Smart City",
+  "description": "Dự án SMART CITY ĐẬP THÔNG",
+  "slug": "du-an/the-sapphire-3-vinhomes-smart-city",
+  "backgroundImg": "/files/92011f62-74ee-4228-955a-717bcad0b7c9.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 13,
+  "name": "THE CANOPY RESIDENCES - VINHOMES SMART CITY ",
+  "description": "Dự án The Canopy , Vinhomes Smart City ",
+  "slug": "du-an/the-canopy-residences-vinhomes-smart-city",
+  "backgroundImg": "/files/5703d841-5cac-4741-97cd-f299e3192abc.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 14,
+  "name": "THE MATRIX ONE I ",
+  "description": "Dự án THE MATRIX ONE",
+  "slug": "du-an/the-matrix-one-i",
+  "backgroundImg": "/files/1a2cc3d1-3795-41ff-b998-1d83ac7a75f3.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 15,
+  "name": "TSQ MILLENNIUM",
+  "description": "Dự án TSQ - HÀ ĐÔNG ",
+  "slug": "du-an/tsq-millennium",
+  "backgroundImg": "/files/c6bc403b-4cbc-4f87-aa4f-48cbbef3c8cf.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 16,
+  "name": "THE MATRIX ONE III",
+  "description": "Dự án The Matrix One",
+  "slug": "du-an/the-matrix-one-iii",
+  "backgroundImg": "/files/dcca6f59-a8e0-41a5-83e7-fdf9ddd27ce2.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 17,
+  "name": "THE MATRIX ONE II",
+  "description": "Dự án The Matrix One",
+  "slug": "du-an/the-matrix-one-ii",
+  "backgroundImg": "/files/404d089f-75e1-4b28-82bc-40e7e5e94f78.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 18,
+  "name": "VINHOMES OCEAN PARK 3",
+  "description": "Dự án OCENPARK 3",
+  "slug": "du-an/vinhomes-ocean-park-3",
+  "backgroundImg": "/files/7a68a868-b96b-418e-9440-fa1a8d241d28.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   10,
+   13
+  ]
+ },
+ {
+  "id": 19,
+  "name": "SKY FOREST RESIDENCES ECOPARK II",
+  "description": "Dự án Sky Forest Residences Ecopark",
+  "slug": "du-an/thiet-ke/sky-forest-residences-ecopark-ii",
+  "backgroundImg": "/files/ff5bb56e-cada-498e-9baf-97a4b0fb61b7.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 20,
+  "name": "NHÀ PHỐ LONG BIÊN",
+  "description": "Dự án Nhà phố Long Biên ",
+  "slug": "du-an/nha-pho-long-bien",
+  "backgroundImg": "/files/0abb13af-1052-4b8b-9702-299be61a6b19.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   13
+  ]
+ },
+ {
+  "id": 21,
+  "name": "NHÀ PHỐ TÂY HỒ",
+  "description": "Dự án Nhà phố Tây Hồ ",
+  "slug": "du-an/nha-pho-tay-ho",
+  "backgroundImg": "/files/87a2b7fb-2a45-4a77-b199-e0d24e341ae9.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   13
+  ]
+ },
+ {
+  "id": 22,
+  "name": "GOLDSILK COMPLEX",
+  "description": "Dự án GOLDSILK",
+  "slug": "du-an/goldsilk-complex",
+  "backgroundImg": "/files/1a3637ef-7e78-436a-b669-21c6638277b0.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 23,
+  "name": "DUPLEX HERITAGE WEST LAKE",
+  "description": "Dự án Duplex Heritage West Lake ",
+  "slug": "du-an/duplex-heritage-west-lake",
+  "backgroundImg": "/files/8b9a1f15-2d7f-47aa-b7cb-5ef86dad958f.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14,
+   12
+  ]
+ },
+ {
+  "id": 25,
+  "name": "HH LINH ĐÀM",
+  "description": "Dự án Linh Đàm",
+  "slug": "du-an/hh-linh-dam",
+  "backgroundImg": "/files/d069ce26-37b3-45db-bdcf-98665037f852.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 26,
+  "name": "RAINBOW VĂN QUÁN",
+  "description": "Dự án Rainbow Văn Quán",
+  "slug": "du-an/rainbow-van-quan",
+  "backgroundImg": "/files/2568cdb9-9404-4f38-a155-0350df181cde.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   13,
+   9
+  ]
+ },
+ {
+  "id": 27,
+  "name": "DUPLEX LONG BIÊN",
+  "description": "Dự án Duplex Long Biên",
+  "slug": "du-an/thiet-ke/duplex-long-bien",
+  "backgroundImg": "/files/ebefb03d-551e-47f5-85ec-927539ac9cb4.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   14,
+   12
+  ]
+ },
+ {
+  "id": 28,
+  "name": "DUPLEX SUNSHINE GREEN ICONIC",
+  "description": "Dự án Duplex Sunshine Green Iconic",
+  "slug": "du-an/thiet-ke/duplex-sunshine-green-iconic",
+  "backgroundImg": "/files/6517b0a1-3b9b-4323-9dfb-d6e38551a9eb.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14,
+   12
+  ]
+ },
+ {
+  "id": 29,
+  "name": "VINHOMES D'CAPITAL ",
+  "description": "Dự án Vinhomes D'capital",
+  "slug": "du-an/thiet-ke/vinhomes-dcapital",
+  "backgroundImg": "/files/00a735f2-6f4a-400e-8cad-c47186dc3fc4.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 30,
+  "name": "SKY FOREST RESIDENCES - ECOPARK I",
+  "description": "Dự án Sky Forest Residences Ecopark",
+  "slug": "du-an/thiet-ke/sky-forest-residences-ecopark-i",
+  "backgroundImg": "/files/78a92ee9-f940-4677-bdb7-348d79e60add.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 31,
+  "name": "NHÀ PHỐ TÂY HỒ",
+  "description": "Dự án nhà phố Tây Hồ",
+  "slug": "du-an/thiet-ke/nha-pho-tay-ho",
+  "backgroundImg": "/files/dbf1dd6f-3c94-49f8-8de7-8523b2523aa3.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ },
+ {
+  "id": 32,
+  "name": "HAN JARDIN",
+  "description": "Dự án Han Jardin",
+  "slug": "du-an/thiet-ke/han-jardin",
+  "backgroundImg": "/files/82493784-96f2-480d-8236-a4d49eb6bac9.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 33,
+  "name": "GOLDSILK COMPLEX",
+  "description": "Dự án Goldsilk Complex",
+  "slug": "du-an/thiet-ke/goldsilk-complex",
+  "backgroundImg": "/files/96df331f-7774-4521-af58-fa00acd039bf.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 34,
+  "name": "GOLD TOWER",
+  "description": "Dự án Gold Tower",
+  "slug": "du-an/gold-tower",
+  "backgroundImg": "/files/9c873fc1-ea15-4a7e-ad93-f9cc46613965.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 35,
+  "name": "HDI - TÂY HỒ RESIDENCES ",
+  "description": "Dự án HDI - Tây Hồ Residences",
+  "slug": "du-an/thiet-ke/hdi-tay-ho-residences",
+  "backgroundImg": "/files/334ad01e-efc9-461d-84a4-4a71e994d30e.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 36,
+  "name": "THE MATRIX ONE II",
+  "description": "Dự án The Matrix One",
+  "slug": "du-an/thiet-ke/the-matrix-one-ii",
+  "backgroundImg": "/files/37bd993a-3a7c-409c-af1a-1f3d998ea973.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 37,
+  "name": "THE MATRIX ONE III",
+  "description": "Dự án The Matrix One ",
+  "slug": "du-an/the-matrix-one-3",
+  "backgroundImg": "/files/77303b2a-d36f-4e6e-84e9-aacd6289dfb8.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 38,
+  "name": "UDIC WESTLAKE",
+  "description": "Dự án Udic Westlake",
+  "slug": "du-an/thiet-ke/udic-westlake",
+  "backgroundImg": "/files/d0407878-a2f4-46c2-a54a-f667e35f62ae.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 39,
+  "name": "VIHA COMPLEX ",
+  "description": "Dự án Viha Complex",
+  "slug": "du-an/thiet-ke/viha-complex",
+  "backgroundImg": "/files/abc32af9-e7bc-49d6-908c-c42f5dddb7b7.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 40,
+  "name": "VINHOMES SKYLAKE",
+  "description": "Dự án Vinhomes Skylake",
+  "slug": "du-an/thiet-ke/vinhomes-skylake",
+  "backgroundImg": "/files/ce4d1e22-5d72-413d-91dc-552c36924abc.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 41,
+  "name": "HH LINH ĐÀM ",
+  "description": "Dự án chung cư LInh Đàm",
+  "slug": "du-an/thiet-ke/hh-linh-dam",
+  "backgroundImg": "/files/73b5e786-f99f-4f18-896e-88022c0904b6.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 42,
+  "name": "DUPLEX HAN JARDIN ",
+  "description": "Dự án Duplex Han Jardin",
+  "slug": "du-an/thiet-ke/duplex-han-jardin",
+  "backgroundImg": "/files/af885464-b805-4256-9f6a-587ce2bca324.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   12,
+   14
+  ]
+ },
+ {
+  "id": 43,
+  "name": "DUPLEX OSEN - ECOPARK",
+  "description": "Dự án Duplex Onsen - Ecopark",
+  "slug": "du-an/duplex-osen-ecopark",
+  "backgroundImg": "/files/d7ab5817-65ac-42ee-824d-f6d00de4a5ce.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   12,
+   9,
+   14
+  ]
+ },
+ {
+  "id": 44,
+  "name": "GOLD TOWER - HOÀNG HUY",
+  "description": "dự án chung cư Gold Tower",
+  "slug": "du-an/thiet-ke/gold-tower-hoang-huy",
+  "backgroundImg": "/files/574a8b73-a7ab-426b-a6b2-54848e6a08bc.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 45,
+  "name": "GREEN DIAMOND",
+  "description": "Dự án Green Diamond",
+  "slug": "du-an/thiet-ke/green-diamond",
+  "backgroundImg": "/files/05c9d979-aeaa-434f-880c-3ae9ba2bdb59.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 46,
+  "name": "LIỀN KỀ I - VINHOMES OCEAN PARK 3",
+  "description": "Dự án Liền kề Vinhomes Ocean Park 3 ",
+  "slug": "du-an/thiet-ke/lien-ke-i-vinhomes-ocean-park-3",
+  "backgroundImg": "/files/666dd46c-1582-4ca3-961a-03aad100af9f.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   10,
+   14
+  ]
+ },
+ {
+  "id": 47,
+  "name": "LIỀN KỀ II - VINHOMES OCEAN PARK 3",
+  "description": "Dự án Liền kề Vinhomes Ocean Park 3 ",
+  "slug": "du-an/thiet-ke/lien-ke-ii-vinhomes-ocean-park-3",
+  "backgroundImg": "/files/86e770fa-f531-41b6-9495-e75b8d293fbb.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   10,
+   14
+  ]
+ },
+ {
+  "id": 48,
+  "name": "PRAGON CẦU GIẤY",
+  "description": "dự án chung cư Paragon Cầu Giấy",
+  "slug": "du-an/thiet-ke/pragon-cau-giay",
+  "backgroundImg": "/files/1e00b0d3-b47c-44ce-bea9-526e2bb4ea2e.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 49,
+  "name": "THE PAVILION - VINHOMES OCEAN PARK",
+  "description": "Dự án Pavilion Vinhomes Ocean Park",
+  "slug": "du-an/thiet-ke/the-pavilion-vinhomes-ocean-park",
+  "backgroundImg": "/files/441ada61-6d69-4bb4-9b3c-33d29d3b6235.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 50,
+  "name": "R1 ROYAL CITY",
+  "description": "Dự án chung cư R1 Royal City ",
+  "slug": "du-an/r1-royal-city",
+  "backgroundImg": "/files/01b79949-d9aa-4801-baaa-68fab0fa3bfa.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 51,
+  "name": "S2.3 VINHOMES SMART CITY",
+  "description": "Dự án chung cư S2.3 Vinhomes Smart City",
+  "slug": "du-an/thiet-ke/s23-vinhomes-smart-city",
+  "backgroundImg": "/files/fc247f72-7c06-4d70-8430-efe684b63812.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 52,
+  "name": "THE TONKIN",
+  "description": "Dự án chung cư The Tonkin ",
+  "slug": "du-an/thiet-ke/the-tonkin",
+  "backgroundImg": "/files/ab3197d8-dabf-4ac6-96b9-8ef0e2af48eb.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 53,
+  "name": "THE ZEI MỸ ĐÌNH",
+  "description": "Dự án chung cư The Zei Mỹ Đình",
+  "slug": "du-an/thiet-ke/the-zei-my-dinh",
+  "backgroundImg": "/files/b6701dc7-4a2a-4a3f-85c2-58b2c6050f87.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 54,
+  "name": "THE ZEN PARK VINHOMES OCEAN PARK",
+  "description": "Dự án chung cư The Zen Vinhomes Ocean Park",
+  "slug": "du-an/thiet-ke/the-zen-park-vinhomes-ocean-park",
+  "backgroundImg": "/files/283b44e2-b02a-4128-9c68-46bdd206d077.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 55,
+  "name": "NHÀ PHỐ LONG BIÊN",
+  "description": "Dự án Nhà phố Long Biên",
+  "slug": "du-an/thiet-ke/nha-pho-long-bien",
+  "backgroundImg": "/files/1cfaa452-9197-4e1a-af5c-7fc6e0a28a87.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ },
+ {
+  "id": 56,
+  "name": "SKY FOREST RESIDENCES ECOPARK",
+  "description": "Dự án chung cư Sky Forest ecopark",
+  "slug": "du-an/sky-forest-residences-ecopark",
+  "backgroundImg": "/files/1f0277fe-7b06-4bd7-8550-157396680dd6.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 57,
+  "name": "GREEN DIAMOND I",
+  "description": "Dự án Green Diamond",
+  "slug": "du-an/thiet-ke/green-diamond-i",
+  "backgroundImg": "/files/4acbbcbb-c16e-41ef-8c36-3a08bd439d4f.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 58,
+  "name": "TUYỂN DỤNG THIẾT KẾ 3D & 2D",
+  "description": "TUYỂN DỤNG THIẾT KẾ 3D & 2D\nCác vị trí cần tuyển dụng như sau:\n1. Thiết kế concept 3D: 02\n✔Mức lương: Lương cứng + % dự án (đề xuất mức lương theo khả năng)\n✔Yêu cầu công việc:\n- Có kinh nghiệm triển khai concept kiến trúc/ nội thất 1-2 năm, am hiểu về vật liệu thực tế.\n- Tiếp nhận và triển khai các yêu cầu thiết kế về công trình, nhu cầu, phong cách từ giai đoạn thiết kế nội thất đến bản vẽ kỹ thuật thi công.\n- Triển khai công việc và cung cấp thông tin cho các bộ phận khác để thực hiện công trình.\n- Thành thạo: Office, Autocad, 3D max, Sketchup, Photoshop…\n2. Thiết kế kỹ thuật: 02\n✔Mức lương: Lương cứng + % dự án (đề xuất mức lương theo khả năng)\n✔Yêu cầu công việc:\n- Tiếp nhận file và bản vẽ 3D để triển khai bản vẽ kỹ thuật thi công.\n- Check kiểm hồ sơ đầu ra cùng phòng thi công, tham gia hỗ trợ phòng thi công giải quyết các vấn đề kỹ thuật tại công trình.\n- Làm việc với team thiết kế Concept để đưa ra giải pháp kỹ thuật tốt nhất đới với từng hạng mục và dự án.\n- Kiểm soát chất lượng, tiến độ bản vẽ của các dự án được giao.\n- Chủ động thực hiện công việc độc lập hoặc dưới sự hỗ trợ của quản lý để đảm bảo tiến độ và chất lượng theo đúng thiết kế.\n-------------------------------------------\n* QUYỀN LỢI:\n✅Được làm việc trong môi trường trẻ trung năng động.\n✅Được đóng bảo hiểm xã hội, lương tháng thứ 13, thưởng các ngày lễ, tết trong năm.\n✅Xét tăng lương theo định kỳ.\n----------------------------------------------------\n* HỒ SƠ ỨNG TUYỂN BAO GỒM:\n- CV + portfolio các sản phẩm/ dự án đã thực hiện.\n- Tiêu đề: |NUTDESIGN| – |Vị trí ứng tuyển| – |Họ và tên| - |Số điện thoại|\n- Ứng viên có thể ứng tuyển IB trực tiếp hoặc nộp hồ sơ về:\n* Email: nutdesignhanoi@gmail.com\n* Điện thoại liên hệ: 0971.361.613 - Mr. Tùng\n•Văn phòng làm việc: CTT2 - 4 Him Lam – Vạn Phúc – Hà Đông – Hà Nội.\nThời gian làm việc: 8h15h–17h45, nghỉ 2 thứ 7 cách tuần và các ngày chủ nhật.",
+  "slug": "tin-tuc/tuyen-dung-thiet-ke-3d-2d",
+  "backgroundImg": "/files/1ec397c0-f651-466b-a353-0d285741fb13.jpeg",
+  "categoryId": 3,
+  "subCategoryIds": []
+ },
+ {
+  "id": 59,
+  "name": "GOLDEN PALM",
+  "description": "Thiết kế chung cư Golden Palm",
+  "slug": "du-an/golden-palm-thiet-ke",
+  "backgroundImg": "/files/c2150313-a039-4e99-b108-c34a193d6695.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 60,
+  "name": "LUMIERE EVERGREEN",
+  "description": "Thiết kế Lumiere Evergreen",
+  "slug": "du-an/lumiere-evergreen-thiet-ke",
+  "backgroundImg": "/files/2d5775ed-4826-40fe-9f1e-8439d525a573.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 61,
+  "name": "NHÀ PHỐ NAM ĐỊNH",
+  "description": "thiet ke nha pho Nam Dinh",
+  "slug": "du-an/nha-pho-nam-dinh-thiet-ke",
+  "backgroundImg": "/files/015c3ba4-fd0c-4119-9fec-713e0c4817a2.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ },
+ {
+  "id": 62,
+  "name": "NHÀ PHỐ NINH BÌNH",
+  "description": "Thiet ke nha pho Ninh Binh",
+  "slug": "du-an/nha-pho-ninh-binh-thiet-ke",
+  "backgroundImg": "/files/0f547506-68de-42e4-a290-cc61b1089162.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ },
+ {
+  "id": 63,
+  "name": "NHÀ PHỐ VĨNH PHÚ",
+  "description": "Thiet ke nha pho Vinh Phu",
+  "slug": "du-an/nha-pho-vinh-phu",
+  "backgroundImg": "/files/93ccca57-54d9-4dde-aec5-fb0c83d380e6.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   14,
+   11
+  ]
+ },
+ {
+  "id": 64,
+  "name": "VINHOMES SKYLAKE ",
+  "description": "Dự án chung cư Vinhomes Skylake",
+  "slug": "du-an/vinhomes-skylake",
+  "backgroundImg": "/files/d7f106e0-6779-4ace-a981-62e6910caa18.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 65,
+  "name": "HDI TÂY HỒ",
+  "description": "Dự án chung cư HDI Tây Hồ ",
+  "slug": "du-an/hdi-tay-ho",
+  "backgroundImg": "/files/00f4a6ff-d774-485e-8a8f-fe00e4c6b651.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   13
+  ]
+ },
+ {
+  "id": 66,
+  "name": "GREEN DIAMOND II ",
+  "description": "Dự án chung cư Green Diamond ",
+  "slug": "du-an/green-diamond-ii-thiet-ke",
+  "backgroundImg": "/files/ab570363-4210-4fa2-8434-02de8bb428a8.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 67,
+  "name": "HANDICO COMPLEX",
+  "description": "dự án handico complex",
+  "slug": "du-an/handico-complex-thiet-ke",
+  "backgroundImg": "/files/566e1228-271c-4d79-b580-4b4e6da174e5.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 68,
+  "name": "NHÀ PHỐ HÀ TĨNH I",
+  "description": "Dự án nhà phố Hà Tĩnh ",
+  "slug": "du-an/nha-pho-ha-tinh-i-thiet-ke",
+  "backgroundImg": "/files/ce96d53e-2a2d-4d81-9541-e0dcb79615f6.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ },
+ {
+  "id": 69,
+  "name": "NHÀ PHỐ HÀ TĨNH II",
+  "description": "Dự án nhà phố Hà Tĩnh ",
+  "slug": "du-an/nha-pho-ha-tinh-ii",
+  "backgroundImg": "/files/22119f1d-2729-4d43-be86-1ad2af689b98.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ },
+ {
+  "id": 70,
+  "name": "ELLIPSE TOWER",
+  "description": "Dự án Ellipse Tower",
+  "slug": "du-an/ellipse-tower-thiet-ke",
+  "backgroundImg": "/files/04a9ffa6-9b64-4cd8-b8bb-769dbfe042ec.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 71,
+  "name": "THE MATRIX ONE IV",
+  "description": "dự án thiết kế The Matrix One",
+  "slug": "du-an/the-matrix-one-iv",
+  "backgroundImg": "/files/94159c4e-f6a8-418c-bb17-dd9f620f5f9f.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 72,
+  "name": "MASTERI",
+  "description": "Dự án Materise",
+  "slug": "du-an/masteri-thiet-ke",
+  "backgroundImg": "/files/e088d020-ae78-4795-bd04-77aeefcd7beb.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 73,
+  "name": "NHÀ PHỐ LONG BIÊN II",
+  "description": "Thiết kế nhà phố Long Biên",
+  "slug": "du-an/nha-pho-long-bien-ii-thiet-ke",
+  "backgroundImg": "/files/3955483a-c4c8-4de4-af57-f088768e0fb4.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ },
+ {
+  "id": 75,
+  "name": "LUMIÈRE EVERGREEN",
+  "description": "Dự án thiết kế Lumiere Evergreen",
+  "slug": "du-an/lumiere-evergreen-thiet-ke-II",
+  "backgroundImg": "/files/4f529fb1-5522-41d9-a350-5230f5a1b91d.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 76,
+  "name": "VIHA COMPLEX",
+  "description": "Dự án thiết kế Viha Complex",
+  "slug": "du-an/viha-complex-thiet-ke",
+  "backgroundImg": "/files/96988f04-3bcc-4845-a612-e255f77af402.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   9,
+   14
+  ]
+ },
+ {
+  "id": 77,
+  "name": "NHÀ PHỐ TÔ HIỆU ",
+  "description": "Thiết kế nhà phố Tô Hiệu",
+  "slug": "du-an/nha-pho-to-hieu-thiet-ke",
+  "backgroundImg": "/files/13cb64bf-56a3-42ef-b9d9-7d8a9084cf72.png",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ },
+ {
+  "id": 78,
+  "name": "NHÀ PHỐ HÀ ĐÔNG ",
+  "description": "Dự án thực tế nhà phố Hà Đông",
+  "slug": "du-an/nha-pho-ha-dong",
+  "backgroundImg": "/files/f3f3591e-62de-4b2e-9a9b-bf6ac834c30c.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   13,
+   11
+  ]
+ },
+ {
+  "id": 79,
+  "name": "VILLA HƯNG YÊN ",
+  "description": "Dự án thiết kế villa Hưng Yên",
+  "slug": "du-an/villa-hung-yen-thiet-ke",
+  "backgroundImg": "/files/4de08943-719b-4429-aa57-96f82ffb7a4f.jpg",
+  "categoryId": 5,
+  "subCategoryIds": [
+   11,
+   14
+  ]
+ }
+]

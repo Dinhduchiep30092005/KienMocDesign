@@ -1,0 +1,4 @@
+.banner-box[data-v-62698c0c]{width:100%;max-width:var(--banner-max-width);margin:0 auto;overflow:hidden}
+.image-container[data-v-62698c0c]{width:100%;max-height:var(--banner-max-height);overflow:hidden;position:relative}
+.banner-image[data-v-62698c0c]{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+@media (max-width: 768px){.description-box[data-v-62698c0c]{padding:0 16px}[data-v-62698c0c] .title-large{font-size:clamp(1.25rem,5vw,2rem)}}

@@ -1,0 +1,15 @@
+.team-architect[data-v-81456526]{padding:5%}
+.container[data-v-81456526]{max-width:1200px;margin:auto}
+.layout[data-v-81456526]{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;align-items:start}
+.content[data-v-81456526]{padding:0% 15%}
+.content .title[data-v-81456526]{margin-bottom:20px;letter-spacing:1px}
+.content .desc[data-v-81456526]{line-height:1.8}
+.teams[data-v-81456526]{display:grid;grid-template-columns:repeat(2,1fr);gap:25px}
+.team-card[data-v-81456526]{cursor:pointer}
+.image[data-v-81456526]{width:100%;height:280px;background-size:cover;background-position:center;transition:.3s;object-fit:cover}
+.image[data-v-81456526]:hover{scale:1.1}
+.info[data-v-81456526]{text-align:center;margin-top:12px}
+.name[data-v-81456526]{line-height:2em;letter-spacing:1px}
+.sub[data-v-81456526]{letter-spacing:1px}
+@media (max-width: 1024px){.layout[data-v-81456526]{grid-template-columns:1fr}.content[data-v-81456526]{padding:40px 10px}}
+@media (max-width: 768px){.teams[data-v-81456526]{grid-template-columns:1fr}}

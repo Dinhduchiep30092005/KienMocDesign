@@ -1,0 +1,5 @@
+.block-two-card[data-v-21540477]{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.image-box[data-v-21540477]{width:100%;height:500px;overflow:hidden;border-radius:0}
+.image[data-v-21540477]{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.image-box:hover .image[data-v-21540477]{transform:scale(1.05)}
+@media (max-width: 768px){.block-two-card[data-v-21540477]{grid-template-columns:1fr;gap:20px}}

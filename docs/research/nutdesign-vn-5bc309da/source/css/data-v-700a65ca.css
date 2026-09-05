@@ -1,0 +1,8 @@
+.block-three-card[data-v-700a65ca]{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.service-img-box[data-v-700a65ca]{width:100%;height:100%;overflow:hidden}
+@media (max-width: 1024px){.service-img-box[data-v-700a65ca]{max-height:270px}}
+@media (max-width: 768px){.block-three-card[data-v-700a65ca]{grid-template-columns:1fr}}
+.service-img[data-v-700a65ca]{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.service-img-box:hover .service-img[data-v-700a65ca]{transform:scale(1.05)}
+.service-title[data-v-700a65ca]{transition:all .3s}
+.service-title[data-v-700a65ca]:hover{opacity:.7}

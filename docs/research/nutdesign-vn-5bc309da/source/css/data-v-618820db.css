@@ -1,0 +1,8 @@
+.block-intro[data-v-618820db]{padding:80px 0}
+@media (max-width: 768px){.block-intro[data-v-618820db]{padding:40px 0}}
+.bg-dark-custom[data-v-618820db]{background-color:#2c2b2b!important}
+.content-html[data-v-618820db] img,.content-html[data-v-618820db] video,.content-html[data-v-618820db] iframe{max-width:100%;height:auto}
+.content-html[data-v-618820db] table{width:100%!important;max-width:100%;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.content-html[data-v-618820db] *{max-width:100%;box-sizing:border-box}
+.content-html[data-v-618820db] p,.content-html[data-v-618820db] div,.content-html[data-v-618820db] section{max-width:100%}
+.word-break[data-v-618820db]{overflow-wrap:anywhere;word-break:break-word}

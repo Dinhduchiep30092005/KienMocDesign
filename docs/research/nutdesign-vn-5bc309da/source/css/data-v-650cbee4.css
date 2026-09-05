@@ -1,0 +1,6 @@
+.bg-contact[data-v-650cbee4]{background-position:bottom center;background-size:cover;background-repeat:no-repeat}
+.background-overlay[data-v-650cbee4]{top:0;right:0;bottom:0;left:0;background-color:#161210;opacity:.8;transition:background .3s,border-radius .3s,opacity .3s;box-sizing:border-box}
+.mh-85[data-v-650cbee4]{min-height:85vh}
+.image-box[data-v-650cbee4]{height:100%}
+.block-image-contact[data-v-650cbee4]{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media (max-width: 768px){.block-image-contact[data-v-650cbee4]{grid-template-columns:1fr;gap:0px}}

@@ -1,0 +1,5 @@
+.bg-dark .input-contact[data-v-bcde9780]{background-color:#35312fad;color:#fff}
+.input-contact[data-v-bcde9780]{border-radius:0}
+textarea[data-v-bcde9780]:focus-visible,input[data-v-bcde9780]:focus-visible{outline:none!important}
+input[type=date][data-v-bcde9780],input[type=email][data-v-bcde9780],input[type=number][data-v-bcde9780],input[type=password][data-v-bcde9780],input[type=search][data-v-bcde9780],input[type=tel][data-v-bcde9780],input[type=text][data-v-bcde9780],input[type=url][data-v-bcde9780],select[data-v-bcde9780],textarea[data-v-bcde9780]{border:1px solid #666;border-radius:3px;padding:.5rem 1rem;transition:all .3s;width:100%}
+.custom-icon-send[data-v-bcde9780]{transform:rotate(-45deg)}

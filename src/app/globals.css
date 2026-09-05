@@ -1,0 +1,8 @@
+/*
+ * Ported verbatim from nutdesign.vn so the clone inherits the original cascade
+ * (Quasar 2 base + animate keyframes + Swiper + every scoped component rule).
+ * Tailwind is intentionally NOT imported: its preflight would fight Quasar's reset.
+ */
+@import "../styles/site.css";
+@import "../styles/layout.css";
+@import "../styles/dynamic-page.css";

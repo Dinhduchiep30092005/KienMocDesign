@@ -1,0 +1,9 @@
+.bazzo-strengths[data-v-17992931]{width:100%;padding:48px 0}
+.bg-overlay[data-v-17992931]{background:#0009}
+.item-card[data-v-17992931]{border-radius:14px;color:#111;transition:transform .18s ease,box-shadow .18s ease}
+.item-card .icon[data-v-17992931]{position:absolute;transform:translate(-50%,-50%);left:50%;top:50%;animation:4s ease-in-out 0s normal none infinite running chang-rotage-anim-1;transition:all .18s ease}
+.svg-wrap[data-v-17992931]{width:60px;height:60px;border-radius:16px;margin:0 auto;position:relative;display:inherit}
+.block-strengths[data-v-17992931]{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:50px}
+@media (max-width: 1024px){.svg-wrap[data-v-17992931]{width:50px;height:50px}}
+@media (max-width: 768px){.svg-wrap[data-v-17992931]{width:40px;height:40px}.block-strengths[data-v-17992931]{display:grid;grid-template-columns:repeat(1,1fr);grid-gap:20px}}
+.item-summary[data-v-17992931]{text-align:center;line-height:1.6}
