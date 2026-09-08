@@ -26,6 +26,16 @@
   --adm-bar-height: 48px;
 }
 
+/*
+ * The admin loads none of the vendored stylesheets, so it never inherits Quasar's reset either —
+ * which left the browser's default 8px body margin in place and the whole shell floating in from
+ * every edge. Scoping this to `body` is safe because Next only links this file on `/admin` routes;
+ * the clone's own pages load `globals.css` instead and never see it.
+ */
+body:has(> .adm) {
+  margin: 0;
+}
+
 .adm *,
 .adm *::before,
 .adm *::after {
@@ -76,9 +86,22 @@
   min-height: 100vh;
 }
 
+/*
+ * Pinned so the workspace scrolls under it, the way wp-admin's rail behaves.
+ *
+ * `align-self: start` is the part that makes it work: a grid item stretches to the row height by
+ * default, which leaves `position: sticky` no slack to stick within, so the rail would keep
+ * scrolling away with the content. Fixing the height at the viewport and letting the rail scroll
+ * internally covers the case where the nav is taller than a short window.
+ */
 .adm-rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
   display: flex;
+  height: 100vh;
   flex-direction: column;
+  overflow-y: auto;
   background: var(--adm-rail);
   color: var(--adm-rail-text);
 }
