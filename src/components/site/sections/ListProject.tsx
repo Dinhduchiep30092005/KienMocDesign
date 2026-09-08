@@ -8,7 +8,8 @@ import QIcon from "@/components/site/quasar/QIcon";
 import QImg from "@/components/site/quasar/QImg";
 import QPagination from "@/components/site/quasar/QPagination";
 import { useIntersectAnimate } from "@/components/site/IntersectAnimate";
-import { DEFAULT_NO_IMAGE, resolveItems } from "@/lib/content";
+import { DEFAULT_NO_IMAGE } from "@/lib/content";
+import { useResolveItems } from "@/components/site/ContentProvider";
 import { useScreen } from "@/lib/screen";
 
 /**
@@ -64,7 +65,8 @@ export default function ListProject({ projects = [], perPage = 6 }: ListProjectP
   const [page, setPage] = useState(1);
   const firstRender = useRef(true);
 
-  const resolved = useMemo(() => resolveItems(projects), [projects]);
+  const resolveItems = useResolveItems();
+  const resolved = useMemo(() => resolveItems(projects), [resolveItems, projects]);
 
   // The original's loadByIds resets the pager whenever the `projects` prop changes.
   const [seenProjects, setSeenProjects] = useState(projects);

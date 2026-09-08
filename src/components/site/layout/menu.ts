@@ -1,5 +1,5 @@
-import { categories } from "@/lib/content";
 import { categoryHref } from "@/lib/link";
+import type { ClientCategory } from "@/lib/types";
 
 /**
  * Port of HeaderComponent's `buildTree` + `mapMenu`:
@@ -30,7 +30,7 @@ function chunk(items: MenuLink[], parts = 3): MenuLink[][] {
   return out;
 }
 
-export function buildMenu(): MenuEntry[] {
+export function buildMenu(categories: ClientCategory[]): MenuEntry[] {
   const roots = categories
     .filter((c) => !c.parentId)
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));

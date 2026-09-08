@@ -1,25 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import QBtn from "@/components/site/quasar/QBtn";
 import QIcon from "@/components/site/quasar/QIcon";
 import { useIntersectAnimate } from "@/components/site/IntersectAnimate";
 import { useVueTransition } from "@/components/site/layout/useVueTransition";
-import { categories } from "@/lib/content";
+import { useCategories } from "@/components/site/ContentProvider";
 
 const V = "data-v-cd40af63";
 
 /** Quasar's QDialog `transitionDuration` default. */
 const TRANSITION_MS = 300;
-
-/**
- * The original fetched every category and kept the children of the one whose slug is `du-an`.
- * The clone reads the same list out of the snapshotted CMS payload, synchronously.
- */
-const DU_AN = categories.find((c) => c.slug === "du-an");
-const FILTER_ITEMS = DU_AN ? categories.filter((c) => c.parentId === DU_AN.id) : [];
 
 /**
  * Port of the original `ProjectFilter.vue` — the "Lọc dự án" button that ProjectSearch renders
@@ -38,6 +31,13 @@ const FILTER_ITEMS = DU_AN ? categories.filter((c) => c.parentId === DU_AN.id) :
 export default function ProjectFilterDialog() {
   const sectionRef = useIntersectAnimate<HTMLElement>("fadeInRight");
   const [open, setOpen] = useState(false);
+  const categories = useCategories();
+
+  // The original fetched every category and kept the children of the one whose slug is `du-an`.
+  const filterItems = useMemo(() => {
+    const root = categories.find((c) => c.slug === "du-an");
+    return root ? categories.filter((c) => c.parentId === root.id) : [];
+  }, [categories]);
 
   const inner = useVueTransition(
     open ? "q-transition--slide-up" : "q-transition--slide-down",
@@ -121,7 +121,7 @@ export default function ProjectFilterDialog() {
               </div>
               <div {...{ [V]: "" }} className="elementor-container q-mx-auto">
                 <div {...{ [V]: "" }} className="row q-col-gutter-md">
-                  {FILTER_ITEMS.map((item) => (
+                  {filterItems.map((item) => (
                     <div {...{ [V]: "" }} className="col-12 col-md-3" key={item.id}>
                       <Link
                         {...{ [V]: "" }}

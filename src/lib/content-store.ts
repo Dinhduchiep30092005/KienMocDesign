@@ -1,0 +1,152 @@
+import "server-only";
+
+import { readFile, stat } from "node:fs/promises";
+import path from "node:path";
+
+import type {
+  Category,
+  ClientContent,
+  ContactInfo,
+  ContentSnapshot,
+  Post,
+} from "./types";
+
+/**
+ * Runtime access to the CMS snapshot that used to be `import`ed straight from `src/data/*.json`.
+ *
+ * The static imports were inlined into the build, so an edit only showed up after `next build`.
+ * These readers hit the filesystem on demand instead, which is what lets `/admin` write a JSON file
+ * and have the change appear on the public site after a `revalidatePath` — no rebuild.
+ *
+ * Public routes stay statically prerendered: `fs` reads are not `fetch`, so Next still renders them
+ * at build time and serves the cached HTML until something revalidates the path.
+ *
+ * Every path here is built from a literal `<cwd>/src/data` prefix, and deliberately so. Turbopack
+ * traces filesystem access statically; hand it a path it cannot resolve — a helper's return value,
+ * a directory from an env var — and it stops tracing and copies the whole project into the server
+ * output, `public/files` and its 93 MB included. Relocating the store (a mounted volume that a
+ * redeploy cannot clobber) is one of the options Task 05 weighs; whichever it picks has to keep
+ * this prefix analysable, or opt the reads out of tracing on purpose.
+ */
+
+export const CONTENT_FILES = {
+  categories: "categories.json",
+  posts: "posts.json",
+  contact: "contact.json",
+} as const;
+
+export type ContentFile = keyof typeof CONTENT_FILES;
+
+/** Where a content file lives on disk. For writers (Task 05); the readers below inline this. */
+export function contentFilePath(file: ContentFile): string {
+  return path.join(process.cwd(), "src", "data", CONTENT_FILES[file]);
+}
+
+const FILES = Object.keys(CONTENT_FILES) as ContentFile[];
+
+/**
+ * In-memory cache keyed on the three files' mtime+size. A stale entry is dropped the moment any
+ * file changes on disk, so an out-of-band edit (git pull, a hand-edited JSON, a future admin write)
+ * is picked up without a restart, while repeated reads inside one render cost three `stat` calls.
+ */
+let cached: { stamp: string; snapshot: ContentSnapshot } | null = null;
+let inflight: Promise<ContentSnapshot> | null = null;
+
+// These repeat the `path.join` instead of calling `contentFilePath`: the tracer only inspects the
+// expression passed to the fs call itself, so the prefix has to be literal at the call site.
+function statFile(file: ContentFile) {
+  return stat(path.join(process.cwd(), "src", "data", CONTENT_FILES[file]));
+}
+
+function readFileText(file: ContentFile) {
+  return readFile(path.join(process.cwd(), "src", "data", CONTENT_FILES[file]), "utf8");
+}
+
+async function currentStamp(): Promise<string> {
+  const stats = await Promise.all(FILES.map(statFile));
+  return stats.map((s) => `${s.mtimeMs}:${s.size}`).join("|");
+}
+
+async function readJson<T>(file: ContentFile): Promise<T> {
+  return JSON.parse(await readFileText(file)) as T;
+}
+
+async function load(): Promise<ContentSnapshot> {
+  const [categories, posts, contact] = await Promise.all([
+    readJson<Category[]>("categories"),
+    readJson<Post[]>("posts"),
+    readJson<{ data: ContactInfo[] }>("contact"),
+  ]);
+  return { categories, posts, contactInfo: contact.data };
+}
+
+export async function getContent(): Promise<ContentSnapshot> {
+  const stamp = await currentStamp();
+  if (cached && cached.stamp === stamp) return cached.snapshot;
+
+  // Collapse concurrent misses so a cold cache reads each file once, not once per caller.
+  if (!inflight) {
+    inflight = load()
+      .then((snapshot) => {
+        cached = { stamp, snapshot };
+        return snapshot;
+      })
+      .finally(() => {
+        inflight = null;
+      });
+  }
+  return inflight;
+}
+
+/** Drop the cache explicitly — used right after an admin write, before `revalidatePath`. */
+export function invalidateContentCache(): void {
+  cached = null;
+}
+
+export async function getCategories(): Promise<Category[]> {
+  return (await getContent()).categories;
+}
+
+export async function getPosts(): Promise<Post[]> {
+  return (await getContent()).posts;
+}
+
+export async function getContactInfo(): Promise<ContactInfo[]> {
+  return (await getContent()).contactInfo;
+}
+
+export async function findCategory(slug: string): Promise<Category | undefined> {
+  return (await getCategories()).find((c) => c.slug === slug);
+}
+
+/** Port of the old `getCategory`: an unknown slug is a build-time mistake, so it still throws. */
+export async function getCategory(slug: string): Promise<Category> {
+  const found = await findCategory(slug);
+  if (!found) throw new Error("Unknown category slug: " + slug);
+  return found;
+}
+
+/**
+ * The trimmed snapshot handed to `ContentProvider`. Category `body` arrays are dropped: they are
+ * page content that only ever renders on the server, and they are most of `categories.json`.
+ */
+export async function getClientContent(): Promise<ClientContent> {
+  const { categories, posts, contactInfo } = await getContent();
+  return {
+    // Picked field by field rather than spread-minus-`body`, so a field added to the CMS payload
+    // later cannot silently start shipping to the browser.
+    categories: categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description,
+      slug: c.slug,
+      backgroundImg: c.backgroundImg,
+      isDisplay: c.isDisplay,
+      align: c.align,
+      sortOrder: c.sortOrder,
+      parentId: c.parentId,
+    })),
+    posts,
+    contactInfo,
+  };
+}

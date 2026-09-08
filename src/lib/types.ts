@@ -42,3 +42,23 @@ export type ListItem = {
   slug: string;
   backgroundImg?: string;
 };
+
+/** The whole CMS snapshot as read from disk at runtime. */
+export type ContentSnapshot = {
+  categories: Category[];
+  posts: Post[];
+  contactInfo: ContactInfo[];
+};
+
+/**
+ * What the client bundle actually needs. `body` is stripped: it is the page content, rendered on
+ * the server, and it is by far the biggest part of `categories.json`. The client only ever reads
+ * category *card* fields (menu tree, project filter), so shipping bodies would be dead weight.
+ */
+export type ClientCategory = Omit<Category, "body">;
+
+export type ClientContent = {
+  categories: ClientCategory[];
+  posts: Post[];
+  contactInfo: ContactInfo[];
+};

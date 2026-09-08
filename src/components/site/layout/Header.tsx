@@ -8,6 +8,7 @@ import MobileHeader from "./MobileHeader";
 import { buildMenu, SIDE_RIGHT, type MenuEntry } from "./menu";
 import { useVueTransition } from "./useVueTransition";
 import { useScreen } from "@/lib/screen";
+import { useCategories } from "../ContentProvider";
 
 const V = "data-v-3d049e95";
 export const LOGO_SRC = "/assets/logo-kienmoc.png";
@@ -18,7 +19,8 @@ export const LOGO_SRC = "/assets/logo-kienmoc.png";
  * panel; leaving it closes after 250 ms, exactly as the original's timeout.
  */
 export default function Header({ headerRef }: { headerRef?: React.Ref<HTMLElement> }) {
-  const menu = buildMenu();
+  const categories = useCategories();
+  const menu = buildMenu(categories);
   const screen = useScreen();
   const [openKey, setOpenKey] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

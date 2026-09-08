@@ -1,18 +1,13 @@
-import categoriesData from "@/data/categories.json";
-import postsData from "@/data/posts.json";
-import contactData from "@/data/contact.json";
-import type { Category, ContactInfo, ListItem, Post } from "./types";
+import type { ListItem, Post, ClientCategory } from "./types";
 
 /**
- * Snapshots of nutdesign.vn's public CMS API, taken at clone time:
- *   GET /api/public/category          -> categories.json (body[] already JSON-parsed)
- *   GET /api/public/service/detail?id -> posts.json      (card fields only)
- *   GET /api/public/contact-info      -> contact.json
- * The clone never calls the live site.
+ * Constants and pure helpers shared by server and client code.
+ *
+ * The actual CMS payloads used to be `import`ed here from `src/data/*.json`, which baked them into
+ * the build. They now live in `content-store.ts` (server, reads from disk at runtime) and reach
+ * client components through `ContentProvider`. Keep this module free of `node:` imports — half the
+ * section components are `"use client"` and import from it.
  */
-export const categories = categoriesData as unknown as Category[];
-export const posts = postsData as unknown as Post[];
-export const contactInfo = (contactData as { data: ContactInfo[] }).data;
 
 export const CONTACT_TYPE = {
   email: 0,
@@ -27,18 +22,18 @@ export const DEFAULT_MAP_URL =
 
 export const DEFAULT_NO_IMAGE = "/assets/defaultNoImage_large-DToltCLk.png";
 
-export function getCategory(slug: string): Category {
-  const found = categories.find((c) => c.slug === slug);
-  if (!found) throw new Error("Unknown category slug: " + slug);
-  return found;
-}
+/** The two lists `resolveItems` looks ids up in. */
+export type ItemSource = {
+  posts: Pick<Post, "id" | "name" | "slug" | "backgroundImg">[];
+  categories: Pick<ClientCategory, "id" | "name" | "slug" | "backgroundImg">[];
+};
 
 /**
  * Port of the shared `loadByIds` used by ProjectSearch / ListProject / NewsList: ids arrive as
  * "post-<id>" or "cat-<id>" strings and resolve, in the given order, against posts or categories.
  * An array of plain objects is passed through untouched, same as the original.
  */
-export function resolveItems(ids: unknown): ListItem[] {
+export function resolveItems(source: ItemSource, ids: unknown): ListItem[] {
   if (!Array.isArray(ids) || ids.length === 0) return [];
   if (typeof ids[0] === "object" && ids[0] !== null) return ids as ListItem[];
 
@@ -47,11 +42,11 @@ export function resolveItems(ids: unknown): ListItem[] {
     if (typeof raw !== "string") continue;
     if (raw.startsWith("post-")) {
       const id = Number(raw.slice(5));
-      const post = posts.find((p) => p.id === id);
+      const post = source.posts.find((p) => p.id === id);
       if (post) out.push({ id: post.id, name: post.name, slug: post.slug, backgroundImg: post.backgroundImg });
     } else if (raw.startsWith("cat-")) {
       const id = Number(raw.slice(4));
-      const cat = categories.find((c) => c.id === id);
+      const cat = source.categories.find((c) => c.id === id);
       if (cat) out.push({ id: cat.id, name: cat.name, slug: cat.slug, backgroundImg: cat.backgroundImg });
     }
   }

@@ -6,7 +6,8 @@ import QBtn from "../quasar/QBtn";
 import QIcon from "../quasar/QIcon";
 import QInput from "../quasar/QInput";
 import { useScreen } from "@/lib/screen";
-import { CONTACT_TYPE, contactInfo } from "@/lib/content";
+import { CONTACT_TYPE } from "@/lib/content";
+import { useContactInfo } from "../ContentProvider";
 
 const V = "data-v-30f8b545";
 const MAP_LINK = "https://maps.app.goo.gl/ay4N3jnoJarhpFr18";
@@ -28,7 +29,7 @@ export default function Footer() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", date: "" });
   const [sent, setSent] = useState(false);
 
-  const lines = contactInfo.filter((c) => c.type !== CONTACT_TYPE.mapUrl);
+  const lines = useContactInfo().filter((c) => c.type !== CONTACT_TYPE.mapUrl);
   const headingClass =
     "heading-title text-weight-600 text-uppercase " + (screen.ltMd ? "q-mb-md" : "q-mb-lg");
 

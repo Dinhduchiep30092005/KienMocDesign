@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import QBtn from "@/components/site/quasar/QBtn";
 import QIcon from "@/components/site/quasar/QIcon";
 import { useIntersectAnimate } from "@/components/site/IntersectAnimate";
-import { categories } from "@/lib/content";
+import { useCategories } from "@/components/site/ContentProvider";
 import { categoryHref } from "@/lib/link";
 
 /**
@@ -67,13 +67,14 @@ export default function ProjectFilter() {
   const containerRef = useRef<HTMLElement | null>(null);
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const isOpen = phase !== "closed";
+  const categories = useCategories();
 
   // `fetchCategory()` -> find the "du-an" root -> keep its direct children, in API order.
   const items = useMemo(() => {
     const root = categories.find((c) => c.slug === "du-an");
     if (!root) return [];
     return categories.filter((c) => c.parentId === root.id);
-  }, []);
+  }, [categories]);
 
   const show = useCallback(() => {
     if (containerRef.current === null) {

@@ -7,7 +7,8 @@ import QImg from "@/components/site/quasar/QImg";
 import QPagination from "@/components/site/quasar/QPagination";
 import { useIntersectAnimate } from "@/components/site/IntersectAnimate";
 import ProjectFilterDialog from "@/components/site/sections/ProjectFilterDialog";
-import { DEFAULT_NO_IMAGE, resolveItems } from "@/lib/content";
+import { DEFAULT_NO_IMAGE } from "@/lib/content";
+import { useResolveItems } from "@/components/site/ContentProvider";
 import { useScreen } from "@/lib/screen";
 
 const V = "data-v-cd40af63";
@@ -63,7 +64,8 @@ export default function ProjectSearch({
   const [query, setQuery] = useState("");
   const firstRender = useRef(true);
 
-  const resolved = useMemo(() => resolveItems(projects), [projects]);
+  const resolveItems = useResolveItems();
+  const resolved = useMemo(() => resolveItems(projects), [resolveItems, projects]);
 
   const filtered = useMemo(() => {
     const needle = normalize(query);

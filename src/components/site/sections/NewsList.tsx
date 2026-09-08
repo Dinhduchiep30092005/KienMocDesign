@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import QImg from "@/components/site/quasar/QImg";
 import QPagination from "@/components/site/quasar/QPagination";
 import { useIntersectAnimate } from "@/components/site/IntersectAnimate";
-import { DEFAULT_NO_IMAGE, resolveItems } from "@/lib/content";
+import { DEFAULT_NO_IMAGE } from "@/lib/content";
+import { useResolveItems } from "@/components/site/ContentProvider";
 import { useScreen } from "@/lib/screen";
 
 const V = "data-v-062435b8";
@@ -27,7 +28,8 @@ export default function NewsList({ items = [], perPage = 6 }: NewsListProps) {
   const [page, setPage] = useState(1);
   const firstRender = useRef(true);
 
-  const resolved = useMemo(() => resolveItems(items), [items]);
+  const resolveItems = useResolveItems();
+  const resolved = useMemo(() => resolveItems(items), [resolveItems, items]);
   const size = Number(perPage);
   const maxPage = Math.ceil(resolved.length / size);
   const pageItems = resolved.slice((page - 1) * size, page * size);
