@@ -52,6 +52,9 @@ export default function DynamicRenderer({ body }: { body: BodyBlock[] }) {
       {body.map((block, index) => {
         const Component = REGISTRY[block.name];
         if (!Component) return null;
+        // Khối bị ẩn từ admin: còn trong file, không ra trang. Dữ liệu CMS gốc không có khoá này,
+        // nên với nội dung hiện tại nhánh này không bao giờ chạy và HTML không đổi.
+        if (block.hidden) return null;
         return <Component key={block.name + "-" + index} {...block.props} />;
       })}
     </div>

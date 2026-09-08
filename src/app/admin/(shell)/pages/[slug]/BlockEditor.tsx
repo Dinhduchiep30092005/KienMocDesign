@@ -1,29 +1,32 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
-  blockLabel,
+  defaultProps,
   getBlockSchema,
   validateBlock,
   type ValidationContext,
 } from "@/lib/blockSchemas";
-import { richTextToPlain } from "@/lib/rich-text";
+import type { PreviewMessage } from "@/lib/preview-protocol";
 import type { BodyBlock } from "@/lib/types";
 
-import FieldRenderer from "./FieldRenderer";
+import AddBlockPanel from "./AddBlockPanel";
+import BlockList, { type BlockAction } from "./BlockList";
+import FieldRenderer, { type FocusRequest } from "./FieldRenderer";
+import PreviewPane from "./PreviewPane";
 import { EditorAssetsProvider, type CatalogueItem, type MediaOption } from "./editor-assets";
 
 /**
- * Trình sửa khối, bố cục 3 cột.
+ * Trình sửa khối, bố cục 3 cột: danh sách khối · xem trước · thuộc tính.
  *
- * Task 03 dựng **cột phải**: chọn một khối ở cột trái thì cột phải sinh đúng form của khối đó từ
- * `blockSchemas.ts`, sửa field nào là state cục bộ đổi ngay. Cột trái mới ở mức chọn khối, cột giữa
- * mới ở mức xem trang thật — kéo-thả, thêm/xoá khối và preview cập nhật theo thời gian thực là
- * Task 04, lưu xuống file là Task 05.
+ * Ba cột dùng chung đúng một cặp state — `selected` (khối) và `focus` (field) — nên mọi đường đi
+ * đều quy về một chỗ: bấm ở cột trái, bấm trong khung xem trước, hay nhận thông điệp từ khung đều
+ * chỉ là ba cách đặt cùng hai giá trị đó. Viết hai luồng riêng cho hai chiều là cách chắc chắn nhất
+ * để chúng lệch nhau sau vài lần sửa.
  *
- * Không có nút Lưu ở đây là có chủ đích: Task 05 mới là nơi có kiểm tra phía máy chủ, ghi file an
- * toàn và revalidate. Một nút Lưu dựng vội bây giờ sẽ ghi đè `body` mà không qua những thứ đó.
+ * Vẫn chưa có nút Lưu: ghi xuống file có kiểm tra phía máy chủ là Task 05. Mọi thay đổi ở đây sống
+ * trong bộ nhớ tab, và khung xem trước cũng chỉ nhận dữ liệu qua `postMessage`.
  */
 export default function BlockEditor({
   slug,
@@ -48,15 +51,26 @@ export default function BlockEditor({
 }) {
   const [body, setBody] = useState<BodyBlock[]>(initialBody);
   const [selected, setSelected] = useState(initialBody.length > 0 ? 0 : -1);
+  const [focus, setFocus] = useState<FocusRequest | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<number | null>(null);
+
+  /**
+   * Id bền cho từng khối, song song với `body`.
+   *
+   * Kéo-thả cần một khoá không đổi khi mục chuyển chỗ. Dùng chỉ số mảng làm khoá thì React thấy hai
+   * mục đổi nội dung cho nhau chứ không thấy một mục di chuyển, và ô soạn thảo đang mở ở cột phải —
+   * vốn là `contentEditable` không kiểm soát — sẽ giữ lại nội dung của khối cũ.
+   */
+  // Bộ đếm khởi tạo bằng số khối ban đầu, và id ban đầu tính thẳng từ chỉ số: đọc `ref.current`
+  // ngay trong thân render là thứ React không bảo đảm chạy đúng một lần.
+  const nextId = useRef(initialBody.length);
+  const [ids, setIds] = useState<string[]>(() => initialBody.map((_, index) => `b${index}`));
+  const newId = () => `b${nextId.current++}`;
 
   const block = selected >= 0 ? body[selected] : undefined;
   const schema = block ? getBlockSchema(block.name) : undefined;
 
-  /**
-   * Hai tập này là thứ chỉ nơi gọi mới biết, và là cách duy nhất bắt được hai lỗi âm thầm: ảnh đã bị
-   * xoá khỏi thư viện (trang thật hiện ô vỡ) và bài viết đã bị xoá mà khối vẫn trỏ tới
-   * (`resolveItems` bỏ qua id lạ, thẻ biến mất khỏi trang mà không báo gì).
-   */
   const context = useMemo<ValidationContext>(
     () => ({
       images: new Set([...media.map((item) => item.url), ...assetImages]),
@@ -65,31 +79,26 @@ export default function BlockEditor({
     [media, assetImages, catalogue],
   );
 
-  /**
-   * Kiểm tra **mọi** khối, không chỉ khối đang chọn: một trang có tới 8 khối, và lỗi nằm ở khối
-   * chưa mở thì người biên tập không có cách nào biết ngoài việc bấm thử từng cái. Cột trái vì thế
-   * mang sẵn số lỗi của từng khối.
-   */
   const allIssues = useMemo(
     () => body.map((entry) => validateBlock(entry.name, entry.props ?? {}, context)),
     [body, context],
   );
 
-  const issues = selected >= 0 && allIssues[selected]
-    ? allIssues[selected]
-    : { errors: {}, warnings: {} };
+  const issues =
+    selected >= 0 && allIssues[selected] ? allIssues[selected] : { errors: {}, warnings: {} };
 
   const totalErrors = useMemo(
     () => allIssues.reduce((sum, item) => sum + Object.keys(item.errors).length, 0),
     [allIssues],
   );
 
-  const dirty = useMemo(() => JSON.stringify(body) !== JSON.stringify(initialBody), [body, initialBody]);
+  const dirty = useMemo(
+    () => JSON.stringify(body) !== JSON.stringify(initialBody),
+    [body, initialBody],
+  );
 
-  /**
-   * Ghi một field vào khối đang chọn. Trải `props` cũ trước để những khoá không có input —
-   * `fontSizeTitle`, `childName` — không biến mất chỉ vì người biên tập sửa một field khác.
-   */
+  /* ---------------------------------------------------------------- thao tác trên khối */
+
   function setProp(key: string, value: unknown) {
     setBody((prev) =>
       prev.map((entry, index) =>
@@ -97,6 +106,100 @@ export default function BlockEditor({
       ),
     );
   }
+
+  function reorder(from: number, to: number) {
+    const move = <T,>(list: T[]) => {
+      const next = [...list];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    };
+    setBody(move);
+    setIds(move);
+    // Khối đang chọn phải đi theo chỗ mới của nó, không ở lại vị trí cũ.
+    setSelected((current) => (current === from ? to : current));
+  }
+
+  function runAction(index: number, action: BlockAction) {
+    if (action === "delete") {
+      setPendingDelete(index);
+      return;
+    }
+
+    if (action === "duplicate") {
+      setBody((prev) => [
+        ...prev.slice(0, index + 1),
+        // Bản sao sâu: hai khối dùng chung một object `props` thì sửa cái này đổi luôn cái kia.
+        structuredClone(prev[index]),
+        ...prev.slice(index + 1),
+      ]);
+      setIds((prev) => [...prev.slice(0, index + 1), newId(), ...prev.slice(index + 1)]);
+      setSelected(index + 1);
+      return;
+    }
+
+    setBody((prev) =>
+      prev.map((entry, i) => (i === index ? { ...entry, hidden: !entry.hidden } : entry)),
+    );
+  }
+
+  function confirmDelete() {
+    const index = pendingDelete;
+    if (index === null) return;
+    setBody((prev) => prev.filter((_, i) => i !== index));
+    setIds((prev) => prev.filter((_, i) => i !== index));
+    setSelected((current) => {
+      if (body.length <= 1) return -1;
+      return current > index ? current - 1 : Math.min(current, body.length - 2);
+    });
+    setPendingDelete(null);
+  }
+
+  function addBlock(name: string) {
+    // Chèn ngay sau khối đang chọn: thêm khối gần như luôn là "thêm vào chỗ tôi đang đứng".
+    const at = selected >= 0 ? selected + 1 : body.length;
+    setBody((prev) => [
+      ...prev.slice(0, at),
+      { name, props: defaultProps(name) },
+      ...prev.slice(at),
+    ]);
+    setIds((prev) => [...prev.slice(0, at), newId(), ...prev.slice(at)]);
+    setSelected(at);
+    setAdding(false);
+  }
+
+  function reset() {
+    setBody(initialBody);
+    setIds(initialBody.map(() => newId()));
+    setSelected(initialBody.length > 0 ? 0 : -1);
+  }
+
+  /* ---------------------------------------------------------------- đồng bộ với khung xem trước */
+
+  const onPreviewMessage = useCallback((message: PreviewMessage) => {
+    if (message.type !== "select-field") return;
+    setSelected(message.blockId);
+    if (message.fieldPath) {
+      // `nonce` để lần bấm thứ hai vào **cùng** một field vẫn là một yêu cầu mới.
+      setFocus({ path: message.fieldPath, openPicker: message.isImage, nonce: Date.now() });
+    }
+  }, []);
+
+  // Đưa ô nhập tương ứng vào tầm nhìn và làm nó sáng lên một nhịp, để thấy rõ đang sửa cái gì.
+  useEffect(() => {
+    if (!focus) return;
+    const id = `f-${focus.path.replace(/\./g, "-")}`;
+    const input = document.getElementById(id);
+    const field = input?.closest(".adm-field");
+    if (!field) return;
+
+    field.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (input instanceof HTMLElement) input.focus({ preventScroll: true });
+
+    field.classList.add("adm-field--focus");
+    const timer = window.setTimeout(() => field.classList.remove("adm-field--focus"), 1200);
+    return () => window.clearTimeout(timer);
+  }, [focus]);
 
   return (
     <EditorAssetsProvider media={media} catalogue={catalogue}>
@@ -121,7 +224,7 @@ export default function BlockEditor({
             {dirty ? (
               <>
                 <span className="adm-badge adm-badge--warn">Có thay đổi chưa lưu</span>
-                <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setBody(initialBody)}>
+                <button type="button" className="adm-btn adm-btn--ghost" onClick={reset}>
                   Đặt lại
                 </button>
               </>
@@ -134,19 +237,21 @@ export default function BlockEditor({
         <div className="adm-editor__cols">
           <BlockList
             body={body}
+            ids={ids}
             selected={selected}
             errorCounts={allIssues.map((item) => Object.keys(item.errors).length)}
             onSelect={setSelected}
+            onReorder={reorder}
+            onAction={runAction}
+            onAdd={() => setAdding(true)}
           />
 
-          <section className="adm-editor__preview">
-            <div className="adm-editor__colhead">Xem trước</div>
-            <iframe className="adm-editor__frame" src={pageHref} title="Xem trước trang" />
-            <p className="adm-note">
-              Khung này đang tải trang thật đã lưu. Cập nhật theo thời gian thực khi sửa field là
-              phần việc của Task 04.
-            </p>
-          </section>
+          <PreviewPane
+            slug={slug}
+            body={body}
+            selected={selected}
+            onPreviewMessage={onPreviewMessage}
+          />
 
           <section className="adm-editor__props">
             <div className="adm-editor__colhead">Thuộc tính khối</div>
@@ -171,12 +276,14 @@ export default function BlockEditor({
                   schema.fields.map((field) => (
                     <FieldRenderer
                       // Đổi khối phải dựng lại ô soạn thảo: vùng contentEditable là uncontrolled,
-                      // nội dung chỉ được ghi vào lúc gắn vào DOM.
-                      key={`${selected}-${field.key}`}
+                      // nội dung chỉ được ghi vào lúc gắn vào DOM. Khoá theo id bền chứ không theo
+                      // chỉ số, để kéo-thả không làm nội dung ở lại vị trí cũ.
+                      key={`${ids[selected]}-${field.key}`}
                       field={field}
                       value={block.props?.[field.key]}
                       path={field.key}
                       issues={issues}
+                      focus={focus}
                       onChange={(next) => setProp(field.key, next)}
                     />
                   ))
@@ -185,65 +292,35 @@ export default function BlockEditor({
             )}
           </section>
         </div>
+
+        {adding ? <AddBlockPanel onPick={addBlock} onClose={() => setAdding(false)} /> : null}
+
+        {pendingDelete !== null ? (
+          <div className="adm-modal" role="dialog" aria-modal="true">
+            <div className="adm-modal__box">
+              <div className="adm-modal__head">
+                <strong>Xoá khối này?</strong>
+              </div>
+              <p>
+                Khối <strong>{getBlockSchema(body[pendingDelete]?.name)?.label ?? "?"}</strong> ở vị
+                trí {pendingDelete + 1} sẽ bị bỏ khỏi trang. Chưa ghi xuống file cho tới khi bấm lưu.
+              </p>
+              <div className="adm-modal__actions">
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--ghost"
+                  onClick={() => setPendingDelete(null)}
+                >
+                  Huỷ
+                </button>
+                <button type="button" className="adm-btn adm-btn--danger" onClick={confirmDelete}>
+                  Xoá khối
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
     </EditorAssetsProvider>
-  );
-}
-
-/** Tóm tắt một dòng cho từng khối trong danh sách: lấy chữ đầu tiên tìm được trong props. */
-function summarize(block: BodyBlock): string {
-  const props = block.props ?? {};
-  for (const key of ["title", "titleForm", "name", "content"]) {
-    const value = props[key];
-    if (typeof value === "string" && value.trim()) {
-      const text = richTextToPlain(value);
-      if (text) return text.length > 60 ? text.slice(0, 60) + "…" : text;
-    }
-  }
-  return "";
-}
-
-function BlockList({
-  body,
-  selected,
-  errorCounts,
-  onSelect,
-}: {
-  body: BodyBlock[];
-  selected: number;
-  /** Số lỗi của từng khối, cùng thứ tự với `body`. */
-  errorCounts: number[];
-  onSelect: (index: number) => void;
-}) {
-  return (
-    <section className="adm-editor__list">
-      <div className="adm-editor__colhead">Các khối</div>
-      <ol className="adm-blocklist">
-        {body.map((block, index) => {
-          const summary = summarize(block);
-          return (
-            <li key={`${block.name}-${index}`}>
-              <button
-                type="button"
-                className={"adm-blockitem" + (index === selected ? " adm-blockitem--on" : "")}
-                onClick={() => onSelect(index)}
-              >
-                <span className="adm-blockitem__num">{index + 1}</span>
-                <span className="adm-blockitem__body">
-                  <span className="adm-blockitem__name">{blockLabel(block.name)}</span>
-                  {summary ? <span className="adm-blockitem__sub">{summary}</span> : null}
-                </span>
-                {errorCounts[index] ? (
-                  <span className="adm-blockitem__bad" title={`${errorCounts[index]} lỗi`}>
-                    {errorCounts[index]}
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="adm-note">Kéo-thả đổi thứ tự, thêm và xoá khối sẽ có ở Task 04.</p>
-    </section>
   );
 }

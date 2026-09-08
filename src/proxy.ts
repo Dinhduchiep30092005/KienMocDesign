@@ -49,5 +49,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
+  // `/preview/*` nằm trong nhóm `(site)` để có đúng bộ CSS và header/footer của trang thật, nên nó
+  // không nằm dưới `/admin` — nhưng nó đọc nội dung chưa xuất bản, nên phải được chặn y như vậy.
+  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*", "/preview/:path*"],
 };

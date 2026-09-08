@@ -186,8 +186,8 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 
 `/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
 `docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation),
-01 (pages/posts tables), 02 (media library) and 03 (block schemas + field renderer) are done;
-Tasks 04-07 are not.
+01 (pages/posts tables), 02 (media library), 03 (block schemas + field renderer) and 04 (block list
++ live preview + click-to-select) are done; Tasks 05-07 are not.
 
 - **`src/lib/blockSchemas.ts` describes every block's editable props** — one entry per section
   component, each field carrying its type, whether it is required, and the constraints Task 05's zod
@@ -201,6 +201,27 @@ Tasks 04-07 are not.
   so the original ignores it) and the `childName: {__key}` the CMS attaches to each image have no
   field in the schema, so every writer in the editor spreads the old object before setting one key.
   Rebuilding an object from the schema's fields alone is what would silently delete them.
+- **The live preview is its own route, `/preview/[slug]`, not `?preview=1` on the real page.** A page
+  that reads `searchParams` turns dynamic, and the 17 public routes are prerendered on purpose;
+  trading that away for an admin-only flag is the wrong price. The route sits inside the `(site)`
+  group so the preview gets the vendored CSS, the real header/footer and the 112px offset — what you
+  see is what ships — and `proxy.ts` gates `/preview/:path*` alongside `/admin`, because it renders
+  unpublished content.
+- **The editor never re-fetches the preview.** It posts the current `body[]` into the iframe
+  (`src/lib/preview-protocol.ts`), debounced 300ms, and the iframe re-renders from memory: measured
+  end to end at ~340ms, of which the render itself is ~2ms. Both ends check `event.origin` and run
+  the payload through `parseEditorMessage`, which rebuilds a clean `BodyBlock[]` rather than trusting
+  what arrived — `message` is a channel any page can post into.
+- **Click-to-select adds no DOM.** `preview-annotate.ts` matches each schema field to the element
+  already showing its value (an `img` whose `src` equals the path, the element whose `innerHTML`
+  equals the richtext) and sets `data-block-id` / `data-field-key` on it. No wrapper, no
+  `display: contents`, so the preview is pixel-identical to the real page; hover uses `outline`, not
+  `border`, for the same reason. Block index maps to `.content-page`'s child index because each
+  section renders exactly one root element. None of this code is on the public render path.
+- **`hidden` on a block is ours, not the CMS's.** `DynamicRenderer` skips hidden blocks so "Ẩn" does
+  not mean "delete and rebuild later". No block in the current data carries it, and the prerendered
+  markup of all 19 pages is byte-identical before and after Task 04 — worth re-checking the same way
+  (strip `<script>`/`<link>`, hash the rest) after any change to the render path.
 
 - **Writes go through `writeContentFile`** in `content-store.ts`, which serialises each file in its
   own original style — one-space indent for `categories.json`/`posts.json`, minified with a

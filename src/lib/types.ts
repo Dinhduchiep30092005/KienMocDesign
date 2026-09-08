@@ -1,6 +1,14 @@
 export type BodyBlock = {
   name: string;
   props: Record<string, unknown>;
+  /**
+   * Khối bị ẩn: vẫn nằm trong file, không render ra trang.
+   *
+   * Khoá này **không** có trong CMS gốc — nó là thứ admin thêm vào, để "Ẩn" một khối không phải là
+   * xoá rồi dựng lại từ đầu. Không khối nào trong dữ liệu hiện tại mang nó, nên HTML của 17 trang
+   * đang chạy không đổi một byte; chỉ khối do người biên tập chủ động ẩn mới vắng mặt.
+   */
+  hidden?: boolean;
 };
 
 export type Category = {

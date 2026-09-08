@@ -14,6 +14,14 @@ import { useEditorAssets } from "./editor-assets";
 import { ItemPickerDialog, MediaPickerDialog } from "./pickers";
 
 /**
+ * Yêu cầu "đưa tôi tới field này", do khung xem trước gửi lên khi người dùng bấm vào chữ hoặc ảnh.
+ *
+ * `nonce` đổi sau mỗi lần bấm, kể cả bấm lại đúng field cũ — nếu không, lần bấm thứ hai vào cùng
+ * một tấm ảnh sẽ không mở lại được thư viện vì state không đổi.
+ */
+export type FocusRequest = { path: string; openPicker: boolean; nonce: number };
+
+/**
  * Sinh ô nhập cho đúng một field theo schema.
  *
  * Không có kiểu nào ở đây cho phép sửa class name hay cấu trúc DOM: bản clone pixel-perfect, markup
@@ -25,6 +33,7 @@ export default function FieldRenderer({
   value,
   path,
   issues,
+  focus,
   onChange,
 }: {
   field: FieldSchema;
@@ -32,6 +41,7 @@ export default function FieldRenderer({
   /** Đường dẫn tới field, dùng tra lỗi: `title`, `slides.0.name`. */
   path: string;
   issues: FieldIssues;
+  focus?: FocusRequest | null;
   onChange: (next: unknown) => void;
 }) {
   const error = issues.errors[path];
@@ -52,6 +62,7 @@ export default function FieldRenderer({
         value={value}
         path={path}
         issues={issues}
+        focus={focus}
         onChange={onChange}
       />
 
@@ -68,6 +79,7 @@ function FieldInput({
   value,
   path,
   issues,
+  focus,
   onChange,
 }: {
   id: string;
@@ -75,6 +87,7 @@ function FieldInput({
   value: unknown;
   path: string;
   issues: FieldIssues;
+  focus?: FocusRequest | null;
   onChange: (next: unknown) => void;
 }) {
   switch (field.type) {
@@ -136,7 +149,14 @@ function FieldInput({
       return <RichTextInput id={id} value={typeof value === "string" ? value : ""} onChange={onChange} />;
 
     case "image":
-      return <ImageInput value={typeof value === "string" ? value : ""} onChange={onChange} />;
+      return (
+        <ImageInput
+          value={typeof value === "string" ? value : ""}
+          // Bấm vào ảnh trong khung xem trước mở thẳng thư viện, không bắt đi vòng qua nút "Đổi ảnh".
+          openNonce={focus?.path === path && focus.openPicker ? focus.nonce : 0}
+          onChange={onChange}
+        />
+      );
 
     case "imageList":
       return <ImageListInput field={field} value={value} onChange={onChange} />;
@@ -151,6 +171,7 @@ function FieldInput({
           value={value}
           path={path}
           issues={issues}
+          focus={focus}
           onChange={onChange}
         />
       );
@@ -333,8 +354,30 @@ function RichTextInput({
 
 /* ------------------------------------------------------------------ ảnh */
 
-function ImageInput({ value, onChange }: { value: string; onChange: (next: unknown) => void }) {
-  const [open, setOpen] = useState(false);
+function ImageInput({
+  value,
+  openNonce,
+  onChange,
+}: {
+  value: string;
+  /** Khác 0 và khác lần trước = có yêu cầu mở thư viện từ khung xem trước. */
+  openNonce: number;
+  onChange: (next: unknown) => void;
+}) {
+  const [manualOpen, setManualOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(0);
+
+  /**
+   * Trạng thái mở là **dẫn xuất**, không phải một `useState` được một effect bật lên: một yêu cầu
+   * từ khung xem trước mang `nonce` mới, và nonce đó chưa bị đóng thì hộp thoại đang mở. Đẩy qua
+   * effect sẽ tốn thêm một lượt render và làm hộp thoại nháy một nhịp mới hiện.
+   */
+  const open = manualOpen || (openNonce > 0 && openNonce !== dismissed);
+
+  const close = () => {
+    setManualOpen(false);
+    setDismissed(openNonce);
+  };
 
   return (
     <div className="adm-imagefield">
@@ -347,7 +390,7 @@ function ImageInput({ value, onChange }: { value: string; onChange: (next: unkno
       <span className="adm-imagefield__side">
         <code className="adm-code">{value || "(trống)"}</code>
         <span className="adm-imagefield__tools">
-          <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setOpen(true)}>
+          <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setManualOpen(true)}>
             {value ? "Đổi ảnh" : "Chọn ảnh"}
           </button>
           {value ? (
@@ -359,7 +402,7 @@ function ImageInput({ value, onChange }: { value: string; onChange: (next: unkno
       </span>
 
       {open ? (
-        <MediaPickerDialog current={value} onPick={(url) => onChange(url)} onClose={() => setOpen(false)} />
+        <MediaPickerDialog current={value} onPick={(url) => onChange(url)} onClose={close} />
       ) : null}
     </div>
   );
@@ -494,12 +537,14 @@ function ObjectListInput({
   value,
   path,
   issues,
+  focus,
   onChange,
 }: {
   field: Extract<FieldSchema, { type: "objectList" }>;
   value: unknown;
   path: string;
   issues: FieldIssues;
+  focus?: FocusRequest | null;
   onChange: (next: unknown) => void;
 }) {
   // `button` là một đối tượng đơn (hoặc null), không phải mảng — bản gốc lưu như vậy.
@@ -535,6 +580,7 @@ function ObjectListInput({
             value={item[sub.key]}
             path={`${path}.${sub.key}`}
             issues={issues}
+            focus={focus}
             onChange={(next) => onChange({ ...item, [sub.key]: next })}
           />
         ))}
@@ -587,6 +633,7 @@ function ObjectListInput({
               value={item[sub.key]}
               path={`${path}.${index}.${sub.key}`}
               issues={issues}
+              focus={focus}
               // Trải `item` trước: mọi khoá CMS gửi kèm mà form không hiển thị (`childName`) phải
               // còn nguyên sau khi sửa một field khác.
               onChange={(next) =>

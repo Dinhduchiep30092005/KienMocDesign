@@ -1347,3 +1347,255 @@ a.adm-table__title:hover {
   line-height: 18px;
   text-align: center;
 }
+
+/* ---------------------------------------------------------------- task 04: khung xem trước */
+
+/*
+ * Cột giữa thu nhỏ cả một trang 1440px vào khoảng 600px bằng `transform: scale()`.
+ *
+ * Thu nhỏ bằng transform chứ không bằng `zoom` hay bằng cách ép iframe hẹp lại: ép hẹp sẽ kích hoạt
+ * breakpoint điện thoại của trang, và người biên tập tưởng mình đang xem bản máy tính. Transform
+ * giữ nguyên viewport bên trong khung, chỉ vẽ nhỏ đi.
+ */
+.adm-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.adm-stage__frame {
+  display: block;
+  border: 0;
+  background: #fff;
+}
+
+.adm-viewport {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.adm-viewport__btn {
+  padding: 2px 8px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+  border-radius: 3px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--adm-muted);
+}
+
+.adm-viewport__btn--on {
+  border-color: var(--adm-accent);
+  color: var(--adm-accent);
+}
+
+.adm-editor__colhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-colhead__btn {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--adm-accent);
+  background: var(--adm-accent);
+  border-radius: 3px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.adm-colhead__btn:hover {
+  background: var(--adm-accent-dark);
+}
+
+/* ---------------------------------------------------------------- task 04: danh sách khối */
+
+.adm-blockrow {
+  list-style: none;
+}
+
+.adm-blockrow--dragging {
+  position: relative;
+  z-index: 2;
+  opacity: 0.9;
+}
+
+/* Mục khối giờ là một div kéo-thả được, không còn là button. */
+.adm-blockitem {
+  position: relative;
+  align-items: flex-start;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.adm-blockrow--dragging .adm-blockitem {
+  cursor: grabbing;
+  background: #fff;
+  border-color: var(--adm-accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.adm-blockitem--off .adm-blockitem__name,
+.adm-blockitem--off .adm-blockitem__sub {
+  opacity: 0.5;
+}
+
+.adm-blockitem__tag {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #e6e7e8;
+  color: var(--adm-muted);
+  font-size: 10px;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.adm-rowmenu {
+  position: relative;
+  flex: none;
+  align-self: center;
+}
+
+.adm-rowmenu__btn {
+  width: 20px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  border-radius: 3px;
+  color: var(--adm-muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.adm-rowmenu__btn:hover {
+  background: #e6e7e8;
+  color: var(--adm-text);
+}
+
+.adm-rowmenu__list {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  min-width: 132px;
+  padding: 4px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+  border-radius: 3px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+.adm-rowmenu__item {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.adm-rowmenu__item:hover {
+  background: #f0f6fc;
+}
+
+.adm-rowmenu__item--danger {
+  color: var(--adm-danger);
+}
+
+/* ---------------------------------------------------------------- task 04: bảng thêm khối */
+
+.adm-blockgrid {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+}
+
+.adm-blockcard {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+  border-radius: 3px;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.adm-blockcard:hover {
+  border-color: var(--adm-accent);
+  background: #f6fbff;
+}
+
+.adm-blockcard strong {
+  font-size: 13px;
+}
+
+.adm-blockcard small {
+  color: var(--adm-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.adm-thumbsvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--adm-border);
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- task 04: hộp thoại xác nhận */
+
+.adm-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ---------------------------------------------------------------- task 04: nhảy tới field */
+
+/*
+ * Nháy nhẹ ô nhập vừa được chọn từ khung xem trước, để mắt bắt kịp chỗ vừa nhảy tới. Dùng
+ * `box-shadow` chứ không phải border/outline có kích thước, để không đẩy các field bên dưới.
+ */
+.adm-field--focus {
+  animation: adm-focus 1.2s ease-out;
+  border-radius: 3px;
+}
+
+@keyframes adm-focus {
+  0% {
+    box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 3px rgba(34, 113, 177, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-field--focus {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.35);
+  }
+}
