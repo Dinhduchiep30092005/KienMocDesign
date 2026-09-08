@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { findCategory } from "@/lib/content-store";
+import { findCategory, getCategories, getPosts } from "@/lib/content-store";
 import { categoryHref } from "@/lib/link";
+import { listMedia } from "@/lib/media";
+
+import BlockEditor from "./BlockEditor";
+import type { CatalogueItem } from "./editor-assets";
 
 /**
- * Stand-in for the block editor, which is Task 03/04. It lists the blocks the page is built from so
- * the "Sửa" action in the table leads somewhere truthful, but edits nothing.
+ * Trình sửa khối của một trang.
+ *
+ * Thư viện ảnh và danh mục bài viết/chuyên mục được nạp ở đây, một lần, rồi truyền xuống trình sửa:
+ * bộ chọn ảnh và bộ chọn nội dung là thứ người biên tập mở liên tục, gọi API mỗi lần mở sẽ chậm mà
+ * không được gì — dữ liệu này chỉ đổi khi có người upload hoặc thêm bài viết.
  */
 export default async function AdminPageDetail({
   params,
@@ -17,49 +24,40 @@ export default async function AdminPageDetail({
   const page = await findCategory(slug);
   if (!page) notFound();
 
+  const [media, posts, categories] = await Promise.all([listMedia(), getPosts(), getCategories()]);
+
+  // Đúng dạng chuỗi `resolveItems()` đọc: "post-79" / "cat-9".
+  const catalogue: CatalogueItem[] = [
+    ...posts.map((post) => ({
+      ref: `post-${post.id}`,
+      kind: "post" as const,
+      name: post.name,
+      slug: post.slug,
+      backgroundImg: post.backgroundImg,
+    })),
+    ...categories.map((category) => ({
+      ref: `cat-${category.id}`,
+      kind: "cat" as const,
+      name: category.name,
+      slug: category.slug,
+      backgroundImg: category.backgroundImg,
+    })),
+  ];
+
   return (
     <>
-      <h1 className="adm-page-title">{page.name}</h1>
       <p className="adm-page-sub">
-        <code className="adm-code">{page.slug}</code> · {page.body?.length ?? 0} khối ·{" "}
-        <Link href="/admin/pages">Quay lại danh sách</Link>
-        {" · "}
-        <a href={categoryHref(page.slug)} target="_blank" rel="noreferrer">
-          Xem trang thật ↗
-        </a>
+        <Link href="/admin/pages">← Quay lại danh sách trang</Link>
       </p>
 
-      <div className="adm-note">
-        Trình sửa khối được dựng ở Task 03 và 04. Dưới đây là các khối tạo nên trang này, chỉ để
-        xem.
-      </div>
-
-      <div className="adm-table-wrap" style={{ marginTop: 16 }}>
-        <table className="adm-table">
-          <thead>
-            <tr>
-              <th className="adm-num">#</th>
-              <th>Khối</th>
-              <th>Các thuộc tính đang có</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(page.body ?? []).map((block, index) => (
-              <tr key={`${block.name}-${index}`}>
-                <td className="adm-num">{index + 1}</td>
-                <td>
-                  <span className="adm-table__title">{block.name}</span>
-                </td>
-                <td>
-                  <code className="adm-code">
-                    {Object.keys(block.props ?? {}).join(", ") || "(không có)"}
-                  </code>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <BlockEditor
+        slug={page.slug}
+        pageName={page.name}
+        pageHref={categoryHref(page.slug)}
+        initialBody={page.body ?? []}
+        media={media.map((item) => ({ name: item.name, url: item.url }))}
+        catalogue={catalogue}
+      />
     </>
   );
 }

@@ -186,7 +186,21 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 
 `/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
 `docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation),
-01 (pages/posts tables) and 02 (media library) are done; Tasks 03-07 are not.
+01 (pages/posts tables), 02 (media library) and 03 (block schemas + field renderer) are done;
+Tasks 04-07 are not.
+
+- **`src/lib/blockSchemas.ts` describes every block's editable props** — one entry per section
+  component, each field carrying its type, whether it is required, and the constraints Task 05's zod
+  schema will re-check on the server. The inventory it was built from, with a per-field count of how
+  often each prop appears in the real CMS data, is `docs/design-page-admin/03-block-field-inventory.md`;
+  `node scripts/check-block-schemas.mjs` re-verifies it against `categories.json` and fails on any
+  prop no schema describes. A field's `emit` is not decoration: `perPage` really is the string `"12"`
+  in `ListProject` and the number `4` in `NewsList`, and normalising them to one type would move the
+  cloned pages off the original's data.
+- **Props with no input are preserved, not dropped.** `fontSizeTitle` (declared by no Vue component,
+  so the original ignores it) and the `childName: {__key}` the CMS attaches to each image have no
+  field in the schema, so every writer in the editor spreads the old object before setting one key.
+  Rebuilding an object from the schema's fields alone is what would silently delete them.
 
 - **Writes go through `writeContentFile`** in `content-store.ts`, which serialises each file in its
   own original style — one-space indent for `categories.json`/`posts.json`, minified with a
