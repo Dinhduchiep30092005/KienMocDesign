@@ -9,6 +9,9 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypt
  *
  * There is exactly one operator account, so there is no user table and no id in the token; the
  * signature itself is the credential. Rotating `ADMIN_SESSION_SECRET` invalidates every session.
+ *
+ * The username is stored in plain text (`ADMIN_USERNAME`) and only the password is hashed. It is a
+ * label for the single account, not a second secret, and treating it as one would buy nothing.
  */
 export const SESSION_COOKIE = "kmd_admin_session";
 
@@ -77,7 +80,7 @@ export function hashPassword(password: string, salt = randomBytes(16).toString("
   return `scrypt:${salt}:${key}`;
 }
 
-export function verifyPassword(password: string): boolean {
+function verifyPassword(password: string): boolean {
   const stored = process.env.ADMIN_PASSWORD_HASH;
   if (!stored) return false;
 
@@ -86,4 +89,19 @@ export function verifyPassword(password: string): boolean {
 
   // Re-derive with the stored salt, then compare the hex digests in constant time.
   return equals(scryptSync(password, salt, SCRYPT_KEYLEN).toString("hex"), key);
+}
+
+/**
+ * Checks the one account's username and password together.
+ *
+ * Both halves are always evaluated — no early return on a wrong username — so a caller cannot tell
+ * from the response time which of the two was wrong.
+ */
+export function verifyCredentials(username: string, password: string): boolean {
+  const expected = process.env.ADMIN_USERNAME;
+  if (!expected) return false;
+
+  const usernameOk = equals(username.trim().toLowerCase(), expected.trim().toLowerCase());
+  const passwordOk = verifyPassword(password);
+  return usernameOk && passwordOk;
 }

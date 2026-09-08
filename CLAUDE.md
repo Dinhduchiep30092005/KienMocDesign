@@ -191,11 +191,15 @@ foundation) is done; Tasks 01-07 are not.
 - **It shares no CSS with the site.** `globals.css` is imported by `(site)/layout.tsx`, never by the
   root layout, and Next code-splits CSS per route, so the vendored Quasar/Swiper bundle cannot reach
   an admin page. `src/app/admin/admin.css` is the admin's entire cascade, its own reset included.
-- **Auth is one operator, no roles.** `ADMIN_PASSWORD_HASH` (scrypt) and `ADMIN_SESSION_SECRET` in
-  `.env.local` — generate both with `node scripts/admin-password.mjs "<password>"`. The session is an
-  HMAC-signed token in an `httpOnly` cookie, good for 7 days; rotating the secret revokes every
-  session. `src/lib/session.ts` holds the primitives and stays free of `server-only` and of Next
-  imports, because `proxy.ts` has to verify a token before rendering starts.
+- **Auth is one operator, no roles.** `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (scrypt) and
+  `ADMIN_SESSION_SECRET` in `.env.local` — generate all three with
+  `node scripts/admin-password.mjs "<username>" "<password>"`. Only the password is hashed; the
+  username is a label for the single account, not a second secret. `verifyCredentials` checks both
+  halves without short-circuiting and the route answers with one message for either failure, so
+  neither timing nor wording reveals which field was wrong. The session is an HMAC-signed token in
+  an `httpOnly` cookie, good for 7 days; rotating the secret revokes every session.
+  `src/lib/session.ts` holds the primitives and stays free of `server-only` and of Next imports,
+  because `proxy.ts` has to verify a token before rendering starts.
 - **The gate is `src/proxy.ts`, not `middleware.ts`** — Next 16 deprecated the middleware convention
   and renamed it to proxy (it now defaults to the Node.js runtime, which is why it can use
   `node:crypto`). Its `matcher` must cover `/api/admin/*` as well as `/admin/*`: a write endpoint is
