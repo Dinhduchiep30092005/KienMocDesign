@@ -41,7 +41,10 @@ from `src/app/globals.css`:
 Because of that:
 
 - **Never write new CSS** (no CSS modules, no styled-jsx, no utility classes of your own). If
-  something looks wrong, the markup is wrong, not the stylesheet.
+  something looks wrong, the markup is wrong, not the stylesheet. The one exception is `/admin`,
+  which is not part of the clone: it owns `src/app/admin/admin.css` and deliberately loads *none*
+  of the vendored stylesheets (see "The admin" below). Nothing under `src/app/(site)` or
+  `src/components/site` gets an exception.
 - **Never import Swiper's CSS** (`swiper/css`, …) — it is already inside `site.css`.
 - Components must emit the original class names **and the original `data-v-********` scope
   attribute**, because the vendored rules select on them:
@@ -58,17 +61,22 @@ Because of that:
 ## How a page is assembled
 
 ```
-src/app/<slug>/page.tsx      3-line wrapper: <CategoryPage slug="…" /> + categoryMetadata("…")
-  └─ CategoryPage            looks the slug up in the CMS snapshot
-      └─ DynamicRenderer     maps each body block { name, props } to a section component
-          └─ sections/*.tsx  one file per original Vue component
+src/app/(site)/<slug>/page.tsx   4-line wrapper: <CategoryPage slug="…" /> + generateMetadata()
+  └─ CategoryPage                looks the slug up in the CMS snapshot (async)
+      └─ DynamicRenderer         maps each body block { name, props } to a section component
+          └─ sections/*.tsx      one file per original Vue component
 ```
 
 Every route is an explicit `page.tsx` (no dynamic segments) so each cloned pathname matches the
-source URL exactly. `src/app/layout.tsx` wraps everything in `MainLayout`, which is the port of the
-original's Quasar `QLayout` (header + page container + footer + floating buttons + mobile bottom bar).
+source URL exactly. The clone lives in a `(site)` route group, which contributes no path segment:
+`src/app/(site)/layout.tsx` imports `globals.css` and wraps everything in `MainLayout` — the port of
+the original's Quasar `QLayout` (header + page container + footer + floating buttons + mobile bottom
+bar). `src/app/layout.tsx` above it owns only `<html>`/`<body>`, so `/admin` inherits neither the
+site chrome nor the vendored CSS. `src/app/not-found.tsx` sits outside the group (that is where Next
+looks for the handler of an unmatched URL) and therefore pulls in the stylesheet and chrome itself.
 
-Content lives in `src/data/` as a snapshot of the live CMS API, read through `src/lib/content.ts`:
+Content lives in `src/data/` as a snapshot of the live CMS API, read **at runtime** through
+`src/lib/content-store.ts`:
 
 | File | Source endpoint |
 |---|---|
@@ -76,9 +84,20 @@ Content lives in `src/data/` as a snapshot of the live CMS API, read through `sr
 | `posts.json` | `/api/public/service/detail?id=…` — card fields for 77 posts |
 | `contact.json` | `/api/public/contact-info` |
 
-`resolveItems()` in `content.ts` is the port of the original's `loadByIds`: list blocks reference
-items as `"post-79"` / `"cat-9"` strings and it resolves them, in order, against those files. The
-clone makes **no** network calls to nutdesign.vn.
+`content-store.ts` reads those three files with `fs` and caches the result against their
+mtime+size, so an edit is picked up without a restart. `src/lib/content.ts` is what is left over:
+constants plus `resolveItems()`, the port of the original's `loadByIds` (list blocks reference items
+as `"post-79"` / `"cat-9"` strings and it resolves them, in order). It must stay free of `node:`
+imports — half the section components are `"use client"` and import from it. Those client
+components (`Header`'s menu, `Footer`, `ProjectFilter`, the three list blocks) get their data from
+`ContentProvider`, which `(site)/layout.tsx` fills; they must never import the JSON directly again,
+or their copy freezes at build time. The clone makes **no** network calls to nutdesign.vn.
+
+Public routes are still statically prerendered — `fs` reads are not `fetch`, so Next prerenders them
+and serves the built HTML until something revalidates. That is what `POST /api/admin/revalidate`
+does. Keep every filesystem path built from a literal `<cwd>/src/data` prefix: given a path it
+cannot resolve statically, Turbopack stops tracing and copies the whole project — `public/files` is
+93 MB — into the server output.
 
 Assets keep their original paths (`public/files/…`, `public/assets/…`) so CMS-authored HTML
 fragments, which embed raw `/files/…` URLs, need no rewriting.
@@ -162,6 +181,29 @@ JSON.stringify({
 All seven requested pages currently match exactly. For responsive checks, note that window resizing
 may be ignored by the browser profile; a throwaway page in `public/` holding a 390px-wide `<iframe
 src="/">` gives a real mobile viewport (delete it afterwards).
+
+## The admin
+
+`/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
+`docs/design-page-admin/` — read the numbered file for the task you are on. Task 00 (this
+foundation) is done; Tasks 01-07 are not.
+
+- **It shares no CSS with the site.** `globals.css` is imported by `(site)/layout.tsx`, never by the
+  root layout, and Next code-splits CSS per route, so the vendored Quasar/Swiper bundle cannot reach
+  an admin page. `src/app/admin/admin.css` is the admin's entire cascade, its own reset included.
+- **Auth is one operator, no roles.** `ADMIN_PASSWORD_HASH` (scrypt) and `ADMIN_SESSION_SECRET` in
+  `.env.local` — generate both with `node scripts/admin-password.mjs "<password>"`. The session is an
+  HMAC-signed token in an `httpOnly` cookie, good for 7 days; rotating the secret revokes every
+  session. `src/lib/session.ts` holds the primitives and stays free of `server-only` and of Next
+  imports, because `proxy.ts` has to verify a token before rendering starts.
+- **The gate is `src/proxy.ts`, not `middleware.ts`** — Next 16 deprecated the middleware convention
+  and renamed it to proxy (it now defaults to the Node.js runtime, which is why it can use
+  `node:crypto`). Its `matcher` must cover `/api/admin/*` as well as `/admin/*`: a write endpoint is
+  never reached by navigating the UI, so a page-only matcher leaves it wide open. Route handlers
+  call `requireSession()` as well, so one matcher typo is not the only thing standing in the way.
+- **Layout nesting.** `admin/layout.tsx` only establishes `admin.css` and the `.adm` scope;
+  `admin/(shell)/layout.tsx` adds the sidebar. `/admin/login` is a sibling of `(shell)`, not inside
+  it, so it renders bare.
 
 ## Scope boundaries
 
