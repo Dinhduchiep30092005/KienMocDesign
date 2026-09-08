@@ -1151,6 +1151,13 @@ a.adm-table__title:hover {
   border: 1px solid var(--adm-border);
   background: #fbfbfc;
   border-radius: 3px;
+  /*
+   * Thẻ mục nằm trong `.adm-field` (một CSS grid), nên mặc định nó là grid item với
+   * `min-width: auto` — tức không được phép hẹp hơn min-content của chính nó. Với một mục có tên
+   * video dài, min-content đó lớn hơn bề rộng cột thuộc tính, và cả cột phình ra kèm thanh cuộn
+   * ngang, ô nhập bị cắt mất bên phải. `min-width: 0` gỡ neo đó để thẻ co theo cột.
+   */
+  min-width: 0;
 }
 
 .adm-objitem__head {
@@ -1306,4 +1313,37 @@ a.adm-table__title:hover {
   .adm-editor__preview {
     min-height: 420px;
   }
+}
+
+/* ---------------------------------------------------------------- lỗi & cảnh báo */
+
+/*
+ * Lỗi chặn được việc lưu (Task 05), cảnh báo thì không: cảnh báo chỉ nói trang sẽ trông khác bản
+ * gốc — số mục lẻ hàng trên lưới cố định. Hai màu khác nhau để người biên tập không phải đọc mới
+ * biết cái nào buộc phải sửa.
+ */
+.adm-inline-warn {
+  margin: 0;
+  color: #8a6116;
+  font-size: 12px;
+}
+
+.adm-badge--bad {
+  background: #fcf0f1;
+  border: 1px solid var(--adm-danger);
+  color: #8a1f21;
+}
+
+.adm-blockitem__bad {
+  flex: none;
+  align-self: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--adm-danger);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
 }

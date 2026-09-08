@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { findCategory, getCategories, getPosts } from "@/lib/content-store";
 import { categoryHref } from "@/lib/link";
-import { listMedia } from "@/lib/media";
+import { listMedia, listOriginalAssetImages } from "@/lib/media";
 
 import BlockEditor from "./BlockEditor";
 import type { CatalogueItem } from "./editor-assets";
@@ -24,7 +24,12 @@ export default async function AdminPageDetail({
   const page = await findCategory(slug);
   if (!page) notFound();
 
-  const [media, posts, categories] = await Promise.all([listMedia(), getPosts(), getCategories()]);
+  const [media, assetImages, posts, categories] = await Promise.all([
+    listMedia(),
+    listOriginalAssetImages(),
+    getPosts(),
+    getCategories(),
+  ]);
 
   // Đúng dạng chuỗi `resolveItems()` đọc: "post-79" / "cat-9".
   const catalogue: CatalogueItem[] = [
@@ -56,6 +61,7 @@ export default async function AdminPageDetail({
         pageHref={categoryHref(page.slug)}
         initialBody={page.body ?? []}
         media={media.map((item) => ({ name: item.name, url: item.url }))}
+        assetImages={assetImages}
         catalogue={catalogue}
       />
     </>

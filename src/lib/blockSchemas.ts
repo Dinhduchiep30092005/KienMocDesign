@@ -21,6 +21,18 @@
 
 export type SelectOption = { value: string; label: string };
 
+/** Ràng buộc dạng biểu thức cho `text`/`link`, kèm câu báo lỗi viết cho người biên tập đọc. */
+export type FieldPattern = { re: RegExp; message: string };
+
+/**
+ * "Nên là bội số của N" — **cảnh báo**, không phải lỗi.
+ *
+ * Bản gốc dựng các khối này trên lưới cố định (`repeat(3, 1fr)` cho thế mạnh, `repeat(2, 1fr)` cho
+ * đội ngũ và video), nên số mục lẻ hàng chỉ làm hàng cuối hụt ô chứ không hỏng gì. Chặn cứng sẽ
+ * cấm một thao tác hợp lệ; im lặng thì người biên tập không hiểu vì sao trang trông lệch.
+ */
+export type CountAdvice = { value: number; reason: string };
+
 type BaseField = {
   key: string;
   label: string;
@@ -30,11 +42,23 @@ type BaseField = {
 };
 
 export type FieldSchema =
-  | (BaseField & { type: "text"; multiline?: boolean; placeholder?: string; maxLength?: number })
+  | (BaseField & {
+      type: "text";
+      multiline?: boolean;
+      placeholder?: string;
+      maxLength?: number;
+      pattern?: FieldPattern;
+    })
   | (BaseField & { type: "richtext"; placeholder?: string })
   | (BaseField & { type: "image" })
-  | (BaseField & { type: "imageList"; itemKey: string; min?: number; max?: number })
-  | (BaseField & { type: "itemPicker"; min?: number; max?: number })
+  | (BaseField & {
+      type: "imageList";
+      itemKey: string;
+      min?: number;
+      max?: number;
+      multipleOf?: CountAdvice;
+    })
+  | (BaseField & { type: "itemPicker"; min?: number; max?: number; multipleOf?: CountAdvice })
   | (BaseField & {
       type: "number";
       /** Kiểu ghi xuống JSON — phải khớp với dữ liệu CMS gốc của đúng block đó. */
@@ -45,7 +69,7 @@ export type FieldSchema =
       placeholder?: string;
     })
   | (BaseField & { type: "switch" })
-  | (BaseField & { type: "link"; placeholder?: string })
+  | (BaseField & { type: "link"; placeholder?: string; pattern?: FieldPattern })
   | (BaseField & { type: "select"; options: SelectOption[] })
   | (BaseField & {
       type: "objectList";
@@ -54,6 +78,7 @@ export type FieldSchema =
       single?: boolean;
       min?: number;
       max?: number;
+      multipleOf?: CountAdvice;
       /** Khoá lấy nhãn hiển thị cho từng mục trong danh sách. */
       itemLabelKey?: string;
       addLabel?: string;
@@ -80,6 +105,31 @@ const ALIGN_OPTIONS: SelectOption[] = [
   { value: "center", label: "Giữa" },
   { value: "right", label: "Phải" },
 ];
+
+/**
+ * Địa chỉ nhúng YouTube.
+ *
+ * Không phải hình thức trang trí: `VideoFeatureSlider` gắn YouTube IFrame API vào từng iframe để
+ * điều khiển phát/dừng theo slide, và API đó chỉ nhận dạng `/embed/`. Dán nhầm địa chỉ `watch?v=`
+ * (thứ trình duyệt cho khi bấm nút chia sẻ) thì khung hiện ra vẫn có video nhưng slider mất quyền
+ * điều khiển. Dữ liệu thật có một địa chỉ thừa dấu cách ở cuối, nên phần kiểm tra cắt trắng trước.
+ */
+const YOUTUBE_EMBED: FieldPattern = {
+  re: /^https:\/\/(www\.)?youtube\.com\/embed\/[\w-]+(\?.*)?$/,
+  message: "Phải là địa chỉ dạng https://www.youtube.com/embed/…",
+};
+
+/** Địa chỉ nhúng Google Maps — `MapSection` đổ thẳng vào `src` của iframe. */
+const MAPS_EMBED: FieldPattern = {
+  re: /^https:\/\/(www\.)?google\.com\/maps\/embed\?.+/,
+  message: "Phải là địa chỉ lấy từ Google Maps → Chia sẻ → Nhúng bản đồ",
+};
+
+/** Một giá trị kích thước CSS hợp lệ, vì hai field này đi thẳng vào `style`. */
+const CSS_SIZE: FieldPattern = {
+  re: /^(auto|none|inherit|initial|\d+(\.\d+)?(px|%|vh|vw|rem|em)?)$/,
+  message: "Phải là kích thước CSS: 1200px, 100%, none…",
+};
 
 /** `{name, slug}` — cấu trúc nút bấm mà ba block dùng chung. */
 const BUTTON_FIELDS: FieldSchema[] = [
@@ -113,6 +163,7 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         type: "text",
         hint: "Giá trị CSS: 1200px, 100%, none…",
         placeholder: "100%",
+        pattern: CSS_SIZE,
       },
       {
         key: "maxHeight",
@@ -120,6 +171,7 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         type: "text",
         hint: "Giá trị CSS: 600px, 100%, none…",
         placeholder: "none",
+        pattern: CSS_SIZE,
       },
     ],
   },
@@ -153,10 +205,12 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         label: "Các slide",
         type: "objectList",
         required: true,
-        min: 3,
+        // Swiper tắt chế độ chạy vòng khi số slide < slidesPerView + loopedSlides. Ở breakpoint
+        // rộng nhất (slidesPerView 1.8, centeredSlides) con số đó là 5 — và bản gốc ship đúng 5.
+        min: 5,
         itemLabelKey: "name",
         addLabel: "Thêm slide",
-        hint: "Hiệu ứng coverflow cần tối thiểu 3 slide mới chạy đúng.",
+        hint: "Dưới 5 slide thì slider mất chế độ chạy vòng và dừng ở slide cuối.",
         fields: [
           { key: "name", label: "Tên dự án", type: "text", required: true },
           { key: "backgroundImg", label: "Ảnh", type: "image", required: true },
@@ -186,7 +240,10 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         type: "imageList",
         itemKey: "backgroundImg",
         required: true,
-        min: 1,
+        // Cùng lý do với slider coverflow: ở dải 480–767px băng ảnh chạy 1.3 ảnh một khung, nên
+        // Swiper đòi 5 ảnh mới giữ được chế độ chạy vòng. Bản gốc dùng 7.
+        min: 5,
+        hint: "Dưới 5 ảnh thì băng ảnh mất chế độ chạy vòng trên màn hình cỡ 480–767px.",
       },
     ],
     passthrough: [CHILD_NAME],
@@ -313,6 +370,7 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         type: "text",
         hint: "Dán từ Google Maps → Chia sẻ → Nhúng bản đồ. Để trống thì dùng địa chỉ mặc định.",
         placeholder: "https://www.google.com/maps/embed?pb=…",
+        pattern: MAPS_EMBED,
       },
       {
         key: "height",
@@ -417,8 +475,9 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         label: "Các thế mạnh",
         type: "objectList",
         required: true,
-        min: 1,
-        max: 6,
+        // Dưới 600px khối này là một Swiper chạy vòng, cần tối thiểu 2 mục.
+        min: 2,
+        multipleOf: { value: 3, reason: "lưới thế mạnh có đúng 3 cột" },
         itemLabelKey: "title",
         addLabel: "Thêm thế mạnh",
         fields: [
@@ -443,6 +502,7 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         type: "objectList",
         required: true,
         min: 1,
+        multipleOf: { value: 2, reason: "lưới chân dung xếp 2 cột" },
         itemLabelKey: "name",
         addLabel: "Thêm thành viên",
         fields: [
@@ -464,7 +524,9 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         label: "Video",
         type: "objectList",
         required: true,
-        min: 1,
+        // Dưới 1024px khối này là một Swiper chạy vòng, cần tối thiểu 2 slide.
+        min: 2,
+        multipleOf: { value: 3, reason: "hàng video trên máy tính xếp 3 cột" },
         itemLabelKey: "url",
         addLabel: "Thêm video",
         fields: [
@@ -475,6 +537,7 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
             required: true,
             hint: "Phải là dạng youtube.com/embed/… thì trình phát mới điều khiển được.",
             placeholder: "https://www.youtube.com/embed/…",
+            pattern: YOUTUBE_EMBED,
           },
         ],
       },
@@ -499,6 +562,7 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         type: "objectList",
         required: true,
         min: 1,
+        multipleOf: { value: 2, reason: "lưới video xếp 2 cột" },
         itemLabelKey: "name",
         addLabel: "Thêm video",
         fields: [
@@ -509,6 +573,7 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
             type: "text",
             required: true,
             placeholder: "https://www.youtube.com/embed/…",
+            pattern: YOUTUBE_EMBED,
           },
         ],
       },
@@ -592,6 +657,23 @@ export function normalizeValue(field: FieldSchema, raw: unknown): unknown {
   return raw;
 }
 
+
+/**
+ * Những gì chỉ biết được ở nơi gọi: ảnh nào còn trong thư viện, mục nào còn tồn tại.
+ *
+ * Không có context thì các phép kiểm tra phụ thuộc nó tự bỏ qua, nên `validateField` vẫn là hàm
+ * thuần dùng được ở bất cứ đâu — kể cả trong zod schema phía máy chủ ở Task 05, nơi context được
+ * dựng từ chính `content-store` thay vì từ props của React.
+ */
+export type ValidationContext = {
+  /** Đường dẫn ảnh đang thật sự có trong `public/files` (và các ảnh `/assets/` của bản gốc). */
+  images?: ReadonlySet<string>;
+  /** Các chuỗi `"post-79"` / `"cat-9"` còn trỏ tới nội dung có thật. */
+  refs?: ReadonlySet<string>;
+};
+
+const NO_CONTEXT: ValidationContext = {};
+
 function isBlank(value: unknown): boolean {
   if (value === null || value === undefined) return true;
   if (typeof value === "string") return value.trim() === "";
@@ -599,123 +681,254 @@ function isBlank(value: unknown): boolean {
   return false;
 }
 
-/** Lỗi của riêng một field (không tính lỗi của các field con trong danh sách). */
-export function validateField(field: FieldSchema, value: unknown): string | null {
-  if (field.required && isBlank(value)) {
-    return "Không được để trống";
-  }
+function countOf(value: unknown): number {
+  return Array.isArray(value) ? value.length : 0;
+}
 
-  switch (field.type) {
-    case "text":
-      if (typeof value === "string" && field.maxLength && value.length > field.maxLength) {
-        return `Tối đa ${field.maxLength} ký tự`;
-      }
-      return null;
-
-    case "number": {
-      if (isBlank(value)) return null;
-      const num = Number(value);
-      if (!Number.isFinite(num)) return "Phải là một con số";
-      if (field.min !== undefined && num < field.min) return `Nhỏ nhất là ${field.min}`;
-      if (field.max !== undefined && num > field.max) return `Lớn nhất là ${field.max}`;
-      return null;
-    }
-
-    case "image":
-      if (isBlank(value)) return null;
-      if (typeof value !== "string") return "Đường dẫn ảnh không hợp lệ";
-      if (!value.startsWith("/files/") && !value.startsWith("/assets/")) {
-        return "Ảnh phải nằm trong thư viện (/files/…)";
-      }
-      return null;
-
-    case "link":
-      if (isBlank(value)) return null;
-      if (typeof value !== "string") return "Liên kết không hợp lệ";
-      if (/\s/.test(value.trim())) return "Liên kết không được chứa khoảng trắng";
-      return null;
-
-    case "select":
-      if (isBlank(value)) return null;
-      return field.options.some((o) => o.value === value) ? null : "Giá trị không nằm trong danh sách";
-
-    case "imageList":
-    case "itemPicker": {
-      const list = Array.isArray(value) ? value : [];
-      if (field.min !== undefined && list.length < field.min) {
-        return `Cần ít nhất ${field.min} mục`;
-      }
-      if (field.max !== undefined && list.length > field.max) {
-        return `Tối đa ${field.max} mục`;
-      }
-      return null;
-    }
-
-    case "objectList": {
-      if (field.single) return null;
-      const list = Array.isArray(value) ? value : [];
-      if (field.min !== undefined && list.length < field.min) {
-        return `Cần ít nhất ${field.min} mục`;
-      }
-      if (field.max !== undefined && list.length > field.max) {
-        return `Tối đa ${field.max} mục`;
-      }
-      return null;
-    }
-
-    default:
-      return null;
-  }
+/** Lỗi số lượng dùng chung cho `imageList`, `itemPicker` và `objectList`. */
+function checkCount(
+  value: unknown,
+  limits: { min?: number; max?: number },
+): string | null {
+  const count = countOf(value);
+  if (limits.min !== undefined && count < limits.min) return `Cần ít nhất ${limits.min} mục`;
+  if (limits.max !== undefined && count > limits.max) return `Tối đa ${limits.max} mục`;
+  return null;
 }
 
 /**
- * Toàn bộ lỗi của một block, khoá theo đường dẫn field: `title`, `slides.0.name`, `button.slug`.
- * `FieldRenderer` tra đúng khoá đó để hiện lỗi ngay dưới ô nhập.
+ * Thẻ và thuộc tính không bao giờ được phép có trong nội dung `richtext`.
+ *
+ * `sanitizeRichText` đã lọc lúc dán và lúc rời ô, nhưng nội dung còn có thể tới từ chỗ khác — dữ
+ * liệu CMS cũ, hoặc một bản vá tay vào JSON. Đây là lớp kiểm tra đọc được cả ở máy chủ, nên Task 05
+ * dùng lại đúng hàm này thay vì viết một danh sách thứ hai rồi để hai bên lệch nhau.
+ */
+const RICHTEXT_FORBIDDEN: { re: RegExp; message: string }[] = [
+  { re: /<\s*(script|style|iframe|object|embed|form)\b/i, message: "Nội dung chứa thẻ không được phép" },
+  { re: /\son[a-z]+\s*=/i, message: "Nội dung chứa thuộc tính sự kiện (onclick, onerror…)" },
+  { re: /javascript:/i, message: "Nội dung chứa liên kết javascript:" },
+];
+
+/* ------------------------------------------------------------------ validator từng kiểu */
+
+type FieldOfType<T extends FieldType> = Extract<FieldSchema, { type: T }>;
+type Validator<T extends FieldType> = (
+  field: FieldOfType<T>,
+  value: unknown,
+  context: ValidationContext,
+) => string | null;
+
+/**
+ * Một validator cho mỗi kiểu field, đúng như Task 03 yêu cầu.
+ *
+ * Tách rời chứ không gộp vào một `switch` là để Task 05 dựng zod schema theo từng kiểu: mỗi entry ở
+ * đây tương ứng một `z.…superRefine` bên đó, và khi sửa ràng buộc thì hai bên nhìn thấy nhau.
+ * Phần "bắt buộc" không nằm trong bảng này — nó giống nhau ở mọi kiểu và được `validateField` xử lý
+ * trước, nên mỗi validator dưới đây chỉ phải lo phần riêng của kiểu mình, với giá trị đã có.
+ */
+export const FIELD_VALIDATORS: { [T in FieldType]: Validator<T> } = {
+  text: (field, value) => {
+    if (typeof value !== "string") return null;
+    if (field.maxLength && value.length > field.maxLength) return `Tối đa ${field.maxLength} ký tự`;
+    // Dữ liệu thật có địa chỉ thừa dấu cách ở cuối; cắt trắng trước để nó không thành lỗi giả.
+    if (field.pattern && value.trim() && !field.pattern.re.test(value.trim())) {
+      return field.pattern.message;
+    }
+    return null;
+  },
+
+  richtext: (_field, value) => {
+    if (typeof value !== "string" || !value) return null;
+    for (const rule of RICHTEXT_FORBIDDEN) {
+      if (rule.re.test(value)) return rule.message;
+    }
+    return null;
+  },
+
+  image: (_field, value, context) => {
+    if (isBlank(value)) return null;
+    if (typeof value !== "string") return "Đường dẫn ảnh không hợp lệ";
+    if (!value.startsWith("/files/") && !value.startsWith("/assets/")) {
+      return "Ảnh phải nằm trong thư viện (/files/…)";
+    }
+    // Thư viện có thể đã xoá ảnh này từ lần sửa trước; trang thật sẽ hiện ô vỡ chứ không báo gì.
+    if (context.images && !context.images.has(value)) {
+      return "Ảnh không còn trong thư viện";
+    }
+    return null;
+  },
+
+  imageList: (field, value, context) => {
+    const countError = checkCount(value, field);
+    if (countError) return countError;
+    if (!Array.isArray(value)) return null;
+
+    const missing = value.filter((item) => {
+      const url = (item as Record<string, unknown>)?.[field.itemKey];
+      return typeof url !== "string" || !url.trim();
+    }).length;
+    if (missing) return `${missing} mục chưa chọn ảnh`;
+
+    if (context.images) {
+      const gone = value.filter((item) => {
+        const url = (item as Record<string, unknown>)?.[field.itemKey];
+        return typeof url === "string" && !context.images!.has(url);
+      }).length;
+      if (gone) return `${gone} ảnh không còn trong thư viện`;
+    }
+    return null;
+  },
+
+  itemPicker: (field, value, context) => {
+    const countError = checkCount(value, field);
+    if (countError) return countError;
+    if (!Array.isArray(value)) return null;
+
+    // Xoá một bài viết ở màn hình Bài viết không dọn các trang đang trỏ tới nó: `resolveItems` bỏ
+    // qua id lạ trong im lặng, nên thẻ đó biến mất khỏi trang mà không ai được báo.
+    if (context.refs) {
+      const dangling = value.filter((ref) => typeof ref === "string" && !context.refs!.has(ref));
+      if (dangling.length) {
+        return `${dangling.length} mục không còn tồn tại (${dangling.slice(0, 3).join(", ")}${
+          dangling.length > 3 ? "…" : ""
+        })`;
+      }
+    }
+    return null;
+  },
+
+  number: (field, value) => {
+    if (isBlank(value)) return null;
+    const num = Number(value);
+    if (!Number.isFinite(num)) return "Phải là một con số";
+    if (field.min !== undefined && num < field.min) return `Nhỏ nhất là ${field.min}`;
+    if (field.max !== undefined && num > field.max) return `Lớn nhất là ${field.max}`;
+    return null;
+  },
+
+  switch: (_field, value) => {
+    if (value === undefined || typeof value === "boolean") return null;
+    return "Giá trị phải là bật hoặc tắt";
+  },
+
+  link: (field, value) => {
+    if (isBlank(value)) return null;
+    if (typeof value !== "string") return "Liên kết không hợp lệ";
+    const text = value.trim();
+    if (/\s/.test(text)) return "Liên kết không được chứa khoảng trắng";
+    if (/^javascript:/i.test(text)) return "Liên kết không được dùng javascript:";
+    if (field.pattern && !field.pattern.re.test(text)) return field.pattern.message;
+    return null;
+  },
+
+  select: (field, value) => {
+    if (isBlank(value)) return null;
+    return field.options.some((option) => option.value === value)
+      ? null
+      : "Giá trị không nằm trong danh sách";
+  },
+
+  objectList: (field, value) => {
+    // Dạng đối tượng đơn (`button`) không có số lượng để kiểm; lỗi của nó nằm ở các field con.
+    if (field.single) return null;
+    return checkCount(value, field);
+  },
+};
+
+/* ------------------------------------------------------------------ kiểm tra một field */
+
+/** Lỗi của riêng một field — không tính lỗi của các field con bên trong danh sách. */
+export function validateField(
+  field: FieldSchema,
+  value: unknown,
+  context: ValidationContext = NO_CONTEXT,
+): string | null {
+  if (field.required && isBlank(value)) return "Không được để trống";
+
+  // Bảng validator được đánh chỉ mục theo `field.type`, thứ TypeScript không thu hẹp giúp khi kiểu
+  // đó còn là biến. Ép một lần ở đây, ngay cạnh bảng, thay vì mỗi validator phải tự nhận `unknown`.
+  const validator = FIELD_VALIDATORS[field.type] as Validator<FieldType>;
+  return validator(field as FieldOfType<FieldType>, value, context);
+}
+
+/**
+ * Cảnh báo của một field: đúng cú pháp, lưu được, nhưng trang sẽ trông không như bản gốc dự tính.
+ * Tách khỏi lỗi vì đây không phải lý do để chặn người biên tập lưu bài.
+ */
+export function warnField(field: FieldSchema, value: unknown): string | null {
+  if (field.type !== "imageList" && field.type !== "itemPicker" && field.type !== "objectList") {
+    return null;
+  }
+  if (field.type === "objectList" && field.single) return null;
+
+  const advice = field.multipleOf;
+  if (!advice) return null;
+
+  const count = countOf(value);
+  if (count === 0 || count % advice.value === 0) return null;
+  return `Nên để số mục chia hết cho ${advice.value} (${advice.reason}); đang có ${count}.`;
+}
+
+/* ------------------------------------------------------------------ kiểm tra cả block */
+
+export type FieldIssues = {
+  /** Khoá theo đường dẫn field: `title`, `slides.0.name`, `button.slug`. */
+  errors: Record<string, string>;
+  warnings: Record<string, string>;
+};
+
+/**
+ * Toàn bộ lỗi và cảnh báo của một nhóm field, đi đệ quy vào các danh sách con.
+ *
+ * `FieldRenderer` tra theo đúng đường dẫn đó để hiện thông báo ngay dưới ô nhập tương ứng.
  */
 export function validateFields(
   fields: FieldSchema[],
   values: Record<string, unknown>,
+  context: ValidationContext = NO_CONTEXT,
   prefix = "",
-): Record<string, string> {
-  const errors: Record<string, string> = {};
+): FieldIssues {
+  const issues: FieldIssues = { errors: {}, warnings: {} };
 
   for (const field of fields) {
     const path = prefix ? `${prefix}.${field.key}` : field.key;
     const value = values?.[field.key];
 
-    const error = validateField(field, value);
-    if (error) errors[path] = error;
+    const error = validateField(field, value, context);
+    if (error) issues.errors[path] = error;
 
-    if (field.type === "objectList") {
-      if (field.single) {
-        if (value && typeof value === "object") {
-          Object.assign(
-            errors,
-            validateFields(field.fields, value as Record<string, unknown>, path),
-          );
-        }
-      } else if (Array.isArray(value)) {
-        value.forEach((item, index) => {
-          if (item && typeof item === "object") {
-            Object.assign(
-              errors,
-              validateFields(field.fields, item as Record<string, unknown>, `${path}.${index}`),
-            );
-          }
-        });
-      }
+    const warning = warnField(field, value);
+    if (warning) issues.warnings[path] = warning;
+
+    if (field.type !== "objectList") continue;
+
+    const children: [string, Record<string, unknown>][] = field.single
+      ? value && typeof value === "object" && !Array.isArray(value)
+        ? [[path, value as Record<string, unknown>]]
+        : []
+      : Array.isArray(value)
+        ? value.flatMap((item, index): [string, Record<string, unknown>][] =>
+            item && typeof item === "object" ? [[`${path}.${index}`, item as Record<string, unknown>]] : [],
+          )
+        : [];
+
+    for (const [childPath, childValues] of children) {
+      const childIssues = validateFields(field.fields, childValues, context, childPath);
+      Object.assign(issues.errors, childIssues.errors);
+      Object.assign(issues.warnings, childIssues.warnings);
     }
   }
 
-  return errors;
+  return issues;
 }
 
-/** Lỗi của cả một block, hoặc `{}` nếu block không có schema (không nên xảy ra). */
+/** Lỗi và cảnh báo của cả một block; rỗng nếu block không có schema (không nên xảy ra). */
 export function validateBlock(
   blockName: string,
   props: Record<string, unknown>,
-): Record<string, string> {
+  context: ValidationContext = NO_CONTEXT,
+): FieldIssues {
   const schema = BLOCK_SCHEMAS[blockName];
-  if (!schema) return {};
-  return validateFields(schema.fields, props ?? {});
+  if (!schema) return { errors: {}, warnings: {} };
+  return validateFields(schema.fields, props ?? {}, context);
 }

@@ -2,7 +2,12 @@
 
 import { useMemo, useState } from "react";
 
-import { blockLabel, getBlockSchema, validateBlock } from "@/lib/blockSchemas";
+import {
+  blockLabel,
+  getBlockSchema,
+  validateBlock,
+  type ValidationContext,
+} from "@/lib/blockSchemas";
 import { richTextToPlain } from "@/lib/rich-text";
 import type { BodyBlock } from "@/lib/types";
 
@@ -26,6 +31,7 @@ export default function BlockEditor({
   pageHref,
   initialBody,
   media,
+  assetImages,
   catalogue,
 }: {
   slug: string;
@@ -33,6 +39,11 @@ export default function BlockEditor({
   pageHref: string;
   initialBody: BodyBlock[];
   media: MediaOption[];
+  /**
+   * Ảnh `/assets/…` của bản gốc. Chỉ dùng cho phần kiểm tra, không đưa vào bộ chọn ảnh: thư viện mà
+   * người biên tập chọn từ đó là `/files`, còn đây là tài nguyên của bộ khung giao diện.
+   */
+  assetImages: string[];
   catalogue: CatalogueItem[];
 }) {
   const [body, setBody] = useState<BodyBlock[]>(initialBody);
@@ -41,9 +52,36 @@ export default function BlockEditor({
   const block = selected >= 0 ? body[selected] : undefined;
   const schema = block ? getBlockSchema(block.name) : undefined;
 
-  const errors = useMemo(
-    () => (block ? validateBlock(block.name, block.props ?? {}) : {}),
-    [block],
+  /**
+   * Hai tập này là thứ chỉ nơi gọi mới biết, và là cách duy nhất bắt được hai lỗi âm thầm: ảnh đã bị
+   * xoá khỏi thư viện (trang thật hiện ô vỡ) và bài viết đã bị xoá mà khối vẫn trỏ tới
+   * (`resolveItems` bỏ qua id lạ, thẻ biến mất khỏi trang mà không báo gì).
+   */
+  const context = useMemo<ValidationContext>(
+    () => ({
+      images: new Set([...media.map((item) => item.url), ...assetImages]),
+      refs: new Set(catalogue.map((item) => item.ref)),
+    }),
+    [media, assetImages, catalogue],
+  );
+
+  /**
+   * Kiểm tra **mọi** khối, không chỉ khối đang chọn: một trang có tới 8 khối, và lỗi nằm ở khối
+   * chưa mở thì người biên tập không có cách nào biết ngoài việc bấm thử từng cái. Cột trái vì thế
+   * mang sẵn số lỗi của từng khối.
+   */
+  const allIssues = useMemo(
+    () => body.map((entry) => validateBlock(entry.name, entry.props ?? {}, context)),
+    [body, context],
+  );
+
+  const issues = selected >= 0 && allIssues[selected]
+    ? allIssues[selected]
+    : { errors: {}, warnings: {} };
+
+  const totalErrors = useMemo(
+    () => allIssues.reduce((sum, item) => sum + Object.keys(item.errors).length, 0),
+    [allIssues],
   );
 
   const dirty = useMemo(() => JSON.stringify(body) !== JSON.stringify(initialBody), [body, initialBody]);
@@ -74,6 +112,12 @@ export default function BlockEditor({
             </p>
           </div>
           <div className="adm-editor__state">
+            {totalErrors > 0 ? (
+              <span className="adm-badge adm-badge--bad">
+                {totalErrors} lỗi trên {allIssues.filter((i) => Object.keys(i.errors).length).length}{" "}
+                khối
+              </span>
+            ) : null}
             {dirty ? (
               <>
                 <span className="adm-badge adm-badge--warn">Có thay đổi chưa lưu</span>
@@ -88,7 +132,12 @@ export default function BlockEditor({
         </header>
 
         <div className="adm-editor__cols">
-          <BlockList body={body} selected={selected} onSelect={setSelected} />
+          <BlockList
+            body={body}
+            selected={selected}
+            errorCounts={allIssues.map((item) => Object.keys(item.errors).length)}
+            onSelect={setSelected}
+          />
 
           <section className="adm-editor__preview">
             <div className="adm-editor__colhead">Xem trước</div>
@@ -127,7 +176,7 @@ export default function BlockEditor({
                       field={field}
                       value={block.props?.[field.key]}
                       path={field.key}
-                      errors={errors}
+                      issues={issues}
                       onChange={(next) => setProp(field.key, next)}
                     />
                   ))
@@ -157,10 +206,13 @@ function summarize(block: BodyBlock): string {
 function BlockList({
   body,
   selected,
+  errorCounts,
   onSelect,
 }: {
   body: BodyBlock[];
   selected: number;
+  /** Số lỗi của từng khối, cùng thứ tự với `body`. */
+  errorCounts: number[];
   onSelect: (index: number) => void;
 }) {
   return (
@@ -181,6 +233,11 @@ function BlockList({
                   <span className="adm-blockitem__name">{blockLabel(block.name)}</span>
                   {summary ? <span className="adm-blockitem__sub">{summary}</span> : null}
                 </span>
+                {errorCounts[index] ? (
+                  <span className="adm-blockitem__bad" title={`${errorCounts[index]} lỗi`}>
+                    {errorCounts[index]}
+                  </span>
+                ) : null}
               </button>
             </li>
           );

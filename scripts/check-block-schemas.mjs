@@ -3,59 +3,47 @@
  *
  * Chạy: `node scripts/check-block-schemas.mjs`
  *
- * Báo lỗi khi:
- *  - một block trong dữ liệu không có schema (trình sửa sẽ không hiện được form cho nó);
- *  - một prop trong dữ liệu không có field tương ứng và cũng không nằm trong `passthrough`
- *    (biên tập viên sửa block đó sẽ vô tình làm mất prop);
- *  - một field con của `objectList`/`imageList` thiếu so với dữ liệu.
+ * Hai phép kiểm tra, và phép thứ hai mới là phép đáng giá:
  *
- * Đây là cách kiểm chứng lại bảng kiểm kê ở `docs/design-page-admin/03-block-field-inventory.md`
- * mỗi khi nội dung CMS đổi, thay vì đọc bằng mắt 1200 dòng JSON.
+ * 1. **Phủ sóng** — mọi block trong dữ liệu phải có schema, và mọi prop phải có field tương ứng
+ *    hoặc nằm trong `passthrough`. Thiếu một field nghĩa là biên tập viên sửa khối đó sẽ vô tình
+ *    làm mất prop.
+ * 2. **Ràng buộc** — chạy chính `validateBlock` lên toàn bộ nội dung đang chạy trên trang thật.
+ *    Nội dung thật là bằng chứng sống rằng bản gốc chấp nhận nó, nên **một lỗi ở đây gần như luôn
+ *    là ràng buộc trong schema sai, không phải nội dung sai**. Đây là cách bắt được kiểu ràng buộc
+ *    đặt bằng cảm tính (vd "slider cần tối thiểu 3 slide" trong khi Swiper đòi 5).
+ *
+ * Script import thẳng file TypeScript nhờ khả năng bóc kiểu sẵn có của Node 24 — không có bước
+ * biên dịch nào, nên không có bản sao schema thứ hai để lệch khỏi bản thật.
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (file) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
 
-/**
- * Đọc schema từ TypeScript mà không cần trình biên dịch: chỉ cần các khoá `key:` và `type:`, nên
- * lấy bằng biểu thức chính quy trên đúng khối của từng block là đủ và không thêm phụ thuộc nào.
- */
-function loadSchemas() {
-  const source = readFileSync(path.join(root, "src/lib/blockSchemas.ts"), "utf8");
+const { BLOCK_SCHEMAS, validateBlock } = await import(
+  pathToFileURL(path.join(root, "src/lib/blockSchemas.ts")).href
+);
 
-  const start = source.indexOf("export const BLOCK_SCHEMAS");
-  const end = source.indexOf("export const BLOCK_NAMES");
-  const body = source.slice(start, end);
+const categories = read("src/data/categories.json");
+const posts = read("src/data/posts.json");
 
-  // Các field dùng chung được khai báo ngoài, phải gắn lại vào block nào tham chiếu tới chúng.
-  const buttonKeys = ["name", "slug"];
+/** Bối cảnh giống hệt cái trình sửa dựng: ảnh có thật, và các mục còn tồn tại. */
+const images = new Set([
+  ...readdirSync(path.join(root, "public/files")).map((name) => "/files/" + name),
+  ...readdirSync(path.join(root, "public/assets")).map((name) => "/assets/" + name),
+]);
+const refs = new Set([
+  ...posts.map((post) => "post-" + post.id),
+  ...categories.map((category) => "cat-" + category.id),
+]);
+const context = { images, refs };
 
-  const blocks = {};
-  const blockPattern = /^ {2}(\w+): \{$/gm;
-  const marks = [...body.matchAll(blockPattern)];
-
-  marks.forEach((mark, index) => {
-    const name = mark[1];
-    const chunk = body.slice(mark.index, index + 1 < marks.length ? marks[index + 1].index : body.length);
-
-    const keys = [...chunk.matchAll(/key: "([^"]+)"/g)].map((m) => m[1]);
-    const passthrough = [...chunk.matchAll(/passthrough: \[([^\]]*)\]/g)]
-      .flatMap((m) => [...m[1].matchAll(/"([^"]+)"|(\w+)/g)])
-      .map((m) => m[1] ?? m[2])
-      .map((v) => (v === "CHILD_NAME" ? "childName" : v));
-
-    if (/fields: BUTTON_FIELDS/.test(chunk)) keys.push(...buttonKeys);
-    if (/itemKey: "([^"]+)"/.test(chunk)) keys.push(chunk.match(/itemKey: "([^"]+)"/)[1]);
-
-    blocks[name] = { keys: new Set(keys), passthrough: new Set(passthrough) };
-  });
-
-  return blocks;
-}
-
+/** Mọi khoá xuất hiện ở bất kỳ tầng nào của một giá trị prop. */
 function collectKeys(value, into) {
   if (Array.isArray(value)) {
     for (const entry of value) collectKeys(entry, into);
@@ -67,48 +55,80 @@ function collectKeys(value, into) {
   }
 }
 
-const schemas = loadSchemas();
-const categories = JSON.parse(readFileSync(path.join(root, "src/data/categories.json"), "utf8"));
+/** Mọi khoá schema mô tả, kể cả khoá của field con trong danh sách. */
+function schemaKeys(fields, into = new Set()) {
+  for (const field of fields) {
+    into.add(field.key);
+    if (field.itemKey) into.add(field.itemKey);
+    if (field.fields) schemaKeys(field.fields, into);
+  }
+  return into;
+}
 
-const problems = [];
+const missing = [];
+const failures = [];
+const advisories = [];
 const seen = new Set();
 
 for (const category of categories) {
-  for (const block of category.body ?? []) {
+  for (const [index, block] of (category.body ?? []).entries()) {
     seen.add(block.name);
-    const schema = schemas[block.name];
+    const schema = BLOCK_SCHEMAS[block.name];
+    const where = `${category.slug} · khối ${index + 1} (${block.name})`;
+
     if (!schema) {
-      problems.push(`${category.slug}: block "${block.name}" chưa có schema`);
+      missing.push(`${where}: chưa có schema`);
       continue;
     }
 
     const used = new Set();
     for (const [key, value] of Object.entries(block.props ?? {})) {
       used.add(key);
-      // `__key` là nội dung của childName, không phải một prop cần schema.
       collectKeys(value, used);
     }
+    // `__key` là nội dung bên trong childName, không phải một prop cần schema.
     used.delete("__key");
 
+    const known = schemaKeys(schema.fields);
+    const allowed = new Set(schema.passthrough ?? []);
     for (const key of used) {
-      if (!schema.keys.has(key) && !schema.passthrough.has(key)) {
-        problems.push(`${category.slug} · ${block.name}: prop "${key}" không có trong schema`);
+      if (!known.has(key) && !allowed.has(key)) {
+        missing.push(`${where}: prop "${key}" không có trong schema`);
       }
+    }
+
+    const { errors, warnings } = validateBlock(block.name, block.props ?? {}, context);
+    for (const [field, message] of Object.entries(errors)) {
+      failures.push(`${where} · ${field}: ${message}`);
+    }
+    for (const [field, message] of Object.entries(warnings)) {
+      advisories.push(`${where} · ${field}: ${message}`);
     }
   }
 }
 
-const unused = Object.keys(schemas).filter((name) => !seen.has(name));
+const unused = Object.keys(BLOCK_SCHEMAS).filter((name) => !seen.has(name));
 
-console.log(`Đã kiểm tra ${Object.keys(schemas).length} schema trên ${categories.length} trang.`);
-if (unused.length) {
-  console.log(`Schema chưa dùng trong dữ liệu hiện tại: ${unused.join(", ")}`);
+console.log(
+  `Đã kiểm tra ${Object.keys(BLOCK_SCHEMAS).length} schema trên ${categories.length} trang ` +
+    `(${images.size} ảnh, ${refs.size} mục nội dung).`,
+);
+if (unused.length) console.log(`Schema chưa dùng trong dữ liệu hiện tại: ${unused.join(", ")}`);
+
+if (advisories.length) {
+  console.log(`\n${advisories.length} cảnh báo (không chặn lưu):`);
+  for (const line of advisories) console.log("  · " + line);
 }
 
+const problems = [...missing, ...failures];
 if (problems.length) {
   console.error(`\n${problems.length} vấn đề:`);
-  for (const problem of [...new Set(problems)]) console.error("  - " + problem);
+  for (const line of [...new Set(problems)]) console.error("  - " + line);
+  console.error(
+    "\nNội dung thật đang chạy trên trang mà báo lỗi thì nhiều khả năng ràng buộc trong " +
+      "blockSchemas.ts sai, không phải nội dung sai.",
+  );
   process.exit(1);
 }
 
-console.log("Không có prop nào thiếu schema.");
+console.log("\nKhông có prop nào thiếu schema, và toàn bộ nội dung thật vượt qua validate.");

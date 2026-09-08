@@ -265,6 +265,29 @@ export async function listMedia(): Promise<MediaFile[]> {
   return files.sort((a, b) => b.modified - a.modified);
 }
 
+/**
+ * Ảnh của **bản gốc** trong `public/assets` — không phải thư viện, không upload và không xoá được
+ * qua admin, nhưng nội dung vẫn trỏ tới chúng: ba icon SVG của khối "Lưới thế mạnh" nằm ở đây.
+ *
+ * Tách hẳn khỏi `listMedia()` là có chủ ý. Bộ chọn ảnh chỉ được phép hiện thư viện `/files`, nếu
+ * không người biên tập sẽ chọn phải một tệp font hay ảnh của bộ khung giao diện. Danh sách này chỉ
+ * dùng cho một việc: nói với phần kiểm tra rằng những đường dẫn `/assets/…` kia là có thật, để
+ * chúng không bị báo nhầm là "ảnh không còn trong thư viện".
+ */
+export async function listOriginalAssetImages(): Promise<string[]> {
+  const extensions = new Set(["svg", "png", "jpg", "jpeg", "webp", "gif", "ico"]);
+  try {
+    const dir = await readdir(path.join(process.cwd(), "public", "assets"), {
+      withFileTypes: true,
+    });
+    return dir
+      .filter((entry) => entry.isFile() && extensions.has(extensionOf(entry.name)))
+      .map((entry) => "/assets/" + entry.name);
+  } catch {
+    return [];
+  }
+}
+
 /* ------------------------------------------------------------------ references */
 
 export type MediaReference = { file: ContentFile; count: number };

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   emptyObjectItem,
   normalizeValue,
+  type FieldIssues,
   type FieldSchema,
 } from "@/lib/blockSchemas";
 import { richTextToPlain, sanitizeRichText } from "@/lib/rich-text";
@@ -23,17 +24,18 @@ export default function FieldRenderer({
   field,
   value,
   path,
-  errors,
+  issues,
   onChange,
 }: {
   field: FieldSchema;
   value: unknown;
   /** Đường dẫn tới field, dùng tra lỗi: `title`, `slides.0.name`. */
   path: string;
-  errors: Record<string, string>;
+  issues: FieldIssues;
   onChange: (next: unknown) => void;
 }) {
-  const error = errors[path];
+  const error = issues.errors[path];
+  const warning = issues.warnings[path];
   const id = `f-${path.replace(/\./g, "-")}`;
 
   return (
@@ -49,11 +51,13 @@ export default function FieldRenderer({
         field={field}
         value={value}
         path={path}
-        errors={errors}
+        issues={issues}
         onChange={onChange}
       />
 
       {error ? <p className="adm-inline-error">{error}</p> : null}
+      {/* Cảnh báo hiện cả khi có lỗi: hai thứ nói về hai chuyện khác nhau. */}
+      {warning ? <p className="adm-inline-warn">{warning}</p> : null}
     </div>
   );
 }
@@ -63,14 +67,14 @@ function FieldInput({
   field,
   value,
   path,
-  errors,
+  issues,
   onChange,
 }: {
   id: string;
   field: FieldSchema;
   value: unknown;
   path: string;
-  errors: Record<string, string>;
+  issues: FieldIssues;
   onChange: (next: unknown) => void;
 }) {
   switch (field.type) {
@@ -146,7 +150,7 @@ function FieldInput({
           field={field}
           value={value}
           path={path}
-          errors={errors}
+          issues={issues}
           onChange={onChange}
         />
       );
@@ -489,13 +493,13 @@ function ObjectListInput({
   field,
   value,
   path,
-  errors,
+  issues,
   onChange,
 }: {
   field: Extract<FieldSchema, { type: "objectList" }>;
   value: unknown;
   path: string;
-  errors: Record<string, string>;
+  issues: FieldIssues;
   onChange: (next: unknown) => void;
 }) {
   // `button` là một đối tượng đơn (hoặc null), không phải mảng — bản gốc lưu như vậy.
@@ -530,7 +534,7 @@ function ObjectListInput({
             field={sub}
             value={item[sub.key]}
             path={`${path}.${sub.key}`}
-            errors={errors}
+            issues={issues}
             onChange={(next) => onChange({ ...item, [sub.key]: next })}
           />
         ))}
@@ -582,7 +586,7 @@ function ObjectListInput({
               field={sub}
               value={item[sub.key]}
               path={`${path}.${index}.${sub.key}`}
-              errors={errors}
+              issues={issues}
               // Trải `item` trước: mọi khoá CMS gửi kèm mà form không hiển thị (`childName`) phải
               // còn nguyên sau khi sửa một field khác.
               onChange={(next) =>
