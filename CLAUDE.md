@@ -185,8 +185,8 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 ## The admin
 
 `/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
-`docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation)
-and 01 (pages/posts tables) are done; Tasks 02-07 are not.
+`docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation),
+01 (pages/posts tables) and 02 (media library) are done; Tasks 03-07 are not.
 
 - **Writes go through `writeContentFile`** in `content-store.ts`, which serialises each file in its
   own original style — one-space indent for `categories.json`/`posts.json`, minified with a
@@ -195,6 +195,21 @@ and 01 (pages/posts tables) are done; Tasks 02-07 are not.
 - **Every write endpoint whitelists its fields** and rejects an unknown one with 400 rather than
   ignoring it. `body` is deliberately not writable from the pages PATCH: block edits belong to the
   editor in Task 04, where the props are actually validated.
+- **`next start` does not serve `public/` files added after the build.** It answers a freshly
+  uploaded image with the 404 page, which would break every upload until the next deploy. The
+  catch-all `src/app/files/[...path]/route.ts` covers exactly that gap: Next checks `public/` before
+  the router, so the 121 original images keep the static fast path and never reach the handler, and
+  only uploads are served by it — until the next build promotes them to the static path too. Do not
+  "simplify" this away; the probe that found it is a one-line `curl` of a file copied in while the
+  server runs.
+- **Deleting media is reference-checked** against the raw JSON *text* of all three content files,
+  not against the parsed structure: several blocks carry CMS-authored HTML with `<img src="/files/…">`
+  inside a string, and a structural walk would call those images unused. A referenced image needs an
+  explicit `?force=1` to delete.
+- **Uploads are identified by magic bytes**, never by the extension or the browser's content type,
+  and are re-encoded to WebP through `sharp` when that comes out smaller. `sharp` is an optional
+  dependency of Next rather than one this project declares, so it is imported dynamically and any
+  failure falls back to storing the original bytes.
 - **Admin screens are `force-dynamic`** (set on `admin/(shell)/layout.tsx`). They are the one place
   a prerendered snapshot is always wrong. Public routes stay static and are refreshed by the
   `revalidatePath("/", "layout")` each write ends with.
