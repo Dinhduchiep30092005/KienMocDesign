@@ -185,8 +185,19 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 ## The admin
 
 `/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
-`docs/design-page-admin/` — read the numbered file for the task you are on. Task 00 (this
-foundation) is done; Tasks 01-07 are not.
+`docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation)
+and 01 (pages/posts tables) are done; Tasks 02-07 are not.
+
+- **Writes go through `writeContentFile`** in `content-store.ts`, which serialises each file in its
+  own original style — one-space indent for `categories.json`/`posts.json`, minified with a
+  trailing newline for `contact.json` — and renames a temp file over the target so a reader never
+  catches a half-written file. Using the wrong indent rewrites all 1200 lines and buries the edit.
+- **Every write endpoint whitelists its fields** and rejects an unknown one with 400 rather than
+  ignoring it. `body` is deliberately not writable from the pages PATCH: block edits belong to the
+  editor in Task 04, where the props are actually validated.
+- **Admin screens are `force-dynamic`** (set on `admin/(shell)/layout.tsx`). They are the one place
+  a prerendered snapshot is always wrong. Public routes stay static and are refreshed by the
+  `revalidatePath("/", "layout")` each write ends with.
 
 - **It shares no CSS with the site.** `globals.css` is imported by `(site)/layout.tsx`, never by the
   root layout, and Next code-splits CSS per route, so the vendored Quasar/Swiper bundle cannot reach

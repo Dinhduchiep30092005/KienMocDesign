@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo } from "react";
 
 import { resolveItems as resolveItemsFrom } from "@/lib/content";
-import type { ClientCategory, ClientContent, ContactInfo, ListItem, Post } from "@/lib/types";
+import type { ClientCategory, ClientContent, ContactInfo, ListItem } from "@/lib/types";
 
 /**
  * Carries the CMS snapshot across the server/client boundary.
@@ -33,10 +33,6 @@ function useContent(): ClientContent {
 
 export function useCategories(): ClientCategory[] {
   return useContent().categories;
-}
-
-export function usePosts(): Post[] {
-  return useContent().posts;
 }
 
 export function useContactInfo(): ContactInfo[] {

@@ -6,7 +6,16 @@ import type { ClientCategory } from "@/lib/types";
  *  - side  = category.align, falling back to (id % 2 ? LEFT : RIGHT)
  *  - a child with align === RIGHT becomes an image "categories" entry, otherwise a plain "col" link
  *  - plain children are chunked into 3 columns when there are more than 7, otherwise 1
+ *
+ * One addition to the port: categories with `isDisplay === false` are left out. The original's
+ * bundle never filters on that flag — its CMS only ever returned displayed categories, so the
+ * frontend had nothing to filter — but the flag is the one the CMS labels "Trạng thái hiển thị",
+ * and /admin toggles it. Every category in the snapshot is displayed, so the rendered menu is
+ * unchanged; hiding one now actually removes it from the header. Note this hides the menu entry
+ * only: the page itself still answers on its own URL (draft state arrives in Task 05).
  */
+const isVisible = (c: ClientCategory) => c.isDisplay !== false;
+
 export const SIDE_LEFT = 1;
 export const SIDE_RIGHT = 3;
 
@@ -32,7 +41,7 @@ function chunk(items: MenuLink[], parts = 3): MenuLink[][] {
 
 export function buildMenu(categories: ClientCategory[]): MenuEntry[] {
   const roots = categories
-    .filter((c) => !c.parentId)
+    .filter((c) => !c.parentId && isVisible(c))
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
   return roots.map((root) => {
@@ -44,7 +53,7 @@ export function buildMenu(categories: ClientCategory[]): MenuEntry[] {
     };
 
     const children = categories
-      .filter((c) => c.parentId === root.id)
+      .filter((c) => c.parentId === root.id && isVisible(c))
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
     if (children.length) {

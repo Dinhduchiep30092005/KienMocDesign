@@ -1,6 +1,6 @@
 import "server-only";
 
-import { readFile, stat } from "node:fs/promises";
+import { readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import type {
@@ -146,7 +146,45 @@ export async function getClientContent(): Promise<ClientContent> {
       sortOrder: c.sortOrder,
       parentId: c.parentId,
     })),
-    posts,
+    posts: posts.map((p) => ({
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      backgroundImg: p.backgroundImg,
+    })),
     contactInfo,
   };
+}
+
+/**
+ * How each file is serialised back to disk.
+ *
+ * These reproduce the exact formatting of the CMS export: `categories.json` and `posts.json` use a
+ * one-space indent with no trailing newline, `contact.json` is minified with one. Round-tripping a
+ * file through the wrong style rewrites all 1200 lines of it, which buries a one-field edit in an
+ * unreviewable diff and makes the git history from Task 05 useless.
+ */
+const SERIALIZE: Record<ContentFile, (data: unknown) => string> = {
+  categories: (data) => JSON.stringify(data, null, 1),
+  posts: (data) => JSON.stringify(data, null, 1),
+  contact: (data) => JSON.stringify(data) + "\n",
+};
+
+/**
+ * Replaces one content file.
+ *
+ * Written to a sibling temp file and renamed over the target, because `rename` is atomic on the
+ * same filesystem: a reader either sees the whole old file or the whole new one, never a truncated
+ * one. Without that, a request landing mid-write gets a JSON parse error and the page 500s.
+ */
+export async function writeContentFile(file: ContentFile, data: unknown): Promise<void> {
+  const name = CONTENT_FILES[file];
+  const temp = path.join(process.cwd(), "src", "data", name + ".tmp");
+  const target = path.join(process.cwd(), "src", "data", name);
+
+  await writeFile(temp, SERIALIZE[file](data), "utf8");
+  await rename(temp, target);
+
+  // The mtime stamp would catch this on the next read anyway; dropping it here closes the window.
+  invalidateContentCache();
 }

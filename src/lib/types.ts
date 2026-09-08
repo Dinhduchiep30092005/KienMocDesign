@@ -57,8 +57,15 @@ export type ContentSnapshot = {
  */
 export type ClientCategory = Omit<Category, "body">;
 
+/**
+ * Likewise for posts: `resolveItems` is the only thing client code does with them, and it reads
+ * these four fields. `description`, `categoryId` and `subCategoryIds` would otherwise ride along in
+ * every page's payload without a single reader.
+ */
+export type ClientPost = Pick<Post, "id" | "name" | "slug" | "backgroundImg">;
+
 export type ClientContent = {
   categories: ClientCategory[];
-  posts: Post[];
+  posts: ClientPost[];
   contactInfo: ContactInfo[];
 };
