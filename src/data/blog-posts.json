@@ -10,12 +10,12 @@
   "tags": [
    "e2e"
   ],
-  "status": "trashed",
+  "status": "draft",
   "createdAt": "2026-09-09T06:41:58.255Z",
-  "updatedAt": "2026-09-09T06:42:06.661Z",
+  "updatedAt": "2026-09-09T06:42:08.743Z",
   "publishedAt": "2026-09-09T06:42:03.994Z",
   "scheduledAt": null,
-  "trashedAt": "2026-09-09T06:42:06.661Z",
+  "trashedAt": null,
   "seo": {
    "title": "",
    "description": "",
