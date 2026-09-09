@@ -181,7 +181,7 @@ function Row({
           className="adm-linkbtn"
           onClick={() => onIndent(-1)}
           disabled={isRoot}
-          title="Đưa ra thành mục gốc"
+          title="Đưa ra thành mục gốc (xuống dưới các mục cùng cấp, để chúng ở lại với mục cha cũ)"
         >
           ←
         </button>
@@ -257,17 +257,50 @@ export default function MenuEditor({
     setRows((prev) => prev.map((row) => (row.id === id ? { ...row, align } : row)));
   }
 
-  /** Đổi cấp tại chỗ, không di chuyển — đường đi bằng bàn phím của cùng thao tác kéo ngang. */
+  /**
+   * Đổi cấp một dòng — đường đi bằng nút bấm của cùng thao tác kéo ngang.
+   *
+   * **Đưa ra làm mục gốc (←) phải kéo theo một bước di chuyển, không chỉ đổi cấp tại chỗ.** Trong
+   * danh sách phẳng, cha của một mục con là mục gốc gần nhất phía trên nó; nên nếu chỉ hạ cấp tại
+   * chỗ, mọi mục em còn lại của nó bỗng nằm dưới một mục gốc mới và lặng lẽ đổi cha. Đưa CHUNG CƯ
+   * ra khỏi DỰ ÁN sẽ biến LIỀN KỀ, NHÀ PHỐ, DUPLEX… thành con của CHUNG CƯ — điều không ai định
+   * làm — và vì một mục gốc đang mang con thì không hạ xuống lại được, nút → tắt luôn: thao tác
+   * trông như đảo ngược được nhưng thật ra không.
+   *
+   * Nên nó đi xuống dưới hết các mục em: các em ở lại với cha cũ, còn nó thành một mục gốc không
+   * con — và vì thế bấm → là quay lại làm con của đúng mục cha đó. Đổi lại nó về cuối danh sách
+   * con thay vì đúng chỗ cũ, và đó là điều bắt buộc chứ không phải cẩu thả: muốn vừa là mục gốc
+   * vừa nằm phía trên các em cũ thì trong dạng phẳng không diễn đạt được.
+   */
   function indent(id: number, delta: 1 | -1) {
     setRows((prev) => {
       const index = prev.findIndex((row) => row.id === id);
       if (index < 0) return prev;
-      if (delta === 1 && (index === 0 || blockSize(prev, index) > 1)) return prev;
 
-      const depth: 0 | 1 = delta === 1 ? 1 : 0;
-      return normalizeFlat(
-        prev.map((row, i) => (i === index ? { ...row, depth } : row)),
-      ) as MenuRow[];
+      if (delta === 1) {
+        // Một mục gốc đang mang con thì không hạ xuống làm con được — xem `moveBlock`.
+        if (index === 0 || blockSize(prev, index) > 1) return prev;
+        return normalizeFlat(
+          prev.map((row, i) => (i === index ? { ...row, depth: 1 } : row)),
+        ) as MenuRow[];
+      }
+
+      if (prev[index].depth === 0) return prev;
+
+      // Cuối khối con mà nó đang thuộc về: dòng đầu tiên phía dưới không còn là mục con.
+      let end = index + 1;
+      while (end < prev.length && prev[end].depth === 1) end += 1;
+
+      const rest = [...prev.slice(0, index), ...prev.slice(index + 1)];
+      // Bỏ chính nó ra rồi thì cuối khối lùi một dòng.
+      const insertAt = end - 1;
+      const moved: MenuRow = { ...prev[index], depth: 0 };
+
+      return normalizeFlat([
+        ...rest.slice(0, insertAt),
+        moved,
+        ...rest.slice(insertAt),
+      ]) as MenuRow[];
     });
   }
 

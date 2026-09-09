@@ -322,6 +322,16 @@ src="/">` gives a real mobile viewport (delete it afterwards).
   third-level entry stays in the file and silently vanishes from the header. Dragging a root drags
   its children with it; leaving them behind would silently re-parent them to whichever root happened
   to be above.
+  - **Promoting a child to a root (the `←` button) moves the row as well as changing its level**, and
+    that is not a flourish. "Parent = nearest root above" cuts both ways: change the level in place
+    and every *later sibling* silently changes parent, because the row that used to sit above them
+    is now a root of its own. Promoting `CHUNG CƯ` out of `DỰ ÁN` made `LIỀN KỀ`, `NHÀ PHỐ`,
+    `DUPLEX`… its children — and since a root holding children cannot be demoted (that is the
+    two-level rule above), `→` went dead and the action could not be undone. So the row travels
+    below its former siblings instead: they keep their parent, it becomes a childless root, and `→`
+    puts it straight back. The cost is that it returns as the *last* child rather than to its old
+    slot, and that is forced rather than sloppy — being a root while still sitting above your former
+    siblings is not a state a flat list can express.
 - **`sortOrder` is numbered per level — roots `1..R`, then children `R+1..n`** — because that is how
   the CMS numbered it. Flat depth-first numbering renders the identical menu, but it rewrites all 17
   values on the first save and buries the real change; with the CMS's scheme, opening the menu screen
