@@ -2,18 +2,13 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 
-import {
-  AUDIT_LOG_FILE,
-  currentOperator,
-  logAction,
-  logSyncFailure,
-  type AuditAction,
-} from "./audit-log";
+import { currentOperator, type AuditAction } from "./audit-log";
+import { recordChange } from "./admin-sync";
 import type { BodyIssue } from "./block-zod";
 import { validateBodyForSave } from "./body-validate";
 import { summarizeBodyChange } from "./body-diff";
 import { getContent, writeContentFile } from "./content-store";
-import { commitDataChange, type CommitResult } from "./git-commit";
+import type { CommitResult } from "./git-commit";
 import {
   DRAFTS_FILE,
   clearDraft,
@@ -71,40 +66,14 @@ function isError(value: unknown): value is { error: ActionResult } {
   return typeof value === "object" && value !== null && "error" in value;
 }
 
-const COMMIT_LABELS: Partial<Record<AuditAction, string>> = {
-  draft: "nháp",
-  publish: "xuất bản",
-  discard: "bỏ nháp",
-  restore: "khôi phục",
-};
-
 /**
  * Ghi nhật ký rồi commit + push — luôn đi cùng nhau, và luôn ở cuối.
  *
- * Khi bước đồng bộ trả về `alert`, một dòng nhật ký thứ hai được ghi thêm. Dòng đó nằm ngoài commit
- * vừa chạy (nó được ghi sau), nên nó không lên remote ở lần này — nhưng nó vẫn nằm trên đĩa máy chủ
- * cho tới lần lưu kế tiếp, và đó chính là lúc người ta cần đọc nó.
+ * Phần thân nằm ở `admin-sync.ts` vì màn hình Menu và Cài đặt (Task 06) cần đúng bước này; giữ lại
+ * cái tên ngắn ở đây để bốn thao tác bên dưới đọc không đổi.
  */
-async function record(
-  action: AuditAction,
-  slug: string,
-  summary: string,
-  files: string[],
-): Promise<CommitResult> {
-  await logAction(action, slug, summary);
-
-  const label = COMMIT_LABELS[action] ?? action;
-  const commit = await commitDataChange(
-    [...files, AUDIT_LOG_FILE],
-    `admin(${label}): ${slug} — ${summary}\n\nNgười thực hiện: ${currentOperator()}`,
-  );
-
-  if (commit.level === "alert") {
-    await logSyncFailure(slug, commit.reason ?? "Không rõ nguyên nhân");
-  }
-
-  return commit;
-}
+const record = (action: AuditAction, slug: string, summary: string, files: string[]) =>
+  recordChange(action, slug, summary, files);
 
 /* ------------------------------------------------------------------ lưu nháp */
 

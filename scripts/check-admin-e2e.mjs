@@ -209,6 +209,232 @@ console.log("\n5. Trả trang về nguyên trạng");
   warnIfPushed(res.json?.commit);
 }
 
+/* ---------------------------------------------------------------- Menu (Task 06) */
+
+const { flattenMenu, assignmentsFrom } = await import(
+  pathToFileURL(path.join(root, "src/lib/menu-tree.ts")).href
+);
+const { buildMenu } = await import(
+  pathToFileURL(path.join(root, "src/components/site/layout/menu.ts")).href
+);
+
+const readCats = () => JSON.parse(readFileSync(CATS, "utf8"));
+const alignOf = (cats, id) => cats.find((c) => c.id === id)?.align;
+
+/** Thứ tự các nhãn menu **trong vùng header** của HTML server trả về. */
+async function headerOrder(labels) {
+  const html = await (await fetch(BASE + "/")).text();
+  const header = html.split("</header>")[0];
+  return labels
+    .map((label) => [label, header.indexOf(label)])
+    .filter(([, at]) => at >= 0)
+    .sort((a, b) => a[1] - b[1])
+    .map(([label]) => label);
+}
+
+const menuBefore = readCats();
+const originalMenu = assignmentsFrom(flattenMenu(menuBefore), (id) => alignOf(menuBefore, id));
+const bySlug = (slug) => menuBefore.find((c) => c.slug === slug);
+
+console.log("\n6. Menu — đổi thứ tự hai mục gốc");
+{
+  // Hai mục gốc không có con, nằm cạnh nhau: đổi chỗ chúng thì không kéo theo mục con nào.
+  const a = bySlug("tin-tuc");
+  const b = bySlug("lien-he");
+  const before = await headerOrder([a.name, b.name]);
+
+  const flat = flattenMenu(menuBefore);
+  const ia = flat.findIndex((n) => n.id === a.id);
+  const ib = flat.findIndex((n) => n.id === b.id);
+  [flat[ia], flat[ib]] = [flat[ib], flat[ia]];
+
+  const res = await api("PUT", "/api/admin/menu", {
+    items: assignmentsFrom(flat, (id) => alignOf(menuBefore, id)).map((i) => ({
+      ...i,
+      parentId: i.parentId ?? null,
+      align: i.align ?? null,
+    })),
+  });
+  check(res.status === 200, `lưu menu → HTTP ${res.status}`);
+
+  const after = await headerOrder([a.name, b.name]);
+  check(
+    before.join(" → ") !== after.join(" → ") && after[0] === b.name,
+    `thứ tự trên header thật đổi: ${before.join(" → ")}  ⇒  ${after.join(" → ")}`,
+  );
+  warnIfPushed(res.json?.commit);
+}
+
+console.log("\n7. Menu — kéo một mục vào làm mục con");
+{
+  const parent = bySlug("dich-vu");
+  const child = bySlug("video");
+
+  const flat = flattenMenu(readCats()).filter((n) => n.id !== child.id);
+  const at = flat.findIndex((n) => n.id === parent.id);
+  // Chèn sau cả khối của mục cha (mục cha + các con sẵn có của nó).
+  let insert = at + 1;
+  while (insert < flat.length && flat[insert].depth === 1) insert += 1;
+  flat.splice(insert, 0, { id: child.id, depth: 1 });
+
+  const res = await api("PUT", "/api/admin/menu", {
+    items: assignmentsFrom(flat, (id) => alignOf(menuBefore, id)).map((i) => ({
+      ...i,
+      parentId: i.parentId ?? null,
+      align: i.align ?? null,
+    })),
+  });
+  check(res.status === 200, `lưu menu → HTTP ${res.status}`);
+
+  const cats = readCats();
+  check(
+    cats.find((c) => c.id === child.id)?.parentId === parent.id,
+    `"${child.name}" đã thành con của "${parent.name}" trong categories.json`,
+  );
+
+  // Menu con chỉ dựng ở client nên không có trong HTML; kiểm bằng đúng hàm mà header dùng.
+  const entry = buildMenu(cats).find((e) => e.label === parent.name);
+  const labels = (entry?.childrens ?? []).flatMap((g) => [
+    ...(g.col ?? []).map((l) => l.label),
+    ...(g.categories ?? []).map((l) => l.label),
+  ]);
+  check(labels.includes(child.name), `buildMenu cho "${parent.name}" có menu con: ${labels.join(", ")}`);
+  check(
+    !(await headerOrder([child.name])).includes(child.name),
+    `"${child.name}" không còn là mục gốc trên header`,
+  );
+}
+
+console.log("\n8. Menu — dữ liệu sai bị chặn");
+{
+  const before = hashOf(CATS);
+  const a = bySlug("tin-tuc");
+  const b = bySlug("lien-he");
+
+  const cyclic = originalMenu.map((item) => {
+    if (item.id === a.id) return { ...item, parentId: b.id, align: null };
+    if (item.id === b.id) return { ...item, parentId: a.id, align: null };
+    return { ...item, parentId: item.parentId ?? null, align: item.align ?? null };
+  });
+  const res = await api("PUT", "/api/admin/menu", { items: cyclic });
+  check(res.status === 422, `vòng lặp cha-con → HTTP ${res.status} (mong đợi 422)`);
+  check(
+    (res.json?.messages ?? []).some((m) => m.includes("Vòng lặp")),
+    `báo đúng lỗi: ${(res.json?.messages ?? []).join(" | ")}`,
+  );
+  check(hashOf(CATS) === before, "categories.json không đổi");
+
+  // Ba tầng: header chỉ vẽ hai, nên mục sâu hơn sẽ biến mất mà không báo gì.
+  const parent = bySlug("du-an");
+  const grandchild = bySlug("chung-cu");
+  const deep = originalMenu.map((item) =>
+    item.id === bySlug("video").id
+      ? { ...item, parentId: grandchild.id, align: null }
+      : { ...item, parentId: item.parentId ?? null, align: item.align ?? null },
+  );
+  const res2 = await api("PUT", "/api/admin/menu", { items: deep });
+  check(res2.status === 422, `lồng ba tầng → HTTP ${res2.status} (mong đợi 422)`);
+  check(hashOf(CATS) === before, "categories.json vẫn không đổi");
+  void parent;
+
+  // Thiếu một trang: phần còn lại sẽ được đánh số lại trong khi trang đó giữ giá trị cũ.
+  const res3 = await api("PUT", "/api/admin/menu", {
+    items: originalMenu.slice(1).map((i) => ({
+      ...i,
+      parentId: i.parentId ?? null,
+      align: i.align ?? null,
+    })),
+  });
+  check(res3.status === 422, `thiếu trang trong danh sách → HTTP ${res3.status} (mong đợi 422)`);
+}
+
+console.log("\n9. Trả menu về nguyên trạng");
+{
+  const res = await api("PUT", "/api/admin/menu", {
+    items: originalMenu.map((i) => ({
+      ...i,
+      parentId: i.parentId ?? null,
+      align: i.align ?? null,
+    })),
+  });
+  check(res.status === 200, `khôi phục menu → HTTP ${res.status}`);
+
+  const cats = readCats();
+  const same = menuBefore.every((old) => {
+    const now = cats.find((c) => c.id === old.id);
+    return (
+      (old.parentId ?? null) === (now?.parentId ?? null) &&
+      (old.sortOrder ?? null) === (now?.sortOrder ?? null) &&
+      (old.align ?? null) === (now?.align ?? null)
+    );
+  });
+  check(same, "parentId / sortOrder / align khớp từng mục với lúc đầu");
+  check(
+    (await headerOrder([bySlug("tin-tuc").name, bySlug("lien-he").name])).join(" → ") ===
+      `${bySlug("tin-tuc").name} → ${bySlug("lien-he").name}`,
+    "thứ tự trên header thật đã trở lại như cũ",
+  );
+}
+
+/* ---------------------------------------------------------------- Cài đặt (Task 06) */
+
+const CONTACT = path.join(root, "src", "data", "contact.json");
+const readContact = () => JSON.parse(readFileSync(CONTACT, "utf8")).data;
+const contactBefore = readContact();
+const draftsOf = (entries) =>
+  [0, 1, 2, 4].map((type) => {
+    const entry = entries.find((e) => e.type === type);
+    return {
+      type,
+      name: entry?.name ?? "Nhãn",
+      detail: entry?.detail ?? "",
+      isDisplay: entry?.isDisplay ?? true,
+    };
+  });
+
+const TEST_EMAIL = "kiemthu-e2e@kienmoc.test";
+const footerHas = async (text) => (await (await fetch(BASE + "/")).text()).includes(text);
+
+console.log("\n10. Cài đặt — email sai định dạng bị chặn");
+{
+  const before = hashOf(CONTACT);
+  const drafts = draftsOf(contactBefore);
+  drafts[0].detail = "khong-phai-email";
+  const res = await api("PUT", "/api/admin/settings", { items: drafts });
+  check(res.status === 422, `email sai định dạng → HTTP ${res.status} (mong đợi 422)`);
+  check(hashOf(CONTACT) === before, "contact.json không đổi");
+
+  // Số điện thoại thật có chữ "hoặc" giữa hai số — phải được chấp nhận, không phải bị chặn oan.
+  const ok = draftsOf(contactBefore);
+  const res2 = await api("PUT", "/api/admin/settings", { items: ok });
+  check(res2.status === 200, `số điện thoại đang chạy vẫn lưu được → HTTP ${res2.status}`);
+}
+
+console.log("\n11. Cài đặt — sửa email hiện đúng trên trang thật");
+{
+  const drafts = draftsOf(readContact());
+  drafts[0].detail = TEST_EMAIL;
+  const res = await api("PUT", "/api/admin/settings", { items: drafts });
+  check(res.status === 200, `lưu cài đặt → HTTP ${res.status}`);
+  check(
+    readContact().find((e) => e.type === 0)?.detail === TEST_EMAIL,
+    "contact.json mang email mới",
+  );
+  check(await footerHas(TEST_EMAIL), "chân trang trên site thật hiện email mới");
+  warnIfPushed(res.json?.commit);
+}
+
+console.log("\n12. Trả cài đặt về nguyên trạng");
+{
+  const res = await api("PUT", "/api/admin/settings", { items: draftsOf(contactBefore) });
+  check(res.status === 200, `khôi phục cài đặt → HTTP ${res.status}`);
+  check(
+    JSON.stringify(readContact()) === JSON.stringify(contactBefore),
+    "contact.json khớp từng byte với lúc đầu",
+  );
+  check(!(await footerHas(TEST_EMAIL)), "chân trang đã sạch dấu vết phép thử");
+}
+
 console.log(
   failed === 0
     ? "\nĐạt. Nội dung đã trở lại nguyên trạng; mấy commit của phép thử ở lại trong lịch sử."

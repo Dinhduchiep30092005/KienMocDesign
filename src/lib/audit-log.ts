@@ -22,7 +22,14 @@ import path from "node:path";
  */
 export const AUDIT_LOG_FILE = "src/data/admin-log.jsonl";
 
-export type AuditAction = "draft" | "publish" | "discard" | "restore" | "sync-failed";
+export type AuditAction =
+  | "draft"
+  | "publish"
+  | "discard"
+  | "restore"
+  | "menu"
+  | "settings"
+  | "sync-failed";
 
 export type AuditEntry = {
   /** ISO 8601, có múi giờ. */
@@ -41,6 +48,8 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   publish: "Xuất bản",
   discard: "Bỏ nháp",
   restore: "Khôi phục bản trước",
+  menu: "Sửa menu",
+  settings: "Sửa cài đặt",
   "sync-failed": "KHÔNG ĐỒNG BỘ ĐƯỢC",
 };
 

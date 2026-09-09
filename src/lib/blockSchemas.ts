@@ -119,8 +119,13 @@ const YOUTUBE_EMBED: FieldPattern = {
   message: "Phải là địa chỉ dạng https://www.youtube.com/embed/…",
 };
 
-/** Địa chỉ nhúng Google Maps — `MapSection` đổ thẳng vào `src` của iframe. */
-const MAPS_EMBED: FieldPattern = {
+/**
+ * Địa chỉ nhúng Google Maps — `MapSection` đổ thẳng vào `src` của iframe.
+ *
+ * Xuất khẩu vì màn hình Cài đặt (Task 06) sửa đúng địa chỉ này ở `contact.json`, và nó phải là cùng
+ * một luật: hai bản sao của cùng một biểu thức là hai bản sẽ lệch nhau sau lần sửa đầu tiên.
+ */
+export const MAPS_EMBED: FieldPattern = {
   re: /^https:\/\/(www\.)?google\.com\/maps\/embed\?.+/,
   message: "Phải là địa chỉ lấy từ Google Maps → Chia sẻ → Nhúng bản đồ",
 };

@@ -1621,3 +1621,110 @@ a.adm-table__title:hover {
     box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.35);
   }
 }
+
+/* ---------------------------------------------------------------- Menu & Cài đặt (Task 06) */
+
+/*
+ * Hai cột: bên trái là thứ sửa được, bên phải là thứ sẽ hiện ra. Gộp lại một cột dưới 1000px vì
+ * dưới mức đó mỗi cột hẹp tới mức khung xem trước không còn đọc được.
+ */
+.adm-menu-cols {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: start;
+  margin-top: 18px;
+}
+
+@media (max-width: 1000px) {
+  .adm-menu-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.adm-menulist {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-menurow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--adm-border);
+  border-radius: 3px;
+  background: var(--adm-surface);
+}
+
+.adm-menurow--dragging {
+  opacity: 0.5;
+}
+
+.adm-menurow__grip {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--adm-muted);
+  cursor: grab;
+  font: inherit;
+  line-height: 1;
+}
+
+.adm-menurow__main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.adm-menurow__align {
+  flex: none;
+}
+
+.adm-menurow__tools {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.adm-menu-preview {
+  display: grid;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--adm-border);
+  border-radius: 3px;
+  background: var(--adm-surface);
+}
+
+.adm-menu-preview__side {
+  margin-bottom: 6px;
+  color: var(--adm-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+/* Menu con thụt vào đúng một nấc, đủ để thấy phân cấp mà không đẩy chữ ra khỏi cột. */
+.adm-menu-preview__sub {
+  margin: 4px 0 0 18px;
+  padding: 0;
+  list-style: disc;
+}
+
+.adm-fieldset {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--adm-border);
+  border-radius: 3px;
+}
+
+.adm-fieldset legend {
+  padding: 0 6px;
+  font-weight: 600;
+}

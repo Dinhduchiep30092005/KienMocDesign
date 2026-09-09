@@ -1,5 +1,9 @@
+import { commitNote, formatWhen } from "@/app/admin/admin-fetch";
 import type { CommitInfo, CommitResult, DraftRecord, HistoryVersion } from "@/lib/admin-types";
 import type { BodyBlock } from "@/lib/types";
+
+// Hai hàm này dùng chung với màn hình Menu và Cài đặt; `BlockEditor` vẫn import từ đây như cũ.
+export { commitNote, formatWhen };
 
 /**
  * Bốn lệnh ghi của trình sửa, gói lại thành hàm gọi được.
@@ -88,22 +92,3 @@ export async function fetchHistory(slug: string): Promise<HistoryPayload> {
   return (await response.json()) as HistoryPayload;
 }
 
-/** Ngày giờ theo cách người Việt đọc, dùng chung cho mọi chỗ hiện mốc thời gian trong trình sửa. */
-export function formatWhen(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString("vi-VN");
-}
-
-/**
- * Một câu về kết quả đồng bộ, hoặc `null` khi không có gì đáng nói thêm.
- *
- * Mọi kết quả `alert` đều mang sẵn `reason` viết cho người đọc, nên nhánh đó chỉ việc trả nguyên
- * câu đó ra — đừng gói lại thành lời lẽ nhẹ hơn.
- */
-export function commitNote(commit: CommitResult): string | null {
-  if (commit.reason) return commit.reason;
-  const hash = commit.hash ? ` (${commit.hash})` : "";
-  if (commit.committed && commit.pushed) return `Đã commit${hash} và đẩy lên remote.`;
-  if (commit.committed) return `Đã commit${hash}.`;
-  return null;
-}
