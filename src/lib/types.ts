@@ -51,11 +51,29 @@ export type ListItem = {
   backgroundImg?: string;
 };
 
+/**
+ * Một nút liên hệ nổi ở cạnh phải màn hình (điện thoại, Messenger, Zalo…).
+ *
+ * Khác ba kiểu trên: đây **không** phải dữ liệu CMS gốc. Bản gốc ghi cứng ba nút này trong
+ * component, và `src/data/floating-buttons.json` là file của admin, dựng ra để sửa được chúng mà
+ * không phải đụng vào mã nguồn. Nội dung mặc định của file là đúng ba nút đó, từng chữ một.
+ */
+export type FloatingButton = {
+  /** Khoá bền, để React và trình sửa bám vào khi đổi thứ tự. */
+  id: string;
+  /** Vừa là nhãn trong admin, vừa là `alt` của ảnh icon. */
+  title: string;
+  href: string;
+  /** Đường dẫn ảnh: `/files/…` (thư viện) hoặc `/assets/…` (ảnh của bản gốc). */
+  icon: string;
+};
+
 /** The whole CMS snapshot as read from disk at runtime. */
 export type ContentSnapshot = {
   categories: Category[];
   posts: Post[];
   contactInfo: ContactInfo[];
+  floatingButtons: FloatingButton[];
 };
 
 /**
@@ -76,4 +94,6 @@ export type ClientContent = {
   categories: ClientCategory[];
   posts: ClientPost[];
   contactInfo: ContactInfo[];
+  /** Ít và nhỏ, và `FloatingButtons` là component client — gửi nguyên xuống. */
+  floatingButtons: FloatingButton[];
 };

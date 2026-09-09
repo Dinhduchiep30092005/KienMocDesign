@@ -8,6 +8,7 @@ import type {
   ClientContent,
   ContactInfo,
   ContentSnapshot,
+  FloatingButton,
   Post,
 } from "./types";
 
@@ -33,6 +34,7 @@ export const CONTENT_FILES = {
   categories: "categories.json",
   posts: "posts.json",
   contact: "contact.json",
+  floatingButtons: "floating-buttons.json",
 } as const;
 
 export type ContentFile = keyof typeof CONTENT_FILES;
@@ -45,9 +47,9 @@ export function contentFilePath(file: ContentFile): string {
 const FILES = Object.keys(CONTENT_FILES) as ContentFile[];
 
 /**
- * In-memory cache keyed on the three files' mtime+size. A stale entry is dropped the moment any
- * file changes on disk, so an out-of-band edit (git pull, a hand-edited JSON, a future admin write)
- * is picked up without a restart, while repeated reads inside one render cost three `stat` calls.
+ * In-memory cache keyed on every content file's mtime+size. A stale entry is dropped the moment any
+ * file changes on disk, so an out-of-band edit (git pull, a hand-edited JSON, an admin write) is
+ * picked up without a restart, while repeated reads inside one render cost one `stat` per file.
  */
 let cached: { stamp: string; snapshot: ContentSnapshot } | null = null;
 let inflight: Promise<ContentSnapshot> | null = null;
@@ -72,12 +74,13 @@ async function readJson<T>(file: ContentFile): Promise<T> {
 }
 
 async function load(): Promise<ContentSnapshot> {
-  const [categories, posts, contact] = await Promise.all([
+  const [categories, posts, contact, floatingButtons] = await Promise.all([
     readJson<Category[]>("categories"),
     readJson<Post[]>("posts"),
     readJson<{ data: ContactInfo[] }>("contact"),
+    readJson<FloatingButton[]>("floatingButtons"),
   ]);
-  return { categories, posts, contactInfo: contact.data };
+  return { categories, posts, contactInfo: contact.data, floatingButtons };
 }
 
 export async function getContent(): Promise<ContentSnapshot> {
@@ -115,6 +118,10 @@ export async function getContactInfo(): Promise<ContactInfo[]> {
   return (await getContent()).contactInfo;
 }
 
+export async function getFloatingButtons(): Promise<FloatingButton[]> {
+  return (await getContent()).floatingButtons;
+}
+
 export async function findCategory(slug: string): Promise<Category | undefined> {
   return (await getCategories()).find((c) => c.slug === slug);
 }
@@ -131,7 +138,7 @@ export async function getCategory(slug: string): Promise<Category> {
  * page content that only ever renders on the server, and they are most of `categories.json`.
  */
 export async function getClientContent(): Promise<ClientContent> {
-  const { categories, posts, contactInfo } = await getContent();
+  const { categories, posts, contactInfo, floatingButtons } = await getContent();
   return {
     // Picked field by field rather than spread-minus-`body`, so a field added to the CMS payload
     // later cannot silently start shipping to the browser.
@@ -153,6 +160,9 @@ export async function getClientContent(): Promise<ClientContent> {
       backgroundImg: p.backgroundImg,
     })),
     contactInfo,
+    // Gửi nguyên, không lọc trường như hai danh sách trên: mỗi nút chỉ có bốn trường và
+    // `FloatingButtons` là component client cần đủ cả bốn.
+    floatingButtons,
   };
 }
 
@@ -162,12 +172,16 @@ export async function getClientContent(): Promise<ClientContent> {
  * These reproduce the exact formatting of the CMS export: `categories.json` and `posts.json` use a
  * one-space indent with no trailing newline, `contact.json` is minified with one. Round-tripping a
  * file through the wrong style rewrites all 1200 lines of it, which buries a one-field edit in an
- * unreviewable diff and makes the git history from Task 05 useless.
+ * unreviewable diff and makes the git history from Task 05 useless. `floating-buttons.json` is ours
+ * rather than a CMS export, so it follows git conventions instead.
  */
 const SERIALIZE: Record<ContentFile, (data: unknown) => string> = {
   categories: (data) => JSON.stringify(data, null, 1),
   posts: (data) => JSON.stringify(data, null, 1),
   contact: (data) => JSON.stringify(data) + "\n",
+  // File của admin, không phải bản xuất CMS — nên theo quy ước của git: một khoảng thụt như hai file
+  // kia, kèm ký tự xuống dòng cuối.
+  floatingButtons: (data) => JSON.stringify(data, null, 1) + "\n",
 };
 
 /**

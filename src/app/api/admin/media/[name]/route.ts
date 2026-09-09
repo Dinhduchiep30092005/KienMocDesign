@@ -6,11 +6,12 @@ import { requireSession } from "@/lib/admin-auth";
 import { CONTENT_FILES } from "@/lib/content-store";
 import { findMediaReferences, resolveMediaPath } from "@/lib/media";
 
-/** Human labels for the three content files, for the "in use in…" warning. */
+/** Human labels for the content files, for the "in use in…" warning. */
 const FILE_LABELS: Record<keyof typeof CONTENT_FILES, string> = {
   categories: "nội dung trang",
   posts: "bài viết",
   contact: "thông tin liên hệ",
+  floatingButtons: "nút liên hệ nổi",
 };
 
 function describe(references: { file: keyof typeof CONTENT_FILES; count: number }[]): string {

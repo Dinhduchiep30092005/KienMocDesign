@@ -3,7 +3,13 @@
 import { createContext, useContext, useMemo } from "react";
 
 import { resolveItems as resolveItemsFrom } from "@/lib/content";
-import type { ClientCategory, ClientContent, ContactInfo, ListItem } from "@/lib/types";
+import type {
+  ClientCategory,
+  ClientContent,
+  ContactInfo,
+  FloatingButton,
+  ListItem,
+} from "@/lib/types";
 
 /**
  * Carries the CMS snapshot across the server/client boundary.
@@ -37,6 +43,10 @@ export function useCategories(): ClientCategory[] {
 
 export function useContactInfo(): ContactInfo[] {
   return useContent().contactInfo;
+}
+
+export function useFloatingButtons(): FloatingButton[] {
+  return useContent().floatingButtons;
 }
 
 /** `loadByIds` bound to the current snapshot, so callers keep the original one-argument shape. */

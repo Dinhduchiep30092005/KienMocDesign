@@ -1,0 +1,20 @@
+[
+ {
+  "id": "phone",
+  "title": "Phone",
+  "href": "tel:0971126621",
+  "icon": "/assets/ui/phone.svg"
+ },
+ {
+  "id": "message",
+  "title": "Message",
+  "href": "https://www.facebook.com/Nutdesign247",
+  "icon": "/assets/ui/message.svg"
+ },
+ {
+  "id": "zalo",
+  "title": "Zalo",
+  "href": "https://zalo.me/0971126621",
+  "icon": "/assets/zalo-D_eR5Onp.svg"
+ }
+]

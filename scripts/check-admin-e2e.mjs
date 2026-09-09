@@ -379,8 +379,25 @@ console.log("\n9. Trả menu về nguyên trạng");
 /* ---------------------------------------------------------------- Cài đặt (Task 06) */
 
 const CONTACT = path.join(root, "src", "data", "contact.json");
+const BUTTONS = path.join(root, "src", "data", "floating-buttons.json");
 const readContact = () => JSON.parse(readFileSync(CONTACT, "utf8")).data;
+const readButtons = () => JSON.parse(readFileSync(BUTTONS, "utf8"));
 const contactBefore = readContact();
+const buttonsBefore = readButtons();
+
+/**
+ * Khối HTML chứa các nút nổi, để so sánh nguyên văn.
+ *
+ * Cắt từ thẻ `<div>` bọc ngoài tới `</div>` **đầu tiên** sau nó: bên trong khối chỉ có `<a>` và
+ * `<span>`, không có `div` lồng nhau, nên thẻ đóng đầu tiên đúng là thẻ đóng của khối — và cách cắt
+ * này không phụ thuộc vào việc có bao nhiêu nút.
+ */
+async function floatMarkup() {
+  const html = await (await fetch(BASE + "/")).text();
+  const start = html.lastIndexOf("<div", html.indexOf("btn-phone"));
+  return html.slice(start, html.indexOf("</div>", start) + 6);
+}
+const floatBefore = await floatMarkup();
 const draftsOf = (entries) =>
   [0, 1, 2, 4].map((type) => {
     const entry = entries.find((e) => e.type === type);
@@ -400,13 +417,13 @@ console.log("\n10. Cài đặt — email sai định dạng bị chặn");
   const before = hashOf(CONTACT);
   const drafts = draftsOf(contactBefore);
   drafts[0].detail = "khong-phai-email";
-  const res = await api("PUT", "/api/admin/settings", { items: drafts });
+  const res = await api("PUT", "/api/admin/settings", { items: drafts, buttons: buttonsBefore });
   check(res.status === 422, `email sai định dạng → HTTP ${res.status} (mong đợi 422)`);
   check(hashOf(CONTACT) === before, "contact.json không đổi");
 
   // Số điện thoại thật có chữ "hoặc" giữa hai số — phải được chấp nhận, không phải bị chặn oan.
   const ok = draftsOf(contactBefore);
-  const res2 = await api("PUT", "/api/admin/settings", { items: ok });
+  const res2 = await api("PUT", "/api/admin/settings", { items: ok, buttons: buttonsBefore });
   check(res2.status === 200, `số điện thoại đang chạy vẫn lưu được → HTTP ${res2.status}`);
 }
 
@@ -414,7 +431,7 @@ console.log("\n11. Cài đặt — sửa email hiện đúng trên trang thật"
 {
   const drafts = draftsOf(readContact());
   drafts[0].detail = TEST_EMAIL;
-  const res = await api("PUT", "/api/admin/settings", { items: drafts });
+  const res = await api("PUT", "/api/admin/settings", { items: drafts, buttons: buttonsBefore });
   check(res.status === 200, `lưu cài đặt → HTTP ${res.status}`);
   check(
     readContact().find((e) => e.type === 0)?.detail === TEST_EMAIL,
@@ -426,13 +443,91 @@ console.log("\n11. Cài đặt — sửa email hiện đúng trên trang thật"
 
 console.log("\n12. Trả cài đặt về nguyên trạng");
 {
-  const res = await api("PUT", "/api/admin/settings", { items: draftsOf(contactBefore) });
+  const res = await api("PUT", "/api/admin/settings", {
+    items: draftsOf(contactBefore),
+    buttons: buttonsBefore,
+  });
   check(res.status === 200, `khôi phục cài đặt → HTTP ${res.status}`);
   check(
     JSON.stringify(readContact()) === JSON.stringify(contactBefore),
     "contact.json khớp từng byte với lúc đầu",
   );
   check(!(await footerHas(TEST_EMAIL)), "chân trang đã sạch dấu vết phép thử");
+}
+
+/* ---------------------------------------------------------------- nút liên hệ nổi */
+
+const settingsPut = (buttons, items = draftsOf(contactBefore)) =>
+  api("PUT", "/api/admin/settings", { items, buttons });
+
+console.log("\n13. Nút liên hệ nổi — dữ liệu sai bị chặn");
+{
+  const before = hashOf(BUTTONS);
+
+  const evil = structuredClone(buttonsBefore);
+  evil[0].href = "javascript:alert(1)";
+  const res = await settingsPut(evil);
+  check(res.status === 422, `liên kết javascript: → HTTP ${res.status} (mong đợi 422)`);
+  check(hashOf(BUTTONS) === before, "floating-buttons.json không đổi");
+
+  const ghost = structuredClone(buttonsBefore);
+  ghost[0].icon = "/files/khong-ton-tai-e2e.svg";
+  const res2 = await settingsPut(ghost);
+  check(res2.status === 422, `icon không tồn tại → HTTP ${res2.status} (mong đợi 422)`);
+
+  const blank = structuredClone(buttonsBefore);
+  blank[0].title = "";
+  const res3 = await settingsPut(blank);
+  check(res3.status === 422, `thiếu tiêu đề → HTTP ${res3.status} (mong đợi 422)`);
+  check(hashOf(BUTTONS) === before, "floating-buttons.json vẫn không đổi");
+
+  // Icon đang chạy nằm ở /assets/ui/ — thư mục con. Nếu phép kiểm không đọc đệ quy thì chính ba
+  // icon của site sẽ bị từ chối, nên phải chắc là chúng lưu lại được.
+  const res4 = await settingsPut(buttonsBefore);
+  check(res4.status === 200, `ba icon đang chạy vẫn lưu được → HTTP ${res4.status}`);
+}
+
+console.log("\n14. Nút liên hệ nổi — sửa liên kết và thêm icon thứ tư");
+{
+  const changed = structuredClone(buttonsBefore);
+  changed[0].href = "tel:0900000000";
+  changed.push({
+    id: "e2e-extra",
+    title: "E2E",
+    href: "https://example.com/e2e",
+    icon: "/assets/zalo-D_eR5Onp.svg",
+  });
+
+  const res = await settingsPut(changed);
+  check(res.status === 200, `lưu → HTTP ${res.status}`);
+
+  const markup = await floatMarkup();
+  check(markup.includes('href="tel:0900000000"'), "liên kết mới có trong HTML trang thật");
+  check(
+    markup.includes('href="https://example.com/e2e"') && markup.includes('alt="E2E"'),
+    "icon thứ tư xuất hiện trên trang thật",
+  );
+  // Nút thứ tư mượn lớp .btn-phone và chỉ đè lại `bottom` — xem lib/floating-buttons.ts.
+  check(markup.includes("bottom:315px"), "icon thứ tư được đặt chồng lên trên (bottom:315px)");
+  check(
+    markup.includes('target="_blank"'),
+    "liên kết ngoài mở tab mới, tel: thì không",
+  );
+  warnIfPushed(res.json?.commit);
+}
+
+console.log("\n15. Trả nút liên hệ nổi về nguyên trạng");
+{
+  const res = await settingsPut(buttonsBefore);
+  check(res.status === 200, `khôi phục → HTTP ${res.status}`);
+  check(
+    JSON.stringify(readButtons()) === JSON.stringify(buttonsBefore),
+    "floating-buttons.json khớp từng byte với lúc đầu",
+  );
+  check(
+    (await floatMarkup()) === floatBefore,
+    "HTML khối nút nổi khớp từng ký tự với lúc đầu",
+  );
 }
 
 console.log(

@@ -277,12 +277,23 @@ export async function listMedia(): Promise<MediaFile[]> {
 export async function listOriginalAssetImages(): Promise<string[]> {
   const extensions = new Set(["svg", "png", "jpg", "jpeg", "webp", "gif", "ico"]);
   try {
+    // Đệ quy, vì thư mục này có thư mục con: hai icon của nút nổi nằm ở `assets/ui/`. Chỉ đọc tầng
+    // ngoài cùng thì `/assets/ui/phone.svg` bị coi là không tồn tại, và phần kiểm sẽ từ chối đúng
+    // cái icon mà site đang hiển thị. Chỉ có 23 tệp ở đây nên đệ quy không tốn gì.
     const dir = await readdir(path.join(process.cwd(), "public", "assets"), {
       withFileTypes: true,
+      recursive: true,
     });
     return dir
       .filter((entry) => entry.isFile() && extensions.has(extensionOf(entry.name)))
-      .map((entry) => "/assets/" + entry.name);
+      .map((entry) => {
+        // `parentPath` là đường dẫn tuyệt đối của thư mục chứa; đổi về dạng URL gốc `/assets/…`.
+        const rel = path
+          .relative(path.join(process.cwd(), "public"), path.join(entry.parentPath, entry.name))
+          .split(path.sep)
+          .join("/");
+        return "/" + rel;
+      });
   } catch {
     return [];
   }

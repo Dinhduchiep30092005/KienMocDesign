@@ -86,6 +86,7 @@ Content lives in `src/data/` as a snapshot of the live CMS API, read **at runtim
 | `categories.json` | `/api/public/category` — 17 categories, each with a `body: {name, props}[]` |
 | `posts.json` | `/api/public/service/detail?id=…` — card fields for 77 posts |
 | `contact.json` | `/api/public/contact-info` |
+| `floating-buttons.json` | *(ours, not the CMS — see "The admin")* |
 
 `content-store.ts` reads those three files with `fs` and caches the result against their
 mtime+size, so an edit is picked up without a restart. `src/lib/content.ts` is what is left over:
@@ -296,6 +297,20 @@ Task 07 is not.
   values on the first save and buries the real change; with the CMS's scheme, opening the menu screen
   and saving an unchanged tree produces no diff at all. The preview is built by calling the header's
   own `buildMenu`, not a lookalike, so it also shows the col-vs-image-card split that `align` drives.
+- **The floating contact buttons are data-driven, and that needed one concession.** The three
+  buttons (phone, Messenger, Zalo) used to be hardcoded; they now come from
+  `src/data/floating-buttons.json` so `/admin/settings` can edit their links and add more. The catch
+  is that their vertical positions live in the vendored CSS, one class each —
+  `.btn-phone{bottom:260px}`, `.btn-message{205px}`, `.btn-zalo{150px}`, with `.btn-back-to-top` at
+  `80px` right below — so there are exactly three slots and no fourth class to hand out. A fourth
+  button therefore reuses `.btn-phone` (for the breakpoint-aware `right`, the shadow and the
+  image-hover rules) and overrides only `bottom` inline, stacking *upward* to stay clear of
+  back-to-top. No new CSS rule is written, and with the default data the rendered markup is
+  byte-identical to the hardcoded version — same order, classes, `alt` text, `target` on exactly the
+  two external links, and no `style` attribute on the first three. `npm run check:e2e` asserts that
+  byte-identity after a round trip. `listOriginalAssetImages()` had to start recursing for this:
+  two of the three live icons sit in `public/assets/ui/`, and a top-level-only listing would have
+  rejected the very icons the site is showing.
 - **The settings screen has no show/hide switch**, even though `contact.json` carries `isDisplay`:
   `Footer` prints every non-map entry without reading that flag and `ContactMapSection` doesn't
   either, so the control would do nothing. The stored value is passed through untouched. The phone

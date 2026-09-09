@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
+import { presentationOf, targetOf } from "@/lib/floating-buttons";
+import type { FloatingButton } from "@/lib/types";
+
+import { useFloatingButtons } from "../ContentProvider";
+import { useIntersectAnimate } from "../IntersectAnimate";
 import QBtn from "../quasar/QBtn";
 import QIcon from "../quasar/QIcon";
-import { useIntersectAnimate } from "../IntersectAnimate";
 
 /**
  * Port of MainLayout's floating action stack. Each button carries the same staggered
@@ -11,12 +16,46 @@ import { useIntersectAnimate } from "../IntersectAnimate";
  * back-to-top button appears once `window.scrollY > headerHeight + 100`, matching:
  *
  *   const onScroll = () => { show.value = window.scrollY > (header?.scrollHeight ?? 0) + 100 }
+ *
+ * The three contact buttons used to be hardcoded here. They now come from
+ * `src/data/floating-buttons.json` so `/admin/settings` can edit them and add more — see
+ * `lib/floating-buttons.ts` for why a fourth button needs one inline `bottom` and why that is not
+ * a breach of the no-new-CSS rule. With the default data this renders byte-for-byte what the
+ * hardcoded version did: same order, same classes, same `alt` text, `target="_blank"` on exactly
+ * the two external links, and no `style` attribute on the first three.
+ *
+ * The back-to-top button stays hardcoded: it is behaviour, not a contact link, and it has nothing
+ * an editor would want to change.
  */
+
+/**
+ * One button, as its own component so `useIntersectAnimate` is called once per render of it.
+ *
+ * The hook cannot be called inside the parent's `.map()` — the number of buttons comes from data,
+ * and a hook count that varies with data is exactly what the rules of hooks forbid.
+ */
+function FloatingContactButton({ button, index }: { button: FloatingButton; index: number }) {
+  const { className, style, delay } = presentationOf(index);
+  const ref = useIntersectAnimate<HTMLAnchorElement & HTMLButtonElement>("fadeInRight", delay);
+
+  return (
+    <QBtn
+      round
+      href={button.href}
+      target={targetOf(button.href)}
+      className={className}
+      style={style}
+      elementRef={ref}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={button.icon} alt={button.title} />
+    </QBtn>
+  );
+}
+
 export default function FloatingButtons() {
+  const buttons = useFloatingButtons();
   const [showTop, setShowTop] = useState(false);
-  const phoneRef = useIntersectAnimate<HTMLAnchorElement & HTMLButtonElement>("fadeInRight", "0.2s");
-  const messageRef = useIntersectAnimate<HTMLAnchorElement & HTMLButtonElement>("fadeInRight", "0.3s");
-  const zaloRef = useIntersectAnimate<HTMLAnchorElement & HTMLButtonElement>("fadeInRight", "0.5s");
 
   useEffect(() => {
     const onScroll = () => {
@@ -31,30 +70,9 @@ export default function FloatingButtons() {
 
   return (
     <div>
-      <QBtn round href="tel:0971126621" className="btn-phone" elementRef={phoneRef}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/ui/phone.svg" alt="Phone" />
-      </QBtn>
-      <QBtn
-        round
-        href="https://www.facebook.com/Nutdesign247"
-        target="_blank"
-        className="btn-message"
-        elementRef={messageRef}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/ui/message.svg" alt="Message" />
-      </QBtn>
-      <QBtn
-        round
-        href="https://zalo.me/0971126621"
-        target="_blank"
-        className="btn-zalo"
-        elementRef={zaloRef}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/zalo-D_eR5Onp.svg" alt="Zalo" />
-      </QBtn>
+      {buttons.map((button, index) => (
+        <FloatingContactButton key={button.id} button={button} index={index} />
+      ))}
       {showTop ? (
         <QBtn
           round
