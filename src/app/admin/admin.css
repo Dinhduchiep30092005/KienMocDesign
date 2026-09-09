@@ -264,6 +264,27 @@ body:has(> .adm) {
   line-height: 1.6;
 }
 
+/*
+ * `.adm a` (0,1,1) thắng `.adm-btn` (0,1,0) về độ đặc hiệu, nên một nút dựng bằng `<Link>` — "Viết
+ * bài mới", "Sửa" — nhận màu chữ xanh của link, trùng đúng nền xanh của nút và chữ biến mất cho tới
+ * khi hover (lúc đó `.adm-btn:hover:not(:disabled)` mới đủ nặng để thắng). Lặp lại lớp là cách gọn
+ * nhất để nâng độ đặc hiệu mà không đụng tới quy tắc link chung.
+ */
+.adm a.adm-btn,
+.adm a.adm-btn:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+.adm a.adm-btn--ghost,
+.adm a.adm-btn--ghost:hover {
+  color: var(--adm-accent);
+}
+
+.adm a.adm-btn--ghost:hover {
+  color: var(--adm-accent-dark);
+}
+
 .adm-btn:hover:not(:disabled) {
   background: var(--adm-accent-dark);
   border-color: var(--adm-accent-dark);
