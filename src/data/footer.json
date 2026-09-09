@@ -24,11 +24,6 @@
    "id": "behance",
    "href": "https://www.behance.net/designnut1",
    "icon": "fa-brands fa-behance"
-  },
-  {
-   "id": "e2e-extra",
-   "href": "https://example.com/e2e",
-   "icon": "fa-brands fa-instagram"
   }
  ],
  "supportHeading": "Hỗ trợ khách hàng",
@@ -49,5 +44,5 @@
   "href": "/doi-ngu-kien-truc-su"
  },
  "directorLine": "KTS - TGĐ: Ngọc Tùng",
- "copyright": "DÒNG BẢN QUYỀN THỬ E2E"
+ "copyright": "2025 – Copyright by Kiến Mộc Design"
 }
