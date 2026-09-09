@@ -343,6 +343,20 @@ body:has(> .adm) {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
+/*
+  Logo trên thẻ đăng nhập.
+
+  Ảnh gốc là ảnh vuông nền tối, nên nó tự mang nền theo và hiện rõ trên thẻ trắng — khác với bản
+  `logo no back.png` (chữ trắng, nền trong suốt) sẽ mất hút ở đây. Bo góc nhẹ cho hợp với thẻ.
+*/
+.adm-login__logo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 6px;
+}
+
 .adm-login__brand {
   margin-bottom: 4px;
   font-size: 20px;
