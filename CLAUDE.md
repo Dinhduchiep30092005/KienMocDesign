@@ -28,8 +28,8 @@ npm run lint       # eslint (flat config, next/core-web-vitals + next/typescript
 There is no test framework. Verification is: `tsc` + `lint` + `build` clean, plus the geometry diff
 described under "How to verify a change" below. For the admin there are three checking scripts:
 `npm run check:blocks` (schemas vs. real data), `npm run check:save` (the write validator, offline)
-and `npm run check:e2e` (the real save/publish/restore path against a local `npm run dev`; it refuses
-to run against any host but localhost, because it writes real data).
+and `npm run check:e2e` (every admin write path — save/publish/restore, menu, settings — against a local
+`npm run dev`; it refuses to run against any host but localhost, because it writes real data).
 
 ## The one rule that governs the whole codebase
 
@@ -190,7 +190,8 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 `/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
 `docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation),
 01 (pages/posts tables), 02 (media library), 03 (block schemas + field renderer), 04 (block list
-+ live preview + click-to-select) and 05 (save/validate/git/publish) are done; Tasks 06-07 are not.
++ live preview + click-to-select), 05 (save/validate/git/publish) and 06 (menu + settings) are done;
+Task 07 is not.
 
 - **`src/lib/blockSchemas.ts` describes every block's editable props** — one entry per section
   component, each field carrying its type, whether it is required, and the constraints the server's
@@ -282,6 +283,25 @@ src="/">` gives a real mobile viewport (delete it afterwards).
   worse failure. `src/data/history/<slug>.json` is likewise in the publish commit — leave it out and
   "Khôi phục" dies silently at the next deploy, with the button still there and nothing behind it.
   `npm run check:e2e` asserts the history file is in the commit for exactly that reason.
+- **The menu editor is a flat list, not a nested tree** (`src/lib/menu-tree.ts`). In a flat list a
+  child's parent is the nearest root above it, so a parent/child cycle *cannot be expressed* — which
+  is stronger than validating for one — and no child can be orphaned. The API still checks for
+  cycles, because it takes real `parentId`s and anyone with a session can call it. It also rejects
+  nesting deeper than two levels: `buildMenu` only reads roots and their direct children, so a
+  third-level entry stays in the file and silently vanishes from the header. Dragging a root drags
+  its children with it; leaving them behind would silently re-parent them to whichever root happened
+  to be above.
+- **`sortOrder` is numbered per level — roots `1..R`, then children `R+1..n`** — because that is how
+  the CMS numbered it. Flat depth-first numbering renders the identical menu, but it rewrites all 17
+  values on the first save and buries the real change; with the CMS's scheme, opening the menu screen
+  and saving an unchanged tree produces no diff at all. The preview is built by calling the header's
+  own `buildMenu`, not a lookalike, so it also shows the col-vs-image-card split that `align` drives.
+- **The settings screen has no show/hide switch**, even though `contact.json` carries `isDisplay`:
+  `Footer` prints every non-map entry without reading that flag and `ContactMapSection` doesn't
+  either, so the control would do nothing. The stored value is passed through untouched. The phone
+  rule splits the field on separators and checks each part, because the live value is
+  `"0971.126.621 hoặc 0779.131.555"` — two numbers joined by a Vietnamese word, which a
+  digits-and-punctuation-only rule would reject.
 - **Blank is `null` or `""`, and neither gets rewritten.** The CMS uses `null` for unset nested
   fields while the editor writes `""`; normalising to one form on save would rewrite live data on
   the first save of every page, which is the one thing this repo does not do. `isBlank()` in
