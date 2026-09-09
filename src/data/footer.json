@@ -2,27 +2,27 @@
  "brandHeading": "Kiến Mộc Design",
  "openingHours": "Thời gian mở cửa: 8h30 – 18h00 từ Thứ 2 đến Thứ 7",
  "mapLabel": "Kiến Mộc Design trên Google Map",
- "mapHref": "https://maps.app.goo.gl/ay4N3jnoJarhpFr18",
+ "mapHref": "https://maps.app.goo.gl/rzTHbFiHB4qAaK4bA",
  "socialHeading": "Thông tin liên hệ",
  "socials": [
   {
    "id": "facebook",
-   "href": "https://www.facebook.com/Nutdesign247",
+   "href": "https://www.facebook.com/",
    "icon": "fab fa-facebook-f"
   },
   {
    "id": "youtube",
-   "href": "https://www.youtube.com/@nutdesign1795",
+   "href": "https://www.youtube.com/",
    "icon": "fab fa-youtube"
   },
   {
    "id": "tiktok",
-   "href": "https://www.tiktok.com/@nutdesign",
+   "href": "https://www.tiktok.com/",
    "icon": "fa-brands fa-tiktok"
   },
   {
    "id": "behance",
-   "href": "https://www.behance.net/designnut1",
+   "href": "https://www.behance.net/",
    "icon": "fa-brands fa-behance"
   }
  ],
