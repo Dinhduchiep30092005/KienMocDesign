@@ -6,9 +6,72 @@
   "publishedAt": "2026-09-09T08:22:57.173Z"
  },
  "post-4": {
-  "status": "published",
-  "updatedAt": "2026-09-09T08:20:28.250Z",
+  "status": "draft",
+  "updatedAt": "2026-09-09T08:23:12.169Z",
   "updatedBy": "admin",
-  "publishedAt": "2026-09-09T08:20:28.250Z"
+  "publishedAt": "2026-09-09T08:20:28.250Z",
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "By NUT Design",
+     "title": "TIÊU ĐỀ THỬ E2E — XOÁ ĐƯỢC",
+     "image": "/files/c5a08ff9-b762-4241-a396-b190b2a85893.webp"
+    }
+   },
+   {
+    "name": "ProjectDetailSection",
+    "props": {
+     "content": "<div><span data-sheets-root=\"1\" style=\"color: rgb(0, 0, 0); font-size: 10pt; font-family: Arial;\"><b>Dự án |&nbsp;</b></span><span style=\"color: rgb(0, 0, 0); font-family: Arial; font-size: 13.3333px;\">Chung cư Vinhomes D'Capitale</span></div><span data-sheets-root=\"1\" style=\"color: rgb(0, 0, 0); font-size: 10pt; font-family: Arial;\"><b>Địa điểm&nbsp;</b>| Trần Duy Hưng, Hà Nội&nbsp;<br><b>Diện tích&nbsp;</b>| 118m2 - 3PN<br><b>Phong cách thiết kế&nbsp;</b>| Hiện Đại<br><b>Đơn vị thiết kế &amp; thi công&nbsp;</b>| NUT Design</span>",
+     "descriptionImage": "<br>",
+     "title": "THÔNG TIN DỰ ÁN THAM KHẢO ",
+     "reverse": false,
+     "image": "/files/d48a696b-22d3-4f58-be51-9e3bdc7dcfe0.webp"
+    }
+   },
+   {
+    "name": "GallerySlider",
+    "props": {
+     "images": [
+      {
+       "backgroundImg": "/files/c5a08ff9-b762-4241-a396-b190b2a85893.webp",
+       "childName": {
+        "__key": "175401418000014.png3008664"
+       }
+      },
+      {
+       "backgroundImg": "/files/d48a696b-22d3-4f58-be51-9e3bdc7dcfe0.webp",
+       "childName": {
+        "__key": "175401418000015.png2886906"
+       }
+      }
+     ],
+     "gap": 10,
+     "rowHeight": 100
+    }
+   },
+   {
+    "name": "NewsFeature",
+    "props": {
+     "content": "<br>",
+     "button": {
+      "name": "Xem thêm",
+      "slug": "https://nutdesign.vn/du-an-thuc-te"
+     },
+     "title": "DỰ ÁN KHÁC",
+     "items": [
+      "post-16",
+      "post-7",
+      "post-23"
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "NHẬN TƯ VẤN - BÁO GIÁ"
+    }
+   }
+  ]
  }
 }
