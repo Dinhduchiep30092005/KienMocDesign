@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { isLoggedIn } from "@/lib/admin-auth";
 import { findCategory } from "@/lib/content-store";
+import { getDraft, workingBody } from "@/lib/page-store";
 
 import PreviewClient from "./PreviewClient";
 
@@ -18,6 +19,11 @@ import PreviewClient from "./PreviewClient";
  * đúng `padding-top` 112px của `MainLayout`, nếu không thì thứ nhìn thấy không phải thứ sẽ đăng.
  *
  * Route này được `proxy.ts` chặn như mọi màn hình admin — nó đọc nội dung chưa xuất bản.
+ *
+ * Lần render đầu lấy **bản nháp** nếu trang đang có nháp, đúng như trình sửa. Sau đó trình sửa đẩy
+ * nội dung xuống qua `postMessage` và khung này render lại từ bộ nhớ, nên thứ nhìn thấy luôn là
+ * nội dung đang sửa chứ không phải nội dung đã xuất bản — kể cả trong khoảnh khắc trước khi thông
+ * điệp đầu tiên tới.
  */
 export const dynamic = "force-dynamic";
 
@@ -32,5 +38,5 @@ export default async function PreviewPage({
   const page = await findCategory(slug);
   if (!page) notFound();
 
-  return <PreviewClient initialBody={page.body ?? []} />;
+  return <PreviewClient initialBody={workingBody(page.body ?? [], await getDraft(slug))} />;
 }

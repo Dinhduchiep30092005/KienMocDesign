@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { getContent } from "@/lib/content-store";
 import { categoryHref } from "@/lib/link";
+import { readDrafts, statusOf } from "@/lib/page-store";
 
+import PagePublishButton from "./PagePublishButton";
 import PageVisibilityToggle from "./PageVisibilityToggle";
 
 /**
@@ -11,9 +13,13 @@ import PageVisibilityToggle from "./PageVisibilityToggle";
  *
  * Rows are ordered by `sortOrder`, which is also the order the header menu uses, so the table reads
  * top to bottom the way the navigation does.
+ *
+ * Cột "Trạng thái" đọc từ `drafts.json`, không phải từ `categories.json`: nháp là khái niệm của
+ * admin và sống ở file của admin (`page-store.ts`). Một trang chưa từng sửa qua admin không có bản
+ * ghi nào ở đó, và nó hiện là "Đã xuất bản" — đúng, vì nội dung của nó chính là nội dung công khai.
  */
 export default async function AdminPagesScreen() {
-  const { categories } = await getContent();
+  const [{ categories }, drafts] = await Promise.all([getContent(), readDrafts()]);
 
   const byId = new Map(categories.map((c) => [c.id, c]));
   const rows = [...categories].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
@@ -32,6 +38,7 @@ export default async function AdminPagesScreen() {
             <tr>
               <th>Tên trang</th>
               <th>Slug</th>
+              <th>Trạng thái</th>
               <th>Trang cha</th>
               <th className="adm-num">Số khối</th>
               <th className="adm-num">Thứ tự</th>
@@ -41,6 +48,8 @@ export default async function AdminPagesScreen() {
           <tbody>
             {rows.map((page) => {
               const parent = page.parentId ? byId.get(page.parentId) : undefined;
+              const draft = drafts[page.slug];
+              const hasDraft = statusOf(draft) === "draft";
               return (
                 <tr key={page.id}>
                   <td>
@@ -53,10 +62,28 @@ export default async function AdminPagesScreen() {
                       <a href={categoryHref(page.slug)} target="_blank" rel="noreferrer">
                         Xem
                       </a>
+                      {hasDraft ? (
+                        <>
+                          <span aria-hidden="true"> | </span>
+                          <PagePublishButton slug={page.slug} name={page.name} />
+                        </>
+                      ) : null}
                     </div>
                   </td>
                   <td>
                     <code className="adm-code">{page.slug}</code>
+                  </td>
+                  <td>
+                    {hasDraft ? (
+                      <span className="adm-badge adm-badge--warn">Nháp chưa xuất bản</span>
+                    ) : (
+                      <span className="adm-badge adm-badge--ok">Đã xuất bản</span>
+                    )}
+                    {draft ? (
+                      <div className="adm-dim" style={{ fontSize: 12, marginTop: 4 }}>
+                        {new Date(draft.updatedAt).toLocaleString("vi-VN")} · {draft.updatedBy}
+                      </div>
+                    ) : null}
                   </td>
                   <td>{parent ? parent.name : <span className="adm-dim">—</span>}</td>
                   <td className="adm-num">{page.body?.length ?? 0}</td>
@@ -78,8 +105,8 @@ export default async function AdminPagesScreen() {
       </div>
 
       <div className="adm-note" style={{ marginTop: 20 }}>
-        Ẩn một trang sẽ gỡ nó khỏi menu trên header. Trang vẫn truy cập được bằng đường dẫn trực
-        tiếp — trạng thái nháp/xuất bản đầy đủ sẽ có ở Task 05.
+        Ẩn một trang sẽ gỡ nó khỏi menu trên header; trang vẫn truy cập được bằng đường dẫn trực
+        tiếp. Bản nháp không ảnh hưởng gì tới trang công khai cho tới khi bấm Xuất bản.
       </div>
     </>
   );

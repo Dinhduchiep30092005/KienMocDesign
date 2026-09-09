@@ -808,6 +808,13 @@ a.adm-table__title:hover {
   color: #674f10;
 }
 
+/* Trạng thái "đã xuất bản": xanh, và có viền như hai badge kia để ba nhãn cùng cao. */
+.adm-badge--ok {
+  background: #edfaef;
+  border: 1px solid #00a32a;
+  color: #0a6b21;
+}
+
 .adm-editor__cols {
   display: grid;
   gap: 16px;

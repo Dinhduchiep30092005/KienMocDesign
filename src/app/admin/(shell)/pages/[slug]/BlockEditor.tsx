@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import type { DraftRecord } from "@/lib/admin-types";
 import {
   defaultProps,
   getBlockSchema,
@@ -14,8 +15,18 @@ import type { BodyBlock } from "@/lib/types";
 import AddBlockPanel from "./AddBlockPanel";
 import BlockList, { type BlockAction } from "./BlockList";
 import FieldRenderer, { type FocusRequest } from "./FieldRenderer";
+import HistoryPanel from "./HistoryPanel";
 import PreviewPane from "./PreviewPane";
 import { EditorAssetsProvider, type CatalogueItem, type MediaOption } from "./editor-assets";
+import {
+  commitNote,
+  discardDraft,
+  formatWhen,
+  publish,
+  restoreVersion,
+  saveDraft,
+  type SaveResult,
+} from "./save-actions";
 
 /**
  * Trình sửa khối, bố cục 3 cột: danh sách khối · xem trước · thuộc tính.
@@ -25,14 +36,18 @@ import { EditorAssetsProvider, type CatalogueItem, type MediaOption } from "./ed
  * chỉ là ba cách đặt cùng hai giá trị đó. Viết hai luồng riêng cho hai chiều là cách chắc chắn nhất
  * để chúng lệch nhau sau vài lần sửa.
  *
- * Vẫn chưa có nút Lưu: ghi xuống file có kiểm tra phía máy chủ là Task 05. Mọi thay đổi ở đây sống
- * trong bộ nhớ tab, và khung xem trước cũng chỉ nhận dữ liệu qua `postMessage`.
+ * Ghi xuống đĩa đi qua `save-actions.ts`, và **mốc so sánh là `baseline`, không phải `initialBody`**.
+ * `initialBody` là ảnh chụp lúc máy chủ dựng trang; sau một lần lưu thành công thì nội dung mới mới
+ * là "chưa có thay đổi", còn giữ mốc cũ thì trình sửa báo "có thay đổi chưa lưu" mãi mãi. `baseline`
+ * được đặt lại bằng đúng thứ máy chủ trả về — không phải thứ vừa gửi đi — nên nó là nội dung thật
+ * sự nằm trên đĩa.
  */
 export default function BlockEditor({
   slug,
   pageName,
   pageHref,
   initialBody,
+  initialDraft,
   media,
   assetImages,
   catalogue,
@@ -40,7 +55,9 @@ export default function BlockEditor({
   slug: string;
   pageName: string;
   pageHref: string;
+  /** Nội dung đang mở: bản nháp nếu trang có nháp, không thì bản đã xuất bản. */
   initialBody: BodyBlock[];
+  initialDraft: DraftRecord | null;
   media: MediaOption[];
   /**
    * Ảnh `/assets/…` của bản gốc. Chỉ dùng cho phần kiểm tra, không đưa vào bộ chọn ảnh: thư viện mà
@@ -54,6 +71,17 @@ export default function BlockEditor({
   const [focus, setFocus] = useState<FocusRequest | null>(null);
   const [adding, setAdding] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<number | null>(null);
+
+  /* ---------------------------------------------------------------- trạng thái lưu */
+
+  /** Nội dung đang nằm trên đĩa. Xem chú thích đầu component về việc vì sao không dùng `initialBody`. */
+  const [baseline, setBaseline] = useState<BodyBlock[]>(initialBody);
+  const [draft, setDraft] = useState<DraftRecord | null>(initialDraft);
+  const [busy, setBusy] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [notice, setNotice] = useState<{ bad: boolean; text: string; details: string[] } | null>(
+    null,
+  );
 
   /**
    * Id bền cho từng khối, song song với `body`.
@@ -93,9 +121,17 @@ export default function BlockEditor({
   );
 
   const dirty = useMemo(
-    () => JSON.stringify(body) !== JSON.stringify(initialBody),
-    [body, initialBody],
+    () => JSON.stringify(body) !== JSON.stringify(baseline),
+    [body, baseline],
   );
+
+  /**
+   * Trang có bản nháp chưa xuất bản.
+   *
+   * Khác `dirty`: `dirty` là "khác với thứ trên đĩa", còn cái này là "thứ trên đĩa khác với thứ đang
+   * công khai". Đóng tab rồi mở lại thì `dirty` về false nhưng trang vẫn đang có nháp.
+   */
+  const hasDraft = draft?.status === "draft";
 
   /* ---------------------------------------------------------------- thao tác trên khối */
 
@@ -169,9 +205,52 @@ export default function BlockEditor({
   }
 
   function reset() {
-    setBody(initialBody);
-    setIds(initialBody.map(() => newId()));
-    setSelected(initialBody.length > 0 ? 0 : -1);
+    setBody(baseline);
+    setIds(baseline.map(() => newId()));
+    setSelected(baseline.length > 0 ? 0 : -1);
+  }
+
+  /* ---------------------------------------------------------------- lưu · xuất bản · khôi phục */
+
+  /**
+   * Một chỗ duy nhất nhận kết quả của cả bốn lệnh ghi.
+   *
+   * Nội dung mới lấy từ `result.body` — thứ máy chủ **đã ghi** — chứ không phải từ `body` đang có
+   * trong tay: hai bên trùng nhau ở lần lưu bình thường, nhưng "Khôi phục" trả về nội dung hoàn
+   * toàn khác, và tin vào bản trong tay ở nhánh đó là hiện một đằng lưu một nẻo.
+   */
+  function applyResult(result: SaveResult, okText: string) {
+    setBusy(false);
+
+    if (!result.ok) {
+      setNotice({ bad: true, text: result.error, details: result.messages });
+      return;
+    }
+
+    setBody(result.body);
+    setBaseline(result.body);
+    setDraft(result.draft);
+
+    // Số khối đổi (khôi phục một bản có ít/nhiều khối hơn) thì id cũ không còn ứng với khối nào.
+    if (result.body.length !== ids.length) {
+      setIds(result.body.map(() => newId()));
+      setSelected(result.body.length > 0 ? 0 : -1);
+    } else if (selected >= result.body.length) {
+      setSelected(result.body.length > 0 ? 0 : -1);
+    }
+
+    const note = commitNote(result.commit);
+    setNotice({
+      bad: false,
+      text: `${okText}: ${result.summary}`,
+      details: note ? [note] : [],
+    });
+  }
+
+  async function run(action: () => Promise<SaveResult>, okText: string) {
+    setBusy(true);
+    setNotice(null);
+    applyResult(await action(), okText);
   }
 
   /* ---------------------------------------------------------------- đồng bộ với khung xem trước */
@@ -212,6 +291,15 @@ export default function BlockEditor({
               <a href={pageHref} target="_blank" rel="noreferrer">
                 Xem trang thật ↗
               </a>
+              {draft ? (
+                <>
+                  {" · "}
+                  <span className="adm-dim">
+                    {hasDraft ? "Nháp lưu lúc " : "Sửa lần cuối "}
+                    {formatWhen(draft.updatedAt)} bởi {draft.updatedBy}
+                  </span>
+                </>
+              ) : null}
             </p>
           </div>
           <div className="adm-editor__state">
@@ -221,18 +309,82 @@ export default function BlockEditor({
                 khối
               </span>
             ) : null}
-            {dirty ? (
-              <>
-                <span className="adm-badge adm-badge--warn">Có thay đổi chưa lưu</span>
-                <button type="button" className="adm-btn adm-btn--ghost" onClick={reset}>
-                  Đặt lại
-                </button>
-              </>
+
+            {hasDraft ? (
+              <span className="adm-badge adm-badge--warn">Nháp chưa xuất bản</span>
             ) : (
-              <span className="adm-dim">Chưa có thay đổi</span>
+              <span className="adm-badge adm-badge--ok">Đã xuất bản</span>
             )}
+
+            {dirty ? <span className="adm-badge adm-badge--warn">Thay đổi chưa lưu</span> : null}
+
+            <button
+              type="button"
+              className="adm-btn adm-btn--ghost"
+              disabled={busy}
+              onClick={() => setHistoryOpen(true)}
+            >
+              Bản trước
+            </button>
+
+            {dirty ? (
+              <button
+                type="button"
+                className="adm-btn adm-btn--ghost"
+                disabled={busy}
+                onClick={reset}
+              >
+                Đặt lại
+              </button>
+            ) : null}
+
+            {hasDraft ? (
+              <button
+                type="button"
+                className="adm-btn adm-btn--ghost"
+                disabled={busy}
+                onClick={() => run(() => discardDraft(slug), "Đã bỏ bản nháp")}
+              >
+                Bỏ nháp
+              </button>
+            ) : null}
+
+            {/*
+              Lưu nháp bị khoá khi còn lỗi, y như Xuất bản. Máy chủ chặn cả hai như nhau (xem
+              `saveDraftAction`), nên cho bấm được ở đây chỉ đổi một nút xám thành một thông báo lỗi.
+            */}
+            <button
+              type="button"
+              className="adm-btn adm-btn--ghost"
+              disabled={busy || !dirty || totalErrors > 0}
+              onClick={() => run(() => saveDraft(slug, body), "Đã lưu nháp")}
+            >
+              Lưu nháp
+            </button>
+
+            <button
+              type="button"
+              className="adm-btn"
+              disabled={busy || totalErrors > 0 || (!dirty && !hasDraft)}
+              onClick={() => run(() => publish(slug, body), "Đã xuất bản")}
+            >
+              {busy ? "Đang xử lý…" : "Xuất bản"}
+            </button>
           </div>
         </header>
+
+        {notice ? (
+          <div className={notice.bad ? "adm-note adm-note--warn" : "adm-note"}>
+            <strong>{notice.text}</strong>
+            {notice.details.length > 0 ? (
+              <ul className="adm-stack" style={{ marginTop: 6 }}>
+                {notice.details.map((line, index) => (
+                  <li key={index}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="adm-editor__cols">
           <BlockList
@@ -294,6 +446,18 @@ export default function BlockEditor({
         </div>
 
         {adding ? <AddBlockPanel onPick={addBlock} onClose={() => setAdding(false)} /> : null}
+
+        {historyOpen ? (
+          <HistoryPanel
+            slug={slug}
+            busy={busy}
+            onClose={() => setHistoryOpen(false)}
+            onRestore={(index) => {
+              setHistoryOpen(false);
+              run(() => restoreVersion(slug, index), "Đã khôi phục vào bản nháp");
+            }}
+          />
+        ) : null}
 
         {pendingDelete !== null ? (
           <div className="adm-modal" role="dialog" aria-modal="true">

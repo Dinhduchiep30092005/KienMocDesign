@@ -38,6 +38,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# File tạm của các bước ghi nguyên tử trong src/data (bình thường bị rename đè ngay lập tức;
+# chỉ còn lại nếu tiến trình chết đúng giữa chừng).
+src/data/*.tmp
+src/data/history/*.tmp
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

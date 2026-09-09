@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { findCategory, getCategories, getPosts } from "@/lib/content-store";
 import { categoryHref } from "@/lib/link";
 import { listMedia, listOriginalAssetImages } from "@/lib/media";
+import { getDraft, workingBody } from "@/lib/page-store";
 
 import BlockEditor from "./BlockEditor";
 import type { CatalogueItem } from "./editor-assets";
@@ -14,6 +15,10 @@ import type { CatalogueItem } from "./editor-assets";
  * Thư viện ảnh và danh mục bài viết/chuyên mục được nạp ở đây, một lần, rồi truyền xuống trình sửa:
  * bộ chọn ảnh và bộ chọn nội dung là thứ người biên tập mở liên tục, gọi API mỗi lần mở sẽ chậm mà
  * không được gì — dữ liệu này chỉ đổi khi có người upload hoặc thêm bài viết.
+ *
+ * Nội dung mở ra là **bản nháp nếu trang đang có nháp**, không phải bản đang công khai: đóng tab
+ * giữa chừng rồi quay lại phải thấy đúng thứ đang làm dở. Trang công khai vẫn đọc `category.body`,
+ * nên không có gì rò rỉ ra ngoài (`page-store.ts`).
  */
 export default async function AdminPageDetail({
   params,
@@ -24,11 +29,12 @@ export default async function AdminPageDetail({
   const page = await findCategory(slug);
   if (!page) notFound();
 
-  const [media, assetImages, posts, categories] = await Promise.all([
+  const [media, assetImages, posts, categories, draft] = await Promise.all([
     listMedia(),
     listOriginalAssetImages(),
     getPosts(),
     getCategories(),
+    getDraft(slug),
   ]);
 
   // Đúng dạng chuỗi `resolveItems()` đọc: "post-79" / "cat-9".
@@ -59,7 +65,8 @@ export default async function AdminPageDetail({
         slug={page.slug}
         pageName={page.name}
         pageHref={categoryHref(page.slug)}
-        initialBody={page.body ?? []}
+        initialBody={workingBody(page.body ?? [], draft)}
+        initialDraft={draft ?? null}
         media={media.map((item) => ({ name: item.name, url: item.url }))}
         assetImages={assetImages}
         catalogue={catalogue}

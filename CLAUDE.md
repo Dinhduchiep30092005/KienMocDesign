@@ -186,12 +186,12 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 
 `/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
 `docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation),
-01 (pages/posts tables), 02 (media library), 03 (block schemas + field renderer) and 04 (block list
-+ live preview + click-to-select) are done; Tasks 05-07 are not.
+01 (pages/posts tables), 02 (media library), 03 (block schemas + field renderer), 04 (block list
++ live preview + click-to-select) and 05 (save/validate/git/publish) are done; Tasks 06-07 are not.
 
 - **`src/lib/blockSchemas.ts` describes every block's editable props** — one entry per section
-  component, each field carrying its type, whether it is required, and the constraints Task 05's zod
-  schema will re-check on the server. The inventory it was built from, with a per-field count of how
+  component, each field carrying its type, whether it is required, and the constraints the server's
+  zod layer re-checks before every write. The inventory it was built from, with a per-field count of how
   often each prop appears in the real CMS data, is `docs/design-page-admin/03-block-field-inventory.md`;
   `node scripts/check-block-schemas.mjs` re-verifies it against `categories.json` and fails on any
   prop no schema describes. A field's `emit` is not decoration: `perPage` really is the string `"12"`
@@ -223,13 +223,40 @@ src="/">` gives a real mobile viewport (delete it afterwards).
   markup of all 19 pages is byte-identical before and after Task 04 — worth re-checking the same way
   (strip `<script>`/`<link>`, hash the rest) after any change to the render path.
 
+- **Nothing reaches a data file without passing `parseBody`** (`src/lib/block-zod.ts`). It is two
+  layers on purpose: zod maps each `FieldSchema["type"]` 1-1 to a zod type and answers only "is this
+  the right shape to write as JSON", then `superRefine` calls Task 03's own `validateBlock` for every
+  constraint. The constraints are deliberately *not* restated as zod rules — one copy of a rule that
+  everyone edits beats two copies that drift. Two shapes in the real data drive the type layer and
+  look like slack but are not: every field is `nullable` (`StrengthsSection.items[].slug` is `null`
+  on the live site) and `props` is a `looseObject` (dropping unknown keys would delete
+  `fontSizeTitle` and each image's `childName` on the first save). `npm run check:save` runs all 17
+  pages through the schema and fails if the output differs from the input by one key.
+- **Drafts live in `src/data/drafts.json`, never in `categories.json`.** A `draftBody` key would
+  double the file and bury every real diff, and — the part that matters — the public page reads
+  `category.body`, so "saving a draft cannot change the live site" is structural rather than
+  something to remember to check. `/preview/[slug]` and the editor both open
+  `workingBody(published, draft)`; publishing copies the draft into `categories.json`,
+  `revalidatePath`s, and pushes the outgoing content into `src/data/history/<slug>.json` (5 versions)
+  first. "Khôi phục" restores into the *draft*, not straight to production: a version from last week
+  may reference images since deleted, so it is re-validated and reviewed in the preview before it
+  goes live.
+- **Every write ends with a git commit on the server** (`src/lib/git-commit.ts`), because
+  `fs.writeFile` has no history and the next deploy would check the repo out over the editor's work.
+  It commits by explicit pathspec (`git commit -- <paths>`), never the index, so an admin save cannot
+  sweep up whatever else is dirty in the server's working tree, and it *never throws*: by then the
+  file is written and the page is correct, so "not a git repo" or a failed push comes back as a
+  reason string on screen rather than as a failed save. `git push` is opt-in via `ADMIN_GIT_PUSH=1`.
+  `src/data/admin-log.jsonl` answers "who changed what, when" in one line per action, and rides in
+  the same commit as the change it describes.
 - **Writes go through `writeContentFile`** in `content-store.ts`, which serialises each file in its
   own original style — one-space indent for `categories.json`/`posts.json`, minified with a
   trailing newline for `contact.json` — and renames a temp file over the target so a reader never
   catches a half-written file. Using the wrong indent rewrites all 1200 lines and buries the edit.
 - **Every write endpoint whitelists its fields** and rejects an unknown one with 400 rather than
-  ignoring it. `body` is deliberately not writable from the pages PATCH: block edits belong to the
-  editor in Task 04, where the props are actually validated.
+  ignoring it. `body` is deliberately not writable from the pages PATCH — that PATCH has no way to
+  check a block array; it is writable only through `pages/[slug]/draft` and `pages/[slug]/publish`,
+  which run `parseBody` first. Passing the validator is the condition for `body` being writable at all.
 - **`next start` does not serve `public/` files added after the build.** It answers a freshly
   uploaded image with the 404 page, which would break every upload until the next deploy. The
   catch-all `src/app/files/[...path]/route.ts` covers exactly that gap: Next checks `public/` before
