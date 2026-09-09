@@ -13,6 +13,8 @@ const FILE_LABELS: Record<keyof typeof CONTENT_FILES, string> = {
   posts: "bài viết",
   contact: "thông tin liên hệ",
   floatingButtons: "nút liên hệ nổi",
+  blogPosts: "bài blog",
+  blogCategories: "danh mục blog",
 };
 
 function describe(references: { file: keyof typeof CONTENT_FILES; count: number }[]): string {

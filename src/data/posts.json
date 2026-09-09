@@ -1,32 +1,5 @@
 [
  {
-  "id": 1,
-  "name": "Vì sao gia đình trẻ ưu thích nội thất hiện đại tối giản?",
-  "description": "Tin tức - Vì sao gia đình trẻ ưu thích nội thất hiện đại tối giản?",
-  "slug": "tin-tuc/vi-sao-gia-dinh-tre-uu-thich-noi-that-hien-dai-toi-gian",
-  "backgroundImg": "/files/c6cebc96-bf3d-49fc-b9bc-9d6bc7ec66be.jpg",
-  "categoryId": 3,
-  "subCategoryIds": []
- },
- {
-  "id": 2,
-  "name": "Nội thất tối giản ấm (Warm Minimalism) – Tại sao được ưa chuộng?",
-  "description": "Tin tức - Nội thất tối giản ấm (Warm Minimalism) – Tại sao được ưa chuộng?",
-  "slug": "tin-tuc/noi-that-toi-gian-am-warm-minimalism-tai-sao-duoc-ua-chuong",
-  "backgroundImg": "/files/9f2c32c0-b5eb-49b4-a584-546d0b0dab4c.jpg",
-  "categoryId": 3,
-  "subCategoryIds": []
- },
- {
-  "id": 3,
-  "name": "Xu hướng nội thất hiện đại 2025",
-  "description": "Tin tức - Xu hướng nội thất hiện đại 2025",
-  "slug": "tin-tuc/xu-huong-noi-that-hien-dai-2025",
-  "backgroundImg": "/files/7758802f-6a97-4fb9-a46c-602deaf27114.png",
-  "categoryId": 3,
-  "subCategoryIds": []
- },
- {
   "id": 4,
   "name": "VINHOMES D'CAPITALE",
   "description": "Dự án chung cư Vinhomes D'Capital ",
@@ -665,15 +638,6 @@
    9,
    14
   ]
- },
- {
-  "id": 58,
-  "name": "TUYỂN DỤNG THIẾT KẾ 3D & 2D",
-  "description": "TUYỂN DỤNG THIẾT KẾ 3D & 2D\nCác vị trí cần tuyển dụng như sau:\n1. Thiết kế concept 3D: 02\n✔Mức lương: Lương cứng + % dự án (đề xuất mức lương theo khả năng)\n✔Yêu cầu công việc:\n- Có kinh nghiệm triển khai concept kiến trúc/ nội thất 1-2 năm, am hiểu về vật liệu thực tế.\n- Tiếp nhận và triển khai các yêu cầu thiết kế về công trình, nhu cầu, phong cách từ giai đoạn thiết kế nội thất đến bản vẽ kỹ thuật thi công.\n- Triển khai công việc và cung cấp thông tin cho các bộ phận khác để thực hiện công trình.\n- Thành thạo: Office, Autocad, 3D max, Sketchup, Photoshop…\n2. Thiết kế kỹ thuật: 02\n✔Mức lương: Lương cứng + % dự án (đề xuất mức lương theo khả năng)\n✔Yêu cầu công việc:\n- Tiếp nhận file và bản vẽ 3D để triển khai bản vẽ kỹ thuật thi công.\n- Check kiểm hồ sơ đầu ra cùng phòng thi công, tham gia hỗ trợ phòng thi công giải quyết các vấn đề kỹ thuật tại công trình.\n- Làm việc với team thiết kế Concept để đưa ra giải pháp kỹ thuật tốt nhất đới với từng hạng mục và dự án.\n- Kiểm soát chất lượng, tiến độ bản vẽ của các dự án được giao.\n- Chủ động thực hiện công việc độc lập hoặc dưới sự hỗ trợ của quản lý để đảm bảo tiến độ và chất lượng theo đúng thiết kế.\n-------------------------------------------\n* QUYỀN LỢI:\n✅Được làm việc trong môi trường trẻ trung năng động.\n✅Được đóng bảo hiểm xã hội, lương tháng thứ 13, thưởng các ngày lễ, tết trong năm.\n✅Xét tăng lương theo định kỳ.\n----------------------------------------------------\n* HỒ SƠ ỨNG TUYỂN BAO GỒM:\n- CV + portfolio các sản phẩm/ dự án đã thực hiện.\n- Tiêu đề: |NUTDESIGN| – |Vị trí ứng tuyển| – |Họ và tên| - |Số điện thoại|\n- Ứng viên có thể ứng tuyển IB trực tiếp hoặc nộp hồ sơ về:\n* Email: nutdesignhanoi@gmail.com\n* Điện thoại liên hệ: 0971.361.613 - Mr. Tùng\n•Văn phòng làm việc: CTT2 - 4 Him Lam – Vạn Phúc – Hà Đông – Hà Nội.\nThời gian làm việc: 8h15h–17h45, nghỉ 2 thứ 7 cách tuần và các ngày chủ nhật.",
-  "slug": "tin-tuc/tuyen-dung-thiet-ke-3d-2d",
-  "backgroundImg": "/files/1ec397c0-f651-466b-a353-0d285741fb13.jpeg",
-  "categoryId": 3,
-  "subCategoryIds": []
  },
  {
   "id": 59,

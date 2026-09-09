@@ -1,3 +1,5 @@
+import type { BlogCard, BlogCategory, BlogPost } from "./blog-types";
+
 export type BodyBlock = {
   name: string;
   props: Record<string, unknown>;
@@ -74,6 +76,16 @@ export type ContentSnapshot = {
   posts: Post[];
   contactInfo: ContactInfo[];
   floatingButtons: FloatingButton[];
+  /**
+   * Bài blog và danh mục blog — của dự án, không phải bản xuất CMS.
+   *
+   * Đọc chung một chỗ với bốn file kia là có lý do cụ thể chứ không phải cho gọn: `getContent()`
+   * đã có sẵn bộ nhớ đệm theo mtime và `writeContentFile` đã có ghi nguyên tử, còn
+   * `findMediaReferences` thì quét **mọi** file trong `CONTENT_FILES` — nên ảnh dùng trong một bài
+   * blog tự động được tính vào phần kiểm tra trước khi xoá ảnh, không phải nhớ nối thêm.
+   */
+  blogPosts: BlogPost[];
+  blogCategories: BlogCategory[];
 };
 
 /**
@@ -96,4 +108,13 @@ export type ClientContent = {
   contactInfo: ContactInfo[];
   /** Ít và nhỏ, và `FloatingButtons` là component client — gửi nguyên xuống. */
   floatingButtons: FloatingButton[];
+  /**
+   * Bài blog **đã công khai**, ở dạng thẻ.
+   *
+   * Chỉ bốn trường của một thẻ, và chỉ những bài công khai: thân bài không bao giờ ra khỏi máy chủ
+   * qua đường này, và bài nháp thì không được lọt xuống trình duyệt dưới bất kỳ hình thức nào —
+   * lọc ở đây nghĩa là "nháp không rò rỉ" là điều đúng theo cấu trúc chứ không phải điều phải nhớ
+   * kiểm ở mỗi component.
+   */
+  blogPosts: BlogCard[];
 };

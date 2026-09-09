@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo } from "react";
 
+import type { BlogCard } from "@/lib/blog-types";
 import { CONTACT_TYPE, resolveItems as resolveItemsFrom } from "@/lib/content";
 import type {
   ClientCategory,
@@ -63,11 +64,23 @@ export function useFloatingButtons(): FloatingButton[] {
   return useContent().floatingButtons;
 }
 
+/**
+ * Thẻ của các bài blog **đã công khai**, mới nhất trước.
+ *
+ * Việc lọc nháp và sắp thứ tự đã làm xong ở `getClientContent()`, tức là ở phía máy chủ: hook này
+ * cố tình không lọc lại. Lọc hai lần nghe có vẻ chắc chắn hơn nhưng thực ra là tệ hơn — nó khiến
+ * người đọc tưởng dữ liệu ở đây có thể chứa bài nháp, trong khi điều đáng bảo đảm là chúng **không
+ * bao giờ rời máy chủ**.
+ */
+export function useBlogCards(): BlogCard[] {
+  return useContent().blogPosts;
+}
+
 /** `loadByIds` bound to the current snapshot, so callers keep the original one-argument shape. */
 export function useResolveItems(): (ids: unknown) => ListItem[] {
-  const { posts, categories } = useContent();
+  const { posts, categories, blogPosts } = useContent();
   return useMemo(
-    () => (ids: unknown) => resolveItemsFrom({ posts, categories }, ids),
-    [posts, categories],
+    () => (ids: unknown) => resolveItemsFrom({ posts, categories, blogPosts }, ids),
+    [posts, categories, blogPosts],
   );
 }

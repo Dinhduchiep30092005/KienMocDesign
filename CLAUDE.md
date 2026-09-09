@@ -34,6 +34,7 @@ offline and two against a local `npm run dev`:
 | `check:blocks` | no | Every block and prop in the real data has a schema, and the live content passes `validateBlock`. |
 | `check:save` | no | All 17 pages round-trip through the write validator without gaining or losing a key. |
 | `check:orphans` | no | No content points at a deleted post, image or block name — plus a self-test on fabricated data, because "0 issues" and "the scan is broken" otherwise print the same line. |
+| `check:blog` | no | The HTML sanitiser against 17 real attack payloads, scheduling, slug rules, and the blog data on disk. |
 | `check:security` | yes | Every `/api/admin/*` route, enumerated from the directory tree at run time, is closed to an unauthenticated caller; forged/expired cookies are rejected; login lockout fires. |
 | `check:e2e` | yes | The whole write path: draft → publish → restore → menu → settings. |
 
@@ -201,8 +202,8 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 `/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
 `docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation),
 01 (pages/posts tables), 02 (media library), 03 (block schemas + field renderer), 04 (block list
-+ live preview + click-to-select), 05 (save/validate/git/publish), 06 (menu + settings) and 07
-(security review + orphan check + go-live) are all done.
++ live preview + click-to-select), 05 (save/validate/git/publish), 06 (menu + settings), 07
+(security review + orphan check + go-live) and 08 (blog system) are all done.
 
 - **`src/lib/blockSchemas.ts` describes every block's editable props** — one entry per section
   component, each field carrying its type, whether it is required, and the constraints the server's
@@ -386,6 +387,69 @@ src="/">` gives a real mobile viewport (delete it afterwards).
   per request would turn the login box into a way for strangers to grow the repo.
   `x-forwarded-for` is read from the **last** entry, not the first — proxies append, so the last one
   is what Render's edge actually saw, while the first is whatever the caller typed.
+
+- **The blog is a separate content type from `posts.json`, and that is the whole design.**
+  `posts.json` is the CMS snapshot of *project cards*: seven fields, no body, and 73 of its records
+  are what `ListProject`/`ProjectSearch` render across seven pages of the pixel-perfect clone. Task
+  08's plan said to delete all 77 records; the real data showed 73 were projects and only 4 were
+  news, so the reset took the 4 and left the projects alone — emptying seven pages buys nothing,
+  since a blog post is a document and a project is a card pointing at a photo gallery. Blog posts
+  therefore live in `src/data/blog-posts.json` with their own schema, `posts.json` is unchanged, and
+  its admin screen moved to `/admin/projects` so `/admin/posts` could become the blog.
+
+- **`NewsList` gained an auto mode, and empty `items` is what triggers it.** It is the only
+  `itemPicker` in `blockSchemas.ts` that is not `required`. With items listed it behaves exactly as
+  the original port did; empty, it lists published blog posts newest-first. **The markup is
+  byte-identical between the two branches** — only where the card array comes from differs — which
+  is what keeps it a faithful port. This is the third option Task 08's A3 offers and calls the more
+  durable one: without it, every new post needs someone to remember to edit the block.
+
+- **`blog-<id>` is a third reference prefix, not a reuse of `post-`.** `posts.json` and
+  `blog-posts.json` number independently, so `post-1` and blog post 1 are different things; folding
+  them together would make a block pointing at project 1 render a blog post — worse than a dangling
+  reference, because it *has* content to show. `resolveItems`, `orphan-scan`'s `REF_PREFIXES` and
+  the validation context all have to list the same three, and the orphan scan's comment says so.
+
+- **The HTML sanitiser is ours and runs on the server** (`src/lib/sanitize-html.ts`), not
+  `rich-text.ts`. That one runs on the browser's DOM, so it is convenience, not a barrier — a
+  hand-written client calling `PATCH /api/admin/blog/posts/<id>` never reaches it. Blog bodies go
+  into `dangerouslySetInnerHTML`, so the rule about what may appear there has to run where it cannot
+  be skipped: inside `applyBlogInput`, the single path from HTTP to disk. No library, because every
+  common one wants a DOM and dragging `jsdom` onto a 512 MB service costs ~10 MB for a whitelist.
+  It is allow-list only, escapes all text on output (so `<scr<script>ipt>` cannot re-form), drops
+  the *contents* of raw-text tags, decodes entities before URL checks (`&#106;avascript:`), reads
+  the last `x-forwarded-for`-style trick cases, and confines `iframe` to YouTube/Vimeo. `h1` is
+  refused because the page's `h1` is the post title. `check:blog` fires 17 real payloads at it.
+
+- **Autosave writes to `post.autosave`, never to `content`.** A published post autosaving into its
+  own body would push a half-written sentence onto the live site every 60 seconds; the separate slot
+  makes "autosave cannot change the public page" structural, the same reason `drafts.json` exists.
+  It also deliberately does **not** commit or revalidate — a long writing session would otherwise
+  bury every real change under dozens of meaningless commits — and the UI states the cost that comes
+  with that: an autosave does not survive a deploy. It still passes through `sanitizeHtml`, because
+  "the public page does not read this field" is true today, not guaranteed forever.
+
+- **Scheduling needs no cron, but it does need `revalidate = 60`.** `effectiveStatus` treats a
+  `scheduled` post whose time has passed as published, which costs nothing — but a prerendered page
+  does not know time has moved. So `/tin-tuc` and `/tin-tuc/[slug]` carry a 60-second lifetime and
+  the other 16 routes stay fully static. A Render cron is a paid add-on and one more service to
+  fail. Manual publishing is instant either way, because the write path already `revalidatePath`s.
+
+- **A draft post 404s on the public route rather than rendering with `noindex`.** Not existing is a
+  stronger answer than existing-but-please-don't-index. Writers still see their drafts through
+  `/preview/tin-tuc/<slug>`, which reuses the gate `proxy.ts` already applies to `/preview/*` and
+  carries `noindex` as a second layer in case that matcher is ever edited wrong.
+
+- **Deleting a post means the trash, and only a permanent delete runs the reverse reference scan.**
+  That scan asks `referencesTo(report, "blog-<id>")` *before* unlinking and answers 409 with the
+  list, needing `?force=1` to proceed — the same rule as deleting a referenced image, and for the
+  same reason: `resolveItems` drops an unknown id in silence.
+
+- **Bulk actions are four named verbs, and `publish` is deliberately not one of them.** Publishing is
+  exactly when the content checks matter — has it a body, is the slug unique, does the image still
+  exist — and skipping them for one post breaks one post while skipping them for fifty breaks the
+  news page in a single click. The four that are there (`trash`, `restore`, `draft`, `setCategories`)
+  touch only status and taxonomy. `restore` returns a post to **draft**, never straight to live.
 
 - **`check:security` enumerates routes from the filesystem rather than a hand-written list.** That is
   the whole point of it: a write endpoint is never reached by clicking in the admin, so "log out and

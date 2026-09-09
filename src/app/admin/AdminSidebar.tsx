@@ -9,7 +9,10 @@ import { usePathname } from "next/navigation";
 const NAV = [
   { href: "/admin", label: "Bảng tin", icon: "⌂", exact: true },
   { href: "/admin/pages", label: "Trang", icon: "▤" },
-  { href: "/admin/posts", label: "Bài viết", icon: "✎" },
+  { href: "/admin/posts", label: "Bài blog", icon: "✎" },
+  { href: "/admin/post-categories", label: "Danh mục blog", icon: "⌸" },
+  // Thẻ dự án của `posts.json` — trước ở `/admin/posts`, nhường đường dẫn đó cho hệ thống blog.
+  { href: "/admin/projects", label: "Dự án", icon: "▩" },
   { href: "/admin/media", label: "Thư viện", icon: "▣" },
   { href: "/admin/menu", label: "Menu", icon: "☰" },
   { href: "/admin/health", label: "Kiểm tra dữ liệu", icon: "✓" },

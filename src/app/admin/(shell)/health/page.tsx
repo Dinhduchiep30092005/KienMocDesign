@@ -21,6 +21,7 @@ const SCOPE_LABELS: Record<OrphanScope, string> = {
   draft: "Bản nháp",
   post: "Bài viết",
   buttons: "Nút liên hệ nổi",
+  blog: "Bài blog",
 };
 
 const KIND_LABELS: Record<OrphanIssue["kind"], string> = {
@@ -32,7 +33,10 @@ const KIND_LABELS: Record<OrphanIssue["kind"], string> = {
 /** Trang có slug thì mở thẳng được trình sửa; bài viết và nút nổi thì không có chỗ để mở. */
 function editorHref(issue: OrphanIssue): string | null {
   if (issue.scope === "page" || issue.scope === "draft") return `/admin/pages/${issue.slug}`;
-  if (issue.scope === "post") return "/admin/posts";
+  // Bài blog: phép quét chỉ mang theo slug, còn trình sửa định danh theo id — nên trỏ về bảng danh
+  // sách, nơi tìm theo tiêu đề được. Nhét thêm id vào báo cáo chỉ để dựng một liên kết thì không
+  // đáng làm phình một kiểu dữ liệu mà ba nơi khác đang dùng.
+  if (issue.scope === "post" || issue.scope === "blog") return "/admin/posts";
   return "/admin/settings";
 }
 

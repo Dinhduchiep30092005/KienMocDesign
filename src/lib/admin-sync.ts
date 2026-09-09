@@ -29,6 +29,8 @@ const COMMIT_LABELS: Partial<Record<AuditAction, string>> = {
   restore: "khôi phục",
   menu: "menu",
   settings: "cài đặt",
+  blog: "blog",
+  "blog-category": "danh mục blog",
 };
 
 /**

@@ -546,9 +546,167 @@ console.log("\n15. Trả nút liên hệ nổi về nguyên trạng");
   );
 }
 
+/* ---------------------------------------------------------------- Blog (Task 08) */
+
+const BLOG = path.join(root, "src", "data", "blog-posts.json");
+const readBlog = () => JSON.parse(readFileSync(BLOG, "utf8"));
+const blogBefore = readBlog();
+const publicHas = async (url, text) => (await (await fetch(BASE + url)).text()).includes(text);
+
+const BLOG_TITLE = "BÀI THỬ E2E — XOÁ ĐƯỢC";
+const BLOG_SLUG = "bai-thu-e2e-xoa-duoc";
+let blogId = null;
+
+console.log("");
+console.log("17. Blog — tạo bài nháp, không lọt ra trang công khai");
+{
+  const res = await api("POST", "/api/admin/blog/posts", {
+    slug: BLOG_SLUG,
+    title: BLOG_TITLE,
+    excerpt: "Mô tả ngắn của bài thử.",
+    // Payload tấn công đi kèm ngay từ lần ghi đầu: nếu bộ làm sạch phía máy chủ hụt một nhánh thì
+    // phép thử này là chỗ phát hiện, chứ không phải trang công khai.
+    content: "<h2>Mục</h2><p>Nội dung thử.</p><script>alert(1)</script>",
+    thumbnail: "",
+    categoryIds: [],
+    tags: ["e2e"],
+    status: "draft",
+    scheduledAt: null,
+    seo: { title: "", description: "", ogImage: "", canonical: "" },
+  });
+  check(res.status === 200, "tạo bài → HTTP " + res.status);
+  blogId = res.json?.post?.id ?? null;
+  check(typeof blogId === "number", "máy chủ cấp id: " + blogId);
+  check(
+    !(res.json?.post?.content ?? "").includes("script"),
+    "thẻ script bị gỡ trước khi chạm đĩa: " + (res.json?.post?.content ?? ""),
+  );
+  check(
+    (res.json?.removedTags ?? []).includes("script"),
+    "phản hồi nói rõ thẻ nào đã bị gỡ",
+  );
+  check(!(await publicHas("/tin-tuc", BLOG_TITLE)), "bài nháp KHÔNG hiện ở /tin-tuc");
+  check(
+    (await (await fetch(BASE + "/tin-tuc/" + BLOG_SLUG)).status) === 404,
+    "trang chi tiết của bài nháp trả 404",
+  );
+  warnIfPushed(res.json?.commit);
+}
+
+console.log("");
+console.log("18. Blog — xuất bản thì hiện đủ ở cả ba nơi");
+{
+  const current = readBlog().find((p) => p.id === blogId);
+  const res = await api("PATCH", "/api/admin/blog/posts/" + blogId, {
+    slug: current.slug,
+    title: current.title,
+    excerpt: current.excerpt,
+    content: current.content,
+    thumbnail: current.thumbnail,
+    categoryIds: current.categoryIds,
+    tags: current.tags,
+    status: "published",
+    scheduledAt: null,
+    seo: current.seo,
+  });
+  check(res.status === 200, "xuất bản → HTTP " + res.status);
+  check(await publicHas("/tin-tuc", BLOG_TITLE), "thẻ bài hiện ở /tin-tuc (khối tự động)");
+
+  const detail = await (await fetch(BASE + "/tin-tuc/" + BLOG_SLUG)).text();
+  check(detail.includes(BLOG_TITLE), "trang chi tiết hiện tiêu đề");
+  check(!detail.includes("<script>alert(1)</script>"), "trang chi tiết không có mã chèn vào");
+  check(detail.includes("application/ld+json"), "trang chi tiết có JSON-LD");
+  check(detail.includes('"@type":"Article"'), "JSON-LD đúng kiểu Article");
+  check(await publicHas("/sitemap.xml", "/tin-tuc/" + BLOG_SLUG), "sitemap.xml có URL mới");
+  warnIfPushed(res.json?.commit);
+}
+
+console.log("");
+console.log("19. Blog — thùng rác rồi khôi phục");
+{
+  const res = await api("DELETE", "/api/admin/blog/posts/" + blogId);
+  check(res.status === 200, "chuyển vào thùng rác → HTTP " + res.status);
+  check(readBlog().find((p) => p.id === blogId)?.status === "trashed", "trạng thái = trashed");
+  check(!(await publicHas("/tin-tuc", BLOG_TITLE)), "biến mất khỏi /tin-tuc");
+  check(!(await publicHas("/sitemap.xml", BLOG_SLUG)), "biến mất khỏi sitemap");
+
+  const back = await api("POST", "/api/admin/blog/posts/bulk", {
+    ids: [blogId],
+    action: "restore",
+  });
+  check(back.status === 200, "khôi phục → HTTP " + back.status);
+  const restored = readBlog().find((p) => p.id === blogId);
+  check(restored?.status === "draft", "khôi phục về NHÁP, không tự lên lại trang công khai");
+  check(restored?.title === BLOG_TITLE, "nội dung còn nguyên sau khi khôi phục");
+}
+
+console.log("");
+console.log("20. Blog — dữ liệu sai bị chặn");
+{
+  const before = hashOf(BLOG);
+  const bad = await api("PATCH", "/api/admin/blog/posts/" + blogId, {
+    slug: "co/dau/gach-cheo",
+    title: "Sai slug",
+    excerpt: "",
+    content: "<p>x</p>",
+    thumbnail: "",
+    categoryIds: [],
+    tags: [],
+    status: "draft",
+    scheduledAt: null,
+    seo: { title: "", description: "", ogImage: "", canonical: "" },
+  });
+  check(bad.status === 422, "slug có dấu gạch chéo → HTTP " + bad.status + " (mong đợi 422)");
+
+  const ghost = await api("PATCH", "/api/admin/blog/posts/" + blogId, {
+    slug: BLOG_SLUG,
+    title: "Ảnh không tồn tại",
+    excerpt: "",
+    content: "<p>x</p>",
+    thumbnail: "/files/khong-ton-tai-e2e.webp",
+    categoryIds: [],
+    tags: [],
+    status: "draft",
+    scheduledAt: null,
+    seo: { title: "", description: "", ogImage: "", canonical: "" },
+  });
+  check(ghost.status === 422, "ảnh đại diện không còn → HTTP " + ghost.status + " (mong đợi 422)");
+
+  const extra = await api("PATCH", "/api/admin/blog/posts/" + blogId, {
+    slug: BLOG_SLUG,
+    title: "Khoá lạ",
+    excerpt: "",
+    content: "<p>x</p>",
+    thumbnail: "",
+    categoryIds: [],
+    tags: [],
+    status: "draft",
+    scheduledAt: null,
+    seo: { title: "", description: "", ogImage: "", canonical: "" },
+    publishedAt: "2020-01-01T00:00:00Z",
+  });
+  check(
+    extra.status === 400,
+    "client tự đặt publishedAt → HTTP " + extra.status + " (mong đợi 400)",
+  );
+  check(hashOf(BLOG) === before, "blog-posts.json không đổi sau ba lần bị chặn");
+}
+
+console.log("");
+console.log("21. Blog — trả dữ liệu về nguyên trạng");
+{
+  const res = await api("DELETE", "/api/admin/blog/posts/" + blogId + "?permanent=1");
+  check(res.status === 200, "xoá vĩnh viễn → HTTP " + res.status);
+  check(
+    JSON.stringify(readBlog()) === JSON.stringify(blogBefore),
+    "blog-posts.json khớp từng byte với lúc đầu",
+  );
+  check(!(await publicHas("/tin-tuc", BLOG_TITLE)), "trang công khai sạch dấu vết phép thử");
+}
+
 /* ---------------------------------------------------------------- Kiểm tra dữ liệu (Task 07) */
 
-console.log("\n16. Kiểm tra tham chiếu mồ côi trên dữ liệu đã trở lại nguyên trạng");
+console.log("\n22. Kiểm tra tham chiếu mồ côi trên dữ liệu đã trở lại nguyên trạng");
 {
   const res = await api("GET", "/api/admin/health");
   check(res.status === 200, `GET /api/admin/health → HTTP ${res.status}`);

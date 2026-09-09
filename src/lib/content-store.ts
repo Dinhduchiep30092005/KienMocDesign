@@ -3,6 +3,8 @@ import "server-only";
 import { readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { isPublicPost, sortByNewest } from "./blog-schema";
+import { BLOG_BASE, type BlogCategory, type BlogPost } from "./blog-types";
 import type {
   Category,
   ClientContent,
@@ -35,6 +37,8 @@ export const CONTENT_FILES = {
   posts: "posts.json",
   contact: "contact.json",
   floatingButtons: "floating-buttons.json",
+  blogPosts: "blog-posts.json",
+  blogCategories: "blog-categories.json",
 } as const;
 
 export type ContentFile = keyof typeof CONTENT_FILES;
@@ -74,13 +78,23 @@ async function readJson<T>(file: ContentFile): Promise<T> {
 }
 
 async function load(): Promise<ContentSnapshot> {
-  const [categories, posts, contact, floatingButtons] = await Promise.all([
-    readJson<Category[]>("categories"),
-    readJson<Post[]>("posts"),
-    readJson<{ data: ContactInfo[] }>("contact"),
-    readJson<FloatingButton[]>("floatingButtons"),
-  ]);
-  return { categories, posts, contactInfo: contact.data, floatingButtons };
+  const [categories, posts, contact, floatingButtons, blogPosts, blogCategories] =
+    await Promise.all([
+      readJson<Category[]>("categories"),
+      readJson<Post[]>("posts"),
+      readJson<{ data: ContactInfo[] }>("contact"),
+      readJson<FloatingButton[]>("floatingButtons"),
+      readJson<BlogPost[]>("blogPosts"),
+      readJson<BlogCategory[]>("blogCategories"),
+    ]);
+  return {
+    categories,
+    posts,
+    contactInfo: contact.data,
+    floatingButtons,
+    blogPosts,
+    blogCategories,
+  };
 }
 
 export async function getContent(): Promise<ContentSnapshot> {
@@ -122,6 +136,14 @@ export async function getFloatingButtons(): Promise<FloatingButton[]> {
   return (await getContent()).floatingButtons;
 }
 
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  return (await getContent()).blogPosts;
+}
+
+export async function getBlogCategories(): Promise<BlogCategory[]> {
+  return (await getContent()).blogCategories;
+}
+
 export async function findCategory(slug: string): Promise<Category | undefined> {
   return (await getCategories()).find((c) => c.slug === slug);
 }
@@ -138,7 +160,8 @@ export async function getCategory(slug: string): Promise<Category> {
  * page content that only ever renders on the server, and they are most of `categories.json`.
  */
 export async function getClientContent(): Promise<ClientContent> {
-  const { categories, posts, contactInfo, floatingButtons } = await getContent();
+  const { categories, posts, contactInfo, floatingButtons, blogPosts } = await getContent();
+  const now = Date.now();
   return {
     // Picked field by field rather than spread-minus-`body`, so a field added to the CMS payload
     // later cannot silently start shipping to the browser.
@@ -163,6 +186,17 @@ export async function getClientContent(): Promise<ClientContent> {
     // Gửi nguyên, không lọc trường như hai danh sách trên: mỗi nút chỉ có bốn trường và
     // `FloatingButtons` là component client cần đủ cả bốn.
     floatingButtons,
+    // Lọc `isPublicPost` **ở đây**, trước khi dữ liệu rời máy chủ. Bài nháp và bài hẹn giờ chưa tới
+    // hạn không có mặt trong payload, nên không component nào có thể vô tình hiện chúng — kể cả một
+    // component viết sau này bởi người không biết là có trạng thái nháp.
+    blogPosts: sortByNewest(blogPosts.filter((post) => isPublicPost(post, now))).map((post) => ({
+      id: post.id,
+      name: post.title,
+      // Kèm sẵn tiền tố, vì `NewsList` dựng liên kết bằng `"/" + item.slug` — nó nhận thẻ, không
+      // cần biết blog là gì.
+      slug: `${BLOG_BASE}/${post.slug}`,
+      backgroundImg: post.thumbnail,
+    })),
   };
 }
 
@@ -178,6 +212,10 @@ export async function getClientContent(): Promise<ClientContent> {
 const SERIALIZE: Record<ContentFile, (data: unknown) => string> = {
   categories: (data) => JSON.stringify(data, null, 1),
   posts: (data) => JSON.stringify(data, null, 1),
+  // Hai file của blog là file của dự án, không phải bản xuất CMS — theo quy ước git như
+  // `floating-buttons.json`: một khoảng thụt, có ký tự xuống dòng cuối.
+  blogPosts: (data) => JSON.stringify(data, null, 1) + "\n",
+  blogCategories: (data) => JSON.stringify(data, null, 1) + "\n",
   contact: (data) => JSON.stringify(data) + "\n",
   // File của admin, không phải bản xuất CMS — nên theo quy ước của git: một khoảng thụt như hai file
   // kia, kèm ký tự xuống dòng cuối.

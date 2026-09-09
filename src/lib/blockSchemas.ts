@@ -403,7 +403,16 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
     label: "Danh sách tin tức",
     description: "Danh sách bài viết dạng dọc, có phân trang.",
     fields: [
-      { key: "items", label: "Bài viết hiển thị", type: "itemPicker", required: true, min: 1 },
+      {
+        key: "items",
+        label: "Bài viết hiển thị",
+        type: "itemPicker",
+        // Cố ý **không** bắt buộc, khác mọi itemPicker khác. Để trống là "tự động lấy bài blog mới
+        // nhất" — xem `NewsList.tsx`. Đây là cách khối tin tức tự cập nhật khi có bài mới, thay vì
+        // bắt người viết quay lại sửa danh sách sau mỗi lần đăng; chọn tay vẫn dùng được khi cần
+        // ghim đúng vài bài.
+        hint: "Để trống thì tự động hiện các bài blog mới nhất. Chọn tay để ghim đúng những bài muốn hiện.",
+      },
       {
         key: "perPage",
         label: "Số bài mỗi trang",

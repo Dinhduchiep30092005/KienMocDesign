@@ -1,3 +1,4 @@
+import type { BlogCard } from "./blog-types";
 import type { ListItem, Post, ClientCategory } from "./types";
 
 /**
@@ -19,16 +20,26 @@ export const CONTACT_TYPE = {
 
 export const DEFAULT_NO_IMAGE = "/assets/defaultNoImage_large-DToltCLk.png";
 
-/** The two lists `resolveItems` looks ids up in. */
+/** The lists `resolveItems` looks ids up in. */
 export type ItemSource = {
   posts: Pick<Post, "id" | "name" | "slug" | "backgroundImg">[];
   categories: Pick<ClientCategory, "id" | "name" | "slug" | "backgroundImg">[];
+  /**
+   * Bài blog đã công khai (Task 08). Không có trong bản gốc, nên để tuỳ chọn: nơi gọi nào chưa
+   * truyền thì `blog-…` đơn giản không khớp gì, đúng như trước khi có blog.
+   */
+  blogPosts?: BlogCard[];
 };
 
 /**
  * Port of the shared `loadByIds` used by ProjectSearch / ListProject / NewsList: ids arrive as
  * "post-<id>" or "cat-<id>" strings and resolve, in the given order, against posts or categories.
  * An array of plain objects is passed through untouched, same as the original.
+ *
+ * `blog-<id>` là tiền tố thứ ba, thêm ở Task 08. Nó phải là một không gian id **riêng** chứ không
+ * dùng chung `post-`: `posts.json` và `blog-posts.json` đánh số độc lập, nên `post-1` và bài blog
+ * số 1 là hai thứ khác nhau, và gộp chúng lại sẽ khiến một khối trỏ tới dự án số 1 bỗng hiện ra
+ * một bài blog — một kiểu hỏng tệ hơn cả tham chiếu mồ côi, vì nó *có* nội dung để hiện.
  */
 export function resolveItems(source: ItemSource, ids: unknown): ListItem[] {
   if (!Array.isArray(ids) || ids.length === 0) return [];
@@ -45,6 +56,14 @@ export function resolveItems(source: ItemSource, ids: unknown): ListItem[] {
       const id = Number(raw.slice(4));
       const cat = source.categories.find((c) => c.id === id);
       if (cat) out.push({ id: cat.id, name: cat.name, slug: cat.slug, backgroundImg: cat.backgroundImg });
+    } else if (raw.startsWith("blog-")) {
+      const id = Number(raw.slice(5));
+      // `blogPosts` chỉ chứa bài đã công khai (lọc ở `getClientContent`), nên ghim một bài rồi
+      // chuyển nó về nháp sẽ khiến nó biến mất khỏi khối — đúng điều mong muốn.
+      const entry = source.blogPosts?.find((b) => b.id === id);
+      if (entry) {
+        out.push({ id: entry.id, name: entry.name, slug: entry.slug, backgroundImg: entry.backgroundImg });
+      }
     }
   }
   return out;

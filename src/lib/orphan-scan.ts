@@ -28,7 +28,7 @@ export type OrphanKind =
   /** Tên khối không có trong `DynamicRenderer` — khối sẽ không hiện gì cả. */
   | "block";
 
-export type OrphanScope = "page" | "draft" | "post" | "buttons";
+export type OrphanScope = "page" | "draft" | "post" | "buttons" | "blog";
 
 export type OrphanIssue = {
   kind: OrphanKind;
@@ -47,18 +47,42 @@ export type OrphanIssue = {
   message: string;
 };
 
+/**
+ * Một chỗ đang trỏ tới một mục, bất kể mục đó còn tồn tại hay không.
+ *
+ * Phép quét mồ côi trả lời "chỗ nào đang trỏ vào hư không". Câu hỏi ngược lại — "nếu tôi xoá bài
+ * viết này thì những đâu sẽ gãy" — cần đúng dữ liệu đó nhưng lọc theo chiều khác, và nó là câu hỏi
+ * phải trả lời **trước** khi xoá chứ không phải sau. Ghi lại mọi tham chiếu trong cùng một lượt
+ * duyệt rẻ hơn và an toàn hơn viết bộ duyệt thứ hai: hai bộ duyệt là hai bộ sẽ lệch nhau.
+ */
+export type ReferenceUse = {
+  ref: string;
+  scope: OrphanScope;
+  where: string;
+  slug: string;
+  block: number;
+  blockName: string;
+  field: string;
+};
+
 export type OrphanCounts = {
   pages: number;
   drafts: number;
   blocks: number;
   posts: number;
-  /** Số tham chiếu `post-…` / `cat-…` đã đối chiếu. */
+  blogPosts: number;
+  /** Số tham chiếu `post-…` / `cat-…` / `blog-…` đã đối chiếu. */
   references: number;
   /** Số đường dẫn ảnh đã đối chiếu. */
   images: number;
 };
 
-export type OrphanReport = { issues: OrphanIssue[]; counts: OrphanCounts };
+export type OrphanReport = {
+  issues: OrphanIssue[];
+  counts: OrphanCounts;
+  /** Mọi tham chiếu `post-…` / `cat-…` gặp trên đường, kể cả những cái còn sống. */
+  references: ReferenceUse[];
+};
 
 /** Chỉ những trường phép quét thật sự đọc — nơi gọi truyền thẳng dữ liệu thật vào được. */
 type ScanCategory = {
@@ -73,6 +97,16 @@ type ScanPost = { id: number; name: string; slug?: string; backgroundImg?: strin
 
 type ScanDraft = { status?: string; body?: BodyBlock[] | null };
 
+/** Chỉ những trường của một bài blog có thể trỏ tới một tệp ảnh. */
+type ScanBlogPost = {
+  id: number;
+  title: string;
+  slug: string;
+  thumbnail?: string | null;
+  content?: string | null;
+  seo?: { ogImage?: string | null } | null;
+};
+
 type ScanButton = { id?: string; title?: string; icon?: string | null };
 
 export type OrphanInput = {
@@ -81,6 +115,8 @@ export type OrphanInput = {
   /** `drafts.json`. Bản nháp chưa ra trang thật, nhưng nó là thứ sắp được xuất bản. */
   drafts?: Record<string, ScanDraft> | null;
   floatingButtons?: ScanButton[] | null;
+  /** Bài blog — quét ảnh đại diện, ảnh chia sẻ và ảnh nhúng trong thân bài. */
+  blogPosts?: ScanBlogPost[] | null;
   /** Đường dẫn ảnh thật sự có trên đĩa: `/files/…` và `/assets/…`. */
   images: ReadonlySet<string>;
   /** Các chuỗi `"post-79"` / `"cat-9"` còn trỏ tới nội dung có thật. */
@@ -113,13 +149,31 @@ function isLocalImagePath(value: string): boolean {
   return value.startsWith("/files/") || value.startsWith("/assets/");
 }
 
+/**
+ * Ba không gian id mà một `itemPicker` có thể trỏ tới, đúng bằng ba nhánh của `resolveItems`.
+ *
+ * Chúng **độc lập** với nhau: `posts.json`, `categories.json` và `blog-posts.json` đánh số riêng,
+ * nên `post-1` và `blog-1` là hai thứ khác nhau. Danh sách này phải khớp với `resolveItems` — thêm
+ * một nhánh ở đó mà quên ở đây thì phép quét sẽ coi tiền tố mới là văn bản thường và không bao giờ
+ * báo khi nó trỏ hỏng.
+ */
+const REF_PREFIXES = ["post-", "cat-", "blog-"] as const;
+
+const REF_LABELS: Record<(typeof REF_PREFIXES)[number], string> = {
+  "post-": "Bài viết",
+  "cat-": "Trang",
+  "blog-": "Bài blog",
+};
+
 class Scanner {
   readonly issues: OrphanIssue[] = [];
+  readonly references: ReferenceUse[] = [];
   readonly counts: OrphanCounts = {
     pages: 0,
     drafts: 0,
     blocks: 0,
     posts: 0,
+    blogPosts: 0,
     references: 0,
     images: 0,
   };
@@ -176,12 +230,24 @@ class Scanner {
   ): void {
     // `resolveItems` cho phép mảng đối tượng đi thẳng qua; chỉ chuỗi id mới có gì để tra.
     if (typeof value !== "string") return;
-    if (!value.startsWith("post-") && !value.startsWith("cat-")) return;
+    if (!REF_PREFIXES.some((prefix) => value.startsWith(prefix))) return;
 
     this.counts.references += 1;
+    // Ghi lại trước khi xét còn sống hay không: câu hỏi "ai đang trỏ tới bài này" không quan tâm.
+    if (at.block !== null && at.blockName !== null) {
+      this.references.push({
+        ref: value,
+        scope: at.scope,
+        where: at.where,
+        slug: at.slug,
+        block: at.block,
+        blockName: at.blockName,
+        field: at.field,
+      });
+    }
     if (this.input.refs.has(value)) return;
 
-    const what = value.startsWith("post-") ? "Bài viết" : "Trang";
+    const what = REF_LABELS[REF_PREFIXES.find((prefix) => value.startsWith(prefix))!];
     this.add({
       ...at,
       kind: "ref",
@@ -333,6 +399,23 @@ class Scanner {
       });
     }
 
+    for (const post of this.input.blogPosts ?? []) {
+      this.counts.blogPosts += 1;
+      const where = `Bài blog "${post.title || post.slug}"`;
+      const at = {
+        scope: "blog" as const,
+        where,
+        slug: post.slug,
+        block: null,
+        blockName: null,
+        field: "thumbnail",
+      };
+      this.checkImage(post.thumbnail, at);
+      this.checkImage(post.seo?.ogImage, { ...at, field: "seo.ogImage" });
+      // Thân bài là HTML: ảnh nằm trong `<img src>` giữa chuỗi, không có field nào để đi theo.
+      this.checkEmbedded(post.content, { ...at, field: "content" });
+    }
+
     for (const button of floatingButtons ?? []) {
       this.checkImage(button.icon, {
         scope: "buttons",
@@ -344,12 +427,23 @@ class Scanner {
       });
     }
 
-    return { issues: this.issues, counts: this.counts };
+    return { issues: this.issues, counts: this.counts, references: this.references };
   }
 }
 
 export function scanOrphans(input: OrphanInput): OrphanReport {
   return new Scanner(input).run();
+}
+
+/**
+ * Những chỗ đang trỏ tới một mục cụ thể — câu hỏi phải hỏi **trước** khi xoá nó.
+ *
+ * `resolveItems` bỏ qua id lạ trong im lặng, nên xoá một bài viết đang được trỏ tới không sinh lỗi
+ * nào cả: thẻ đó chỉ đơn giản biến mất khỏi trang. Đây là hàm biến chuyện đó thành một câu cảnh
+ * báo đọc được trước khi thao tác, thay vì một phát hiện sau này.
+ */
+export function referencesTo(report: OrphanReport, ref: string): ReferenceUse[] {
+  return report.references.filter((use) => use.ref === ref);
 }
 
 /** Một dòng đọc được, cho log và cho báo cáo trên dòng lệnh. */

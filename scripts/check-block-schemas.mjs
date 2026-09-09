@@ -37,9 +37,16 @@ const images = new Set([
   ...readdirSync(path.join(root, "public/files")).map((name) => "/files/" + name),
   ...readdirSync(path.join(root, "public/assets")).map((name) => "/assets/" + name),
 ]);
+let blogPosts = [];
+try {
+  blogPosts = read("src/data/blog-posts.json");
+} catch {
+  // Chưa có blog thì không có gì để thêm vào; phần còn lại của phép kiểm vẫn chạy.
+}
 const refs = new Set([
   ...posts.map((post) => "post-" + post.id),
   ...categories.map((category) => "cat-" + category.id),
+  ...blogPosts.map((post) => "blog-" + post.id),
 ]);
 const context = { images, refs };
 

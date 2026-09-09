@@ -30,10 +30,15 @@ export async function checkOrphans(): Promise<OrphanReport & { at: string }> {
     posts: content.posts,
     drafts,
     floatingButtons: content.floatingButtons,
+    blogPosts: content.blogPosts,
     images: new Set([...media.map((item) => item.url), ...assets]),
     refs: new Set([
       ...content.posts.map((post) => `post-${post.id}`),
       ...content.categories.map((category) => `cat-${category.id}`),
+      // **Mọi** bài blog, kể cả nháp và thùng rác. Ghim một bài rồi chuyển nó về nháp là chuyện
+      // hợp lệ — khối sẽ tạm không hiện nó (`getClientContent` lọc), nhưng tham chiếu vẫn trỏ tới
+      // một bài có thật, nên báo "không còn tồn tại" ở đây là báo sai.
+      ...content.blogPosts.map((post) => `blog-${post.id}`),
     ]),
   };
 

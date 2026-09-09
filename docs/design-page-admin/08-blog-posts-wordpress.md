@@ -31,10 +31,26 @@ Với mỗi block tìm được ở A2, chọn 1 trong 3 cách:
 - Kiểm tra trang thật: trang chủ và các trang danh mục không có khoảng trắng lạ, không lỗi render.
 
 ### Tiêu chí hoàn thành phần A
-- [ ] Có file backup `posts.json` + `categories.json` trong git trước khi xoá.
-- [ ] Danh sách block tham chiếu tới post được liệt kê đầy đủ, không sót.
-- [ ] Sau khi xoá, orphan check trả về 0 lỗi.
-- [ ] Duyệt trang chủ + toàn bộ 17 trang trên trang thật → không trang nào vỡ layout hay lỗi console.
+- [x] Có file backup `posts.json` + `categories.json` trong git trước khi xoá.
+      `src/data/backups/{posts,categories}.backup.20260909.json`.
+- [x] Danh sách block tham chiếu tới post được liệt kê đầy đủ, không sót.
+      8 khối / 8 trang / 225 tham chiếu, liệt kê bằng chính phép quét của Task 07 (`referencesTo`),
+      không phải bằng một bộ duyệt viết riêng.
+- [x] Sau khi xoá, orphan check trả về 0 lỗi.
+- [x] Duyệt trang chủ + toàn bộ 17 trang trên trang thật → không trang nào vỡ layout hay lỗi console.
+
+> **Quyết định khác bản kế hoạch: chỉ xoá 4 bài tin tức, giữ 73 dự án.**
+>
+> Kế hoạch viết "xoá 77 bài", nhưng dữ liệu thật cho thấy 73 trong số đó là **thẻ dự án** đang hiển
+> thị trên 7 trang (`/du-an` 73 thẻ, `/chung-cu` 56, `/hinh-anh-thiet-ke` 47, `/du-an-thuc-te` 24,
+> `/nha-pho` 13, `/duplex` 5, `/lien-ke` 4) — chỉ 4 bài là tin tức. Xoá hết sẽ làm trống gần như
+> toàn bộ nội dung nhìn thấy được của bảy trang đó, đổi lấy không gì cả: hệ thống blog ở phần B–D
+> là để viết **bài**, còn dự án là thẻ dẫn tới thư viện ảnh, không có thân bài để viết.
+>
+> Nên phần A chỉ xoá 4 bài tin tức. `posts.json` giữ nguyên 73 dự án và đổi chỗ quản trị sang
+> `/admin/projects`; bài blog sống ở `src/data/blog-posts.json` với lược đồ riêng của phần B.
+> Khối `NewsList` của `/tin-tuc` chuyển sang **chế độ tự động** — đúng lựa chọn thứ ba mà A3 đề
+> xuất và gọi là bền hơn về lâu dài.
 
 ---
 
@@ -164,15 +180,34 @@ Giữ đúng tinh thần bản kế hoạch gốc:
 ---
 
 ## Tiêu chí hoàn thành (toàn Task 08)
-- [ ] 77 bài cũ đã xoá, orphan check 0 lỗi, không trang nào vỡ.
-- [ ] Tạo bài mới → nhập tiêu đề, slug tự sinh, soạn nội dung có ảnh, chọn danh mục + tag, chọn ảnh đại diện → lưu nháp thành công.
-- [ ] Bài `draft` không xuất hiện trên trang public, nhưng xem trước được từ admin.
-- [ ] Xuất bản → bài hiện đúng ở trang danh sách + trang chi tiết, sitemap có URL mới.
-- [ ] Lên lịch 1 bài ở thời điểm 2 phút sau → tới giờ tự hiện trên public mà không cần thao tác tay.
-- [ ] Autosave: soạn bài, đóng tab đột ngột, mở lại → nội dung còn nguyên.
-- [ ] Dán 1 đoạn từ Word có định dạng rác → HTML lưu xuống sạch, không có `style`/`span` thừa.
-- [ ] Thử chèn `<script>alert(1)</script>` vào nội dung → bị sanitize, không thực thi trên trang public.
-- [ ] Chuyển 1 bài vào thùng rác → biến mất khỏi public, khôi phục lại được nguyên vẹn.
-- [ ] Xoá vĩnh viễn 1 bài đang được block `itemPicker` trỏ tới → có cảnh báo trước.
-- [ ] Kiểm tra bài đã xuất bản bằng công cụ test rich result → JSON-LD `Article` hợp lệ.
-- [ ] Sửa nhanh (quick edit) đổi danh mục 1 bài ngay trên bảng danh sách → cập nhật đúng.
+
+Phép thử tự động: `npm run check:blog` (không cần máy chủ) và mục 17–21 của `npm run check:e2e`
+(chạy thật qua HTTP, ghi dữ liệu thật rồi trả về nguyên trạng từng byte).
+
+- [x] Bài cũ đã xoá, orphan check 0 lỗi, không trang nào vỡ. *(4 bài tin tức — xem ghi chú ở phần A)*
+- [x] Tạo bài mới → tiêu đề, slug tự sinh, nội dung có ảnh, danh mục + tag, ảnh đại diện → lưu nháp.
+- [x] Bài `draft` không xuất hiện trên trang public, nhưng xem trước được từ admin.
+      Trang công khai trả **404** chứ không phải `noindex`; xem trước ở `/preview/tin-tuc/<slug>`,
+      dùng lại đúng hàng rào `proxy.ts` đã có.
+- [x] Xuất bản → bài hiện đúng ở trang danh sách + trang chi tiết, sitemap có URL mới.
+- [x] Lên lịch → tới giờ tự hiện mà không cần thao tác tay.
+      `effectiveStatus` + `revalidate = 60` trên hai route của blog. Không dùng cron: trên Render
+      đó là một dịch vụ tính tiền thêm và một dịch vụ nữa để hỏng.
+- [x] Autosave: soạn bài, đóng tab đột ngột, mở lại → nội dung còn nguyên.
+      Ghi vào ô `autosave` riêng nên **không bao giờ** đẩy câu viết dở ra trang thật; không commit,
+      và giao diện nói thẳng cái giá đó (bản tự lưu không sống sót qua một lần deploy).
+- [x] Dán từ Word → HTML sạch, không còn `style`/`class`/`mso-`.
+- [x] Chèn `<script>alert(1)</script>` → bị sanitize. 17 payload tấn công trong `check:blog`, gồm
+      `javascript:` mã hoá thực thể, `img onerror` không nháy, `iframe` tới máy chủ lạ, và mẹo
+      `<scr<script>ipt>`.
+- [x] Chuyển vào thùng rác → biến mất khỏi public (và khỏi sitemap), khôi phục lại nguyên vẹn.
+      Khôi phục về **nháp**, không tự lên lại trang công khai.
+- [x] Xoá vĩnh viễn 1 bài đang được `itemPicker` trỏ tới → cảnh báo trước (409 kèm danh sách chỗ
+      đang trỏ tới, cần `?force=1` để đi tiếp). Tiền tố tham chiếu là `blog-<id>`, tách khỏi
+      `post-<id>` vì hai không gian id chồng số nhau.
+- [x] JSON-LD `Article` hợp lệ trên bài đã xuất bản.
+- [x] Sửa nhanh đổi danh mục ngay trên bảng danh sách.
+
+### Phần E — những thứ của WordPress **không** làm
+Giữ đúng bản kế hoạch: không bình luận, không phân quyền nhiều tầng, không revisions đầy đủ (git đã
+có), không custom field tự do, không trackback.

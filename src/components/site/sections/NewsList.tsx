@@ -6,7 +6,7 @@ import QImg from "@/components/site/quasar/QImg";
 import QPagination from "@/components/site/quasar/QPagination";
 import { useIntersectAnimate } from "@/components/site/IntersectAnimate";
 import { DEFAULT_NO_IMAGE } from "@/lib/content";
-import { useResolveItems } from "@/components/site/ContentProvider";
+import { useBlogCards, useResolveItems } from "@/components/site/ContentProvider";
 import { useScreen } from "@/lib/screen";
 
 const V = "data-v-062435b8";
@@ -21,6 +21,14 @@ export type NewsListProps = {
  * Port of the original `NewsList.vue` (scope id `data-v-062435b8`): the paginated 3-up news grid
  * on `/tin-tuc`. The original resolved its `items` ids through `loadByIds` against the CMS; the
  * clone resolves them synchronously against the snapshotted payloads via `resolveItems`.
+ *
+ * **Chế độ tự động (Task 08).** `items` rỗng nghĩa là "lấy các bài blog mới nhất" thay vì "không
+ * hiện gì". Bản gốc không có chế độ này vì bản gốc không có blog: khối này được người biên tập chỉ
+ * định cứng từng bài, nên mỗi lần đăng bài mới lại phải quay vào sửa danh sách — và trang tin tức
+ * quên cập nhật là chuyện xảy ra ngay ở lần đăng thứ hai.
+ *
+ * Markup không đổi một ký tự nào giữa hai chế độ: cả hai nhánh chỉ khác ở chỗ mảng thẻ đến từ đâu.
+ * Đó là điều giữ cho khối này vẫn là bản port pixel-perfect khi có ai đó chọn tay trở lại.
  */
 export default function NewsList({ items = [], perPage = 6 }: NewsListProps) {
   const screen = useScreen();
@@ -29,7 +37,11 @@ export default function NewsList({ items = [], perPage = 6 }: NewsListProps) {
   const firstRender = useRef(true);
 
   const resolveItems = useResolveItems();
-  const resolved = useMemo(() => resolveItems(items), [resolveItems, items]);
+  const blogCards = useBlogCards();
+  const resolved = useMemo(
+    () => (items.length === 0 ? blogCards : resolveItems(items)),
+    [blogCards, items, resolveItems],
+  );
   const size = Number(perPage);
   const maxPage = Math.ceil(resolved.length / size);
   const pageItems = resolved.slice((page - 1) * size, page * size);

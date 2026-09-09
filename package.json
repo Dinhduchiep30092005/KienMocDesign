@@ -11,6 +11,7 @@
     "check:save": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-save-validation.mjs",
     "check:e2e": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-admin-e2e.mjs",
     "check:orphans": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-orphans.mjs",
+    "check:blog": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-blog.mjs",
     "check:security": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-admin-security.mjs",
     "backup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/backup-content.mjs"
   },

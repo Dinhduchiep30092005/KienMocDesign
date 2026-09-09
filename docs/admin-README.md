@@ -64,6 +64,50 @@ rồi lấy phần `body` của trang cần khôi phục từ tệp đó.
 
 ---
 
+## Viết bài blog
+
+`/admin/posts` — bảng bài viết, có tab lọc **Tất cả · Đã xuất bản · Nháp · Đã lên lịch · Thùng rác**.
+
+- **Viết bài mới** → nhập tiêu đề (slug tự sinh, sửa được), soạn nội dung, chọn danh mục, ảnh đại
+  diện, rồi **Lưu nháp** hoặc **Xuất bản**.
+- **Tự lưu** chạy mỗi 60 giây sau lần lưu đầu tiên. Mở lại bài mà có bản tự lưu mới hơn thì màn hình
+  hỏi dùng bản nào. Lưu ý: bản tự lưu **không được commit**, nên nó chống mất bài vì đóng nhầm tab,
+  không chống mất bài vì một lần deploy — việc đó là của nút Lưu.
+- **Lên lịch**: chọn trạng thái "Đã lên lịch" rồi đặt ngày giờ. Tới giờ bài tự hiện trên trang thật,
+  chậm nhất một phút, không cần thao tác gì thêm.
+- **Xem trước** bài chưa xuất bản: `/preview/tin-tuc/<slug>` (cần đăng nhập). Trang công khai trả
+  404 cho bài chưa xuất bản — đó là chủ đích.
+- **Danh mục bài** ở `/admin/post-categories`, tách hẳn khỏi 17 trang trên thanh menu. Xoá một danh
+  mục còn bài thì màn hình bắt chọn chuyển số bài đó đi đâu.
+
+### Thùng rác
+
+Nút "Thùng rác" **không xoá dữ liệu** — bài biến mất khỏi trang thật và khỏi sitemap ngay, nhưng vẫn
+còn nguyên. Vào tab Thùng rác để **Khôi phục** (bài quay về trạng thái *nháp*, không tự lên lại
+trang công khai) hoặc **Xoá vĩnh viễn**.
+
+Xoá vĩnh viễn một bài đang được khối nào đó trỏ tới sẽ bị chặn kèm danh sách chỗ đang trỏ; muốn đi
+tiếp phải xác nhận lần nữa.
+
+### Dự án thì ở đâu?
+
+`/admin/projects`. 73 thẻ dự án của `posts.json` trước đây nằm ở `/admin/posts`; đường dẫn đó nay
+thuộc về blog. Dự án là **thẻ** dẫn tới thư viện ảnh, không có thân bài — khác hẳn bài blog.
+
+### Nội dung dán vào được làm sạch, luôn luôn
+
+Thân bài đi qua bộ lọc danh sách-cho-phép ở phía máy chủ trước khi chạm đĩa. Hệ quả thực tế:
+
+- Dán từ Word/Google Docs thì `style`, `class`, rác `mso-` bị gỡ, chữ giữ nguyên.
+- `<script>`, `onclick=`, `javascript:`, `<iframe>` tới máy chủ lạ đều bị chặn.
+- `<h1>` bị gỡ — `h1` của trang là tiêu đề bài, hai `h1` là lỗi SEO.
+- Ảnh chèn vào **bắt buộc** có mô tả (alt).
+
+Nếu bài mất một định dạng nào đó sau khi lưu, gần như chắc chắn là thẻ đó không nằm trong danh sách
+cho phép; màn soạn bài có báo lại tên thẻ đã bị gỡ.
+
+---
+
 ## Kiểm tra dữ liệu (orphan check)
 
 Tìm những chỗ nội dung còn trỏ tới thứ không còn tồn tại: bài viết đã xoá, ảnh đã xoá, tên khối lạ.
@@ -132,6 +176,7 @@ tin đăng nhập git trên máy chủ hết hạn.
 | `npm run check:blocks` | không | Mọi khối trong dữ liệu thật đều có schema, và toàn bộ nội dung đang chạy vượt qua validate. |
 | `npm run check:save` | không | 17 trang đi qua schema rồi trở ra không lệch một khoá nào. |
 | `npm run check:orphans` | không | Không còn tham chiếu mồ côi; kèm phần tự kiểm tra chính phép quét. |
+| `npm run check:blog` | không | Bộ làm sạch HTML trước 17 payload tấn công, luật slug, lên lịch, và dữ liệu blog trên đĩa. |
 | `npm run check:security` | có (`npm run dev`) | Gõ cửa từng endpoint `/api/admin/*` không cookie, cookie giả, cookie hết hạn; thử khoá đăng nhập. |
 | `npm run check:e2e` | có (`npm run dev`) | Chạy thật cả luồng: nháp → xem trước → xuất bản → khôi phục → menu → cài đặt. **Ghi dữ liệu thật và để lại commit thật**, chỉ chạy được với localhost. |
 
@@ -149,3 +194,6 @@ mật khẩu); `check:e2e` để lại vài commit trong lịch sử nhưng tr�
 - **Ảnh trong `public/assets/` không nằm trong thư viện** và không xoá được qua admin — đó là ảnh
   của bộ khung giao diện gốc (icon khối thế mạnh, icon nút liên hệ nổi).
 - **Trang xem trước `/preview/<slug>` cũng cần đăng nhập**, vì nó hiện nội dung chưa xuất bản.
+- **Khối tin tức trên `/tin-tuc` để trống danh sách là cố ý**: để trống nghĩa là "tự động lấy bài
+  blog mới nhất". Chọn tay chỉ khi cần ghim đúng vài bài.
+- **Bản tự lưu không phải bản sao lưu.** Nó không được commit và không sống sót qua một lần deploy.

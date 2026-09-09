@@ -18,14 +18,14 @@ export type CategoryOption = { id: number; name: string };
 type Draft = { name: string; slug: string; backgroundImg: string };
 
 /**
- * The posts table with wp-admin's two interactions: a category filter, and Quick Edit — the row
- * turns into a form in place rather than opening a dialog.
+ * Bảng thẻ dự án, với hai tương tác kiểu wp-admin: lọc theo danh mục, và Sửa nhanh — hàng biến
+ * thành form ngay tại chỗ thay vì mở hộp thoại.
  *
  * Validation is duplicated on purpose. The checks here only save a round trip; the API repeats all
  * of them, because this component's copy of the rules is whatever was loaded into the browser and
  * cannot be trusted to be current.
  */
-export default function PostsTable({
+export default function ProjectsTable({
   posts,
   categories,
 }: {

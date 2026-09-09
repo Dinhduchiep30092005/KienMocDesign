@@ -1805,3 +1805,118 @@ a.adm-table__title:hover {
   max-width: 20px;
   max-height: 20px;
 }
+
+/* ------------------------------------------------------------------ Blog (Task 08) */
+
+/*
+ * Tab lọc nhanh trên bảng bài viết. Dùng lại `.adm-linkbtn` cho hình dạng, chỉ thêm trạng thái
+ * đang chọn — một lớp nút thứ hai chỉ để đổi màu chữ là một lớp nữa phải nhớ sửa khi đổi giao diện.
+ */
+.adm-linkbtn--on {
+  font-weight: 600;
+  color: #111;
+  text-decoration: underline;
+}
+
+/* Một dòng "ô đánh dấu + nhãn", dùng ở danh mục, từ khoá và tuỳ chọn nofollow. */
+.adm-checkline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+
+/*
+ * Bố cục hai cột của màn soạn bài, đúng như wp-admin: nội dung bên trái, hộp Xuất bản bên phải.
+ * Dưới 1100px thì xếp dọc — cột phải chứa toàn ô chọn ngắn, ép nó hẹp hơn nữa thì không đọc được.
+ */
+.adm-blog-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .adm-blog-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.adm-blog-main,
+.adm-blog-side {
+  min-width: 0;
+}
+
+.adm-blog-side {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Ô tiêu đề bài: to hơn hẳn phần còn lại, vì nó là thứ được gõ đầu tiên và đọc lại nhiều nhất. */
+.adm-input--title {
+  font-size: 20px;
+  font-weight: 600;
+  padding: 10px 12px;
+}
+
+/* Vùng soạn thân bài cao hơn ô richtext của trình sửa khối — ở đây người ta viết cả nghìn chữ. */
+.adm-rich__area--tall {
+  min-height: 420px;
+}
+
+/* Dải nhập liệu hiện ra dưới thanh công cụ khi chèn liên kết / ảnh / video. */
+.adm-rich__panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #f6f7f8;
+  border-bottom: 1px solid #dcdcde;
+}
+
+.adm-rich__panel .adm-input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/*
+ * Xem trước dạng kết quả Google.
+ *
+ * Bắt chước đủ gần để người viết ước lượng được chỗ bị cắt, không cố giống hệt: Google đổi giao
+ * diện kết quả vài lần mỗi năm, và đuổi theo nó là việc không bao giờ xong.
+ */
+.adm-snippet {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background: #fff;
+  max-width: 600px;
+}
+
+.adm-snippet__url {
+  font-size: 12px;
+  color: #4d5156;
+  overflow-wrap: anywhere;
+}
+
+.adm-snippet__title {
+  font-size: 18px;
+  line-height: 1.3;
+  color: #1a0dab;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.adm-snippet__desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4d5156;
+  overflow-wrap: anywhere;
+}

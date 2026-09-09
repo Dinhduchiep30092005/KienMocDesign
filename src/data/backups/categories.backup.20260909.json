@@ -1,0 +1,1262 @@
+[
+ {
+  "id": 4,
+  "name": "TRANG CHỦ",
+  "description": "Trang chủ",
+  "slug": "home",
+  "backgroundImg": "/files/adaf715c-b443-4092-9924-b8fef7417334.png",
+  "body": [
+   {
+    "name": "BaseImageSwiper",
+    "props": {
+     "images": [
+      {
+       "backgroundImg": "/files/2f3a0289-ef0e-47b6-974f-3176f3218ff5.jpg",
+       "childName": {
+        "__key": "1769079324000A_PK_004.0000.jpg2771264"
+       }
+      },
+      {
+       "backgroundImg": "/files/18109456-5679-4bb7-82f4-3463ca3f5402.jpg",
+       "childName": {
+        "__key": "1769079324000A_PK_001.0000.jpg2355605"
+       }
+      },
+      {
+       "backgroundImg": "/files/006f189d-5325-41d8-9cf0-8ca25e15f12a.jpg",
+       "childName": {
+        "__key": "1768968592000A_PK_006.0000.jpg2317661"
+       }
+      },
+      {
+       "backgroundImg": "/files/491bb6ca-eb37-46ee-8633-23c3cd43ed28.jpg",
+       "childName": {
+        "__key": "1768968590000A_PK_002.0000.jpg2213366"
+       }
+      },
+      {
+       "backgroundImg": "/files/baa9b1bc-48c0-484d-bceb-e53a1ce24150.jpg",
+       "childName": {
+        "__key": "1769079330000B_MS_004.0000.jpg2710219"
+       }
+      },
+      {
+       "backgroundImg": "/files/7b37ab27-193c-473e-a8cd-dc93249b64b8.jpg",
+       "childName": {
+        "__key": "1769079330000B_MS_006.0000.jpg2836549"
+       }
+      },
+      {
+       "backgroundImg": "/files/f08ab17a-6b36-466f-9307-8273bacb1bdc.jpg",
+       "childName": {
+        "__key": "1769483668000C_NC_003.0000.jpg2199041"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "IntroSection",
+    "props": {
+     "content": "<div>Kiến Mộc Design dần khẳng định mình là đơn vị Hàng đầu trong lĩnh vực nội thất kiến trúc Hiện đại. Chuyên cung cấp giải pháp thiết kế – thi công kiến trúc nội thất trọn gói, với mục tiêu mang đến những không gian sống hiện đại, tinh tế và bền vững cho mỗi gia đình.</div> ",
+     "title": "Kiến Mộc Design - Sáng tạo những gì bạn muốn ",
+     "fontSizeTitle": "30"
+    }
+   },
+   {
+    "name": "BaseCoverflowShowcase",
+    "props": {
+     "slides": [
+      {
+       "name": "THE MATRIX ONE",
+       "slug": "du-an/the-matrix-one-ii",
+       "backgroundImg": "/files/714dd903-726b-4ff7-9bbc-8133a3ca875a.jpg",
+       "childName": {
+        "__key": "1763027700000LFStudioVN.com_01398--.jpg10883932"
+       }
+      },
+      {
+       "name": "DUPLEX SUNSHINE GREEN ICONIC",
+       "slug": "du-an/thiet-ke/duplex-sunshine-green-iconic",
+       "backgroundImg": "/files/0fb3ae0c-20ff-44dc-b196-a3da7c77066c.jpg",
+       "childName": {
+        "__key": "1768968590000A_PK_005.0000.jpg2173756"
+       }
+      },
+      {
+       "name": "NHÀ PHỐ TÂY HỒ",
+       "slug": "du-an/nha-pho-tay-ho",
+       "backgroundImg": "/files/6e0e34c6-0238-4c02-b592-a2ef71093cfb.jpg",
+       "childName": {
+        "__key": "1763027686000NUT THUY KHUE1441.jpg23473394"
+       }
+      },
+      {
+       "name": "VINHOMES OCEAN PARK 3",
+       "slug": "du-an/vinhomes-ocean-park-3",
+       "backgroundImg": "/files/a59d537f-5cd1-4b35-adef-c85cb6b90399.png",
+       "childName": {
+        "__key": "1774062059089Goldtower (4).png15197458"
+       }
+      },
+      {
+       "name": "CT8 MỸ ĐÌNH",
+       "slug": "du-an/thiet-ke/ct8-my-dinh",
+       "backgroundImg": "/files/2f3708e9-1773-40e8-9cc9-0a2aad09ec0d.png",
+       "childName": {
+        "__key": "1772167458785CT8.png2938103"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "IntroSection",
+    "props": {
+     "content": "<div>Phong cách thiết kế Kiến Mộc Design theo đuổi là HIện đại, tập trung vào sự chỉn chu trong từng chi tiết, sự bền vững trong vật liệu, và sự thoải mái dành cho gia chủ.Mỗi không gian đều được Kiến Mộc thiết kế với sự cân bằng giữa thẩm mỹ và công năng, tối ưu hoá không gian và trải nghiệm sống và tạo nên giá trị bền vững cho gia chủ.</div> ",
+     "dark": true,
+     "fontSizeTitle": "32",
+     "title": "dấu ấn hiện đại "
+    }
+   },
+   {
+    "name": "VideoFeatureSlider",
+    "props": {
+     "button": {
+      "name": "Xem thêm",
+      "slug": "video"
+     },
+     "videoUrls": [
+      {
+       "url": "https://www.youtube.com/embed/B78jOL-V3B4 "
+      },
+      {
+       "url": "https://www.youtube.com/embed/3A3pWRRTg5Q"
+      },
+      {
+       "url": "https://www.youtube.com/embed/CjgIEo8kjB4 "
+      }
+     ]
+    }
+   },
+   {
+    "name": "StrengthsSection",
+    "props": {
+     "items": [
+      {
+       "title": "Công Năng",
+       "content": "Tối ưu không gian, đáp ứng trọn vẹn nhu cầu và sự thoải mái của gia chủ.",
+       "slug": null,
+       "icon": "/assets/functionality-XkmPvtnU.svg"
+      },
+      {
+       "title": "Thẩm Mỹ",
+       "content": "Kiến tạo phong cách hiện đại, tinh tế và mang đậm dấu ấn cá nhân.",
+       "slug": null,
+       "icon": "/assets/aesthetics-B5pk6dQ1.svg"
+      },
+      {
+       "title": "Phù Hợp",
+       "content": "Giải pháp thiết kế & thi công phù hợp với từng gia chủ.",
+       "slug": null,
+       "icon": "/assets/suitability-4pmbKRI3.svg"
+      }
+     ],
+     "backgroundImg": "/files/fafadbb1-2aa4-40e3-b5c1-1b11824dd2ae.jpg"
+    }
+   },
+   {
+    "name": "ContactSection",
+    "props": {
+     "fullWidthButton": false,
+     "title": "Nhận giải pháp thiết kế phù hợp với không gian của bạn",
+     "dark": true,
+     "positionTitle": "center"
+    }
+   },
+   {
+    "name": "MapSection",
+    "props": {
+     "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3725.306156702649!2d105.76494307584036!3d20.980361289437955!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ad000a190fc9%3A0x232c9a6e56b3cda8!2zQ8O0bmcgdHkgVE5ISCBLaeG6v24gVHLDumMgJiBO4buZaSBUaOG6pXQgTlVUIERlc2lnbg!5e0!3m2!1svi!2s!4v1768634253344!5m2!1svi!2s",
+     "height": "40"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "align": 1,
+  "sortOrder": 1
+ },
+ {
+  "id": 5,
+  "name": "DỰ ÁN ",
+  "description": "Dự an",
+  "slug": "du-an",
+  "body": [
+   {
+    "name": "ProjectSearch",
+    "props": {
+     "content": "<p style=\"box-sizing: border-box;\">Kiến Mộc Design mỗi một công trình mang phong cách cá nhân hóa riêng của gia chủ.</p>",
+     "perPage": "12",
+     "title": "DỰ ÁN",
+     "projects": [
+      "post-79",
+      "post-78",
+      "post-77",
+      "post-75",
+      "post-76",
+      "post-73",
+      "post-70",
+      "post-72",
+      "post-71",
+      "post-66",
+      "post-60",
+      "post-7",
+      "post-69",
+      "post-57",
+      "post-23",
+      "post-6",
+      "post-59",
+      "post-67",
+      "post-10",
+      "post-68",
+      "post-28",
+      "post-63",
+      "post-65",
+      "post-61",
+      "post-16",
+      "post-62",
+      "post-13",
+      "post-17",
+      "post-56",
+      "post-18",
+      "post-4",
+      "post-19",
+      "post-20",
+      "post-21",
+      "post-22",
+      "post-26",
+      "post-27",
+      "post-36",
+      "post-29",
+      "post-30",
+      "post-31",
+      "post-32",
+      "post-33",
+      "post-8",
+      "post-9",
+      "post-12",
+      "post-5",
+      "post-38",
+      "post-39",
+      "post-44",
+      "post-11",
+      "post-45",
+      "post-37",
+      "post-40",
+      "post-14",
+      "post-41",
+      "post-42",
+      "post-43",
+      "post-46",
+      "post-47",
+      "post-48",
+      "post-49",
+      "post-50",
+      "post-51",
+      "post-52",
+      "post-53",
+      "post-54",
+      "post-15",
+      "post-34",
+      "post-35",
+      "post-55",
+      "post-25",
+      "post-64"
+     ],
+     "image": "/files/e3529479-c3d1-4629-87f1-3292fc9351b2.png",
+     "height": "70"
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "Nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "align": 1,
+  "sortOrder": 2
+ },
+ {
+  "id": 6,
+  "name": "DỊCH VỤ",
+  "description": "Dịch vụ",
+  "slug": "dich-vu",
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "Giải pháp thiết kế thi công trọn gói của Kiến Mộc Design mang lại cho khách hàng một quy trình hoàn chỉnh, đồng bộ và tối ưu không gian cuối cùng vừa đẹp, vừa tiện nghi và đúng với mong muốn ban đầu của gia chủ.",
+     "title": "DỊCH VỤ",
+     "image": "/files/25cfa8fe-afe9-4d42-aa5b-346313d6f82d.jpg"
+    }
+   },
+   {
+    "name": "SpaceSection",
+    "props": {}
+   },
+   {
+    "name": "BannerImageBase",
+    "props": {
+     "descriptionImage": "",
+     "alignContent": "left",
+     "maxHeight": "100%",
+     "maxWidth": "1200px",
+     "backgroundImg": "/files/b6cc0d43-2595-457d-a97a-18afaa26fc6d.png",
+     "title": ""
+    }
+   },
+   {
+    "name": "IntroSection",
+    "props": {
+     "content": "<div><b>B1: Tư vấn Online – Thu thập thông tin ban đầu</b></div><div>Kiến Mộc tiếp nhận yêu cầu từ khách hàng thông qua hình thức tư vấn online.</div><div>Chúng tôi thu thập đầy đủ thông tin quan trọng như:</div><div>- Diện tích căn hộ / khu đất</div><div>- Tên dự án</div><div>- Phong cách mong muốn</div><div>- Nhu cầu của từng phòng – từng thành viên</div><div>- Mức ngân sách dự kiến</div><div>Đây là bước giúp chúng tôi hiểu rõ đề bài trước khi đưa ra phương án phù hợp.</div><div><br></div><div><b>B2: Tư vấn trực tiếp &amp; Ký hợp đồng thiết kế</b></div><div>Dựa trên thông tin đã thu thập, Kiến Mộc tiến hành buổi tư vấn trực tiếp để trao đổi thông nhất sâu hơn về:</div><div>- Phong cách thiết kế phù hợp</div><div>- Công năng cho từng không gian</div><div>- Thời gian thiết kế và thi công</div><div>Sau khi thống nhất, hai bên tiến hành ký Hợp đồng Thiết kế.</div><div><br></div><div><b>B3: Thiết kế công trình - Quy trình thiết kế bao gồm 3 giai đoạn:</b></div><div>&nbsp;- Khảo sát hiện trạng: Tiến hành khảo sát thực tế, lấy thông số, hình ảnh cần thiết cho thiết kế. Trao đổi hình ảnh định hướng phong cách.&nbsp;</div><div>- Thiết kế mặt bằng 2D (3–5 ngày): Kiến Mộc lên phương án bố trí mặt bằng nội thất, tối ưu công năng và dòng di chuyển.</div><div>- Phối cảnh 3D &amp; Hồ sơ kỹ thuật: Dựng 3D mô phỏng trực quan không gian, chỉnh sửa theo mong muốn khách hàng (15–20 ngày)</div><div>Sau khi chốt 3D, tiến hành lập Hồ sơ kỹ thuật (chi tiết thi công cho từng hạng mục)</div><div><br></div><div><b>B4: Báo giá &amp; lựa chọn vật liêu&nbsp;</b></div><div>Dựa toàn bộ phối cảnh 3D &amp; bản vẽ kĩ thuật đã thống nhất. Kiến Mộc đề xuất phương án thi công, vật liệu sử dụng phù hợp với mức đầu tư.&nbsp;</div><div>Khách hàng nhận báo giá chi tiết, trao đổi và thống nhất trước khi ký Hợp đồng Thi công.</div><div><br></div><div><b>B5: Thi công &amp; hoàn thiện&nbsp;</b></div><div>Đội ngũ Kiến Mộc triển khai thi công các hạng mục theo hợp đồng, đảm bảo:</div><div>- Đúng tiến độ</div><div>- Đúng vật liệu</div><div>- Đúng tiêu chuẩn kỹ thuật</div><div>- Đúng thiết kế</div><div>Quá trình thi công được giám sát chặt chẽ nhằm đảm bảo chất lượng hoàn thiện cao nhất.</div><div><br></div><div><b>B6: Nghiệm thu&nbsp;</b></div><div>Kiến Mộc phối hợp nghiệm thu với 3 bên: khách hàng – nhà thầu – đội ngũ giám sát của Kiến Mộc.</div><div>Tất cả hạng mục được đối chiếu theo hồ sơ thiết kế, biện pháp thi công và vật liệu đã cam kết trong hợp đồng.</div><div><br></div><div><b>B7: Quyết toán &amp; thanh lý hợp đồng&nbsp;</b></div><div>Sau khi nghiệm thu hoàn tất và thống nhất toàn bộ hạng mục:</div><div>Khách hàng thanh toán theo giá trị quyết toán</div><div>Kiến Mộc chuyển sang giai đoạn bảo hành – bảo trì theo chính sách cam kết</div>",
+     "title": "Quy trình làm việc"
+    }
+   },
+   {
+    "name": "StrengthsSection",
+    "props": {
+     "items": [
+      {
+       "title": "Nhất quán Thiết kế & Thi công",
+       "content": "Quy trình xuyên suốt từ thiết kế, kĩ thuật, sản xuất, thi công, giám sát, nghiệm thu và bảo hành",
+       "slug": null,
+       "icon": "/assets/functionality-XkmPvtnU.svg"
+      },
+      {
+       "title": "Quản lý tiến độ và chất lượng",
+       "content": "Kiểm soát tiến độ, đảm bảo chất lượng từng giai đoạn tối ưu hiệu suất thi công",
+       "slug": null,
+       "icon": "/assets/aesthetics-B5pk6dQ1.svg"
+      },
+      {
+       "title": "Tối ưu chi phí – minh bạch ngân sách",
+       "content": "Với quy trình khép kín, các hạng mục được dự trù rõ ràng, hạn chế phát sinh ngoài ý muốn và đảm bảo chi phí trong tầm kiểm soát.",
+       "slug": null,
+       "icon": "/assets/suitability-4pmbKRI3.svg"
+      }
+     ],
+     "title": "Thiết kế & thi công trọn gói",
+     "backgroundImg": "/files/1c89acad-ebb5-45fd-b36d-11f7674d58dc.jpg"
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "Nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "align": 1,
+  "sortOrder": 3
+ },
+ {
+  "id": 2,
+  "name": "VIDEO",
+  "description": "video nổi bật",
+  "slug": "video",
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "By Kiến Mộc Design",
+     "title": "VIDEO DỰ ÁN THỰC TẾ",
+     "image": "/files/57da7f27-e837-4b0c-a494-b15cb6790ed3.jpg"
+    }
+   },
+   {
+    "name": "VideoList",
+    "props": {
+     "button": {
+      "name": "Kênh Youtube",
+      "slug": "https://www.youtube.com/@nutdesign1795"
+     },
+     "videos": [
+      {
+       "name": "Cùng NhaF giải mã sức hút căn hộ hiện đại 120m2 cho gia đình trẻ tại Goldsilk Hà Đông",
+       "url": "https://www.youtube.com/embed/TlTlmWtMeHM?si=NZBKROM6bzfZHaw_"
+      },
+      {
+       "name": "Trải nghiệm căn Liền kề 360𝒎2 tại Vinhomes Ocenpark 3 ",
+       "url": "https://www.youtube.com/embed/CjgIEo8kjB4"
+      },
+      {
+       "name": "Hoàn thiện Trọn Gói 1 TỶ - Căn Hộ Hiện Đại The Matrix One 112m2 Có Gì ?",
+       "url": "https://www.youtube.com/embed/B78jOL-V3B4"
+      },
+      {
+       "name": "CÓ GÌ BÊN TRONG CĂN HỘ HIỆN ĐẠI 120m2 “CHUẨN GU” GIA ĐÌNH TRẺ? ",
+       "url": "https://www.youtube.com/embed/78glcF6YkqY"
+      },
+      {
+       "name": "Khám Phá Căn Hộ Hiện Đại Tại Dự Án ''Han Jardin'' - 105𝒎2 ",
+       "url": "https://www.youtube.com/embed/YS3r93m_WJE "
+      },
+      {
+       "name": "KIẾN MỘC DESIGN cùng NhaF khám Phá Căn Hộ Công Nghệ Đẹp Hơn 3D tại The Matrix One",
+       "url": "https://www.youtube.com/embed/UsbOhB1ytBE "
+      },
+      {
+       "name": "Tuyệt phẩm căn hộ The Matrix One - 112𝒎2",
+       "url": "https://www.youtube.com/embed/Fob9lVuUQ-w"
+      },
+      {
+       "name": "Hoàn thiện căn hộ thông minh chỉ với 10triệu/m2",
+       "url": "https://www.youtube.com/embed/sjamtZ7_Za0"
+      },
+      {
+       "name": "Cực phẩm căn hộ hiện đại tại dự án Havenpark - Ecopark 110𝒎2 ",
+       "url": "https://www.youtube.com/embed/b-tf3RGtFac"
+      },
+      {
+       "name": "Khám phá nội thất căn hộ đập thông Vinhomes Smart City 115𝒎2 ",
+       "url": "https://www.youtube.com/embed/Uo9cF2gKI6s "
+      },
+      {
+       "name": "Cực Phẩm Căn Hộ Hiện Đại Tại Rainbow Văn Quán - Hà Đông 120𝒎2",
+       "url": "https://www.youtube.com/embed/OVJeh6ZMgEU"
+      },
+      {
+       "name": "Trải Nghiệm \"Cuộc Sống Tương Lai\" Với CĂN HỘ SMART HOME Tại Chung cư tại Linh Đàm",
+       "url": "https://www.youtube.com/embed/BRil7Ap2-Wk "
+      },
+      {
+       "name": "THI CÔNG THỰC TẾ CĂN HỘ IMPERIA - SMART CITY ",
+       "url": "https://www.youtube.com/embed/Njp-GEvcWno "
+      },
+      {
+       "name": "KIẾN MỘC DESIGN cùng NhaF Trải Nghiệm Căn Hộ ''Thông Minh'' Tại Golden Land - 275 Nguyễn Trãi",
+       "url": "https://www.youtube.com/embed/s5KKkdVevDM?rel=0&modestbranding=1 "
+      },
+      {
+       "name": "CĂN HỘ THE TONKIN 49M2 - VINSMART CITY ",
+       "url": "https://www.youtube.com/embed/rVPVe70jhhY"
+      },
+      {
+       "name": "Thực Tế Căn Hộ The Tonkin 2 Vinhomes Smart City 83𝒎2",
+       "url": "https://www.youtube.com/embed/n33WbweZnl0 "
+      },
+      {
+       "name": "Khám Phá Nội Thất Tối Giản Căn Hộ Safira Khang Điền 95𝒎2",
+       "url": "https://www.youtube.com/embed/Go_SxGFjNcQ "
+      },
+      {
+       "name": "Thực Tế Căn Hộ CT2 A1 - Tây Nam Linh Đàm 95𝒎2 ",
+       "url": "https://www.youtube.com/embed/MfOMrtKPX6s "
+      },
+      {
+       "name": "Thực Tế Thi Công Căn Hộ Pavilion 75𝒎2",
+       "url": "https://www.youtube.com/embed/ph_NupZDYeE "
+      }
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "align": 1,
+  "sortOrder": 4
+ },
+ {
+  "id": 7,
+  "name": "GIỚI THIỆU",
+  "description": "Giới thiệu",
+  "slug": "gioi-thieu",
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "Kiến Mộc Design",
+     "title": "VỀ CHÚNG TÔI",
+     "image": "/files/13134c30-983e-418e-8c40-46613c0a6072.jpg"
+    }
+   },
+   {
+    "name": "IntroSection",
+    "props": {
+     "content": "<div>Kiến Mộc Design được thành lập vào năm 2021, xuất phát từ mong muốn tạo ra những không gian sống hiện đại, tinh tế và thật sự phù hợp với nhu cầu của từng gia đình. Trải qua từng công trình, Kiến Mộc Design xây dựng cho mình vị thế là đơn vị thiết kế – thi công nội thất hiện đại uy tín hàng đầu miền Bắc, đặc biệt trong phân khúc căn hộ cao cấp, nhà phố và các không gian hiện đại. Mỗi dự án với chúng tôi không chỉ là một công trình, mà là một hành trình đồng hành cùng khách hàng để tạo nên: một không gian đẹp, tiện nghi, bền vững và giàu cảm xúc.</div><div><br></div> ",
+     "title": "Câu chuyện thương hiệu"
+    }
+   },
+   {
+    "name": "ImageContentSection",
+    "props": {
+     "content": "<div>Chúng tôi đặt câu hỏi:</div><div>&nbsp;“Điều gì khiến một tổ ấm trở nên trọn vẹn?”</div><div>Từ câu hỏi đó, Kiến Mộc Design ra đời với triết lý rõ ràng:</div><div>&nbsp;Thiết kế tốt phải bắt đầu từ sự lắng nghe và thấu hiểu. Chúng tôi lựa chọn hướng đến những giá trị bền vững.&nbsp;</div><div>Slogan “Sáng tạo những gì bạn muốn” là kim chỉ nam cho mọi dự án. Đại diện cho cam kết của Kiến Mộc: Biến mong ước của khách hàng thành không gian sống lý tưởng, bằng sự sáng tạo, chuyên môn và sự tận tâm trong từng chi tiết.</div><div><br></div> ",
+     "title": "SÁNG TẠO NHỮNG GÌ BẠN MUỐN",
+     "contentCenter": true,
+     "image": "/files/a6442cee-0294-4a32-9962-754e871d0475.jpg"
+    }
+   },
+   {
+    "name": "ImageContentSection",
+    "props": {
+     "content": "<div>Kiến Mộc Design hướng đến trở thành một trong những đơn vị thiết kế – thi công kiến trúc nội thất hiện đại uy tín hàng đầu. Chúng tôi định hướng phát triển thành thương hiệu đi đầu trong việc thiết kế không gian hiện đại – chỉn chu – bền vững, tạo ra những tổ ấm có giá trị cao và trải nghiệm sống chất lượng cho khách hàng.</div><div><br></div> ",
+     "reverse": true,
+     "imagePosition": "right",
+     "title": " Tầm nhìn",
+     "contentCenter": true,
+     "image": "/files/c9664280-1612-405b-a6dd-e072004f32dc.jpg"
+    }
+   },
+   {
+    "name": "ImageContentSection",
+    "props": {
+     "content": "<div>Sứ mệnh của Kiến Mộc Design là mang đến những giải pháp thiết kế – thi công nội thất hiện đại, tiện nghi và bền vững, đáp ứng trọn vẹn mong muốn của gia chủ. Chúng tôi tạo ra không gian sống không chỉ đẹp về hình thức, mà còn thật sự vận hành tốt, mang lại cảm xúc và giá trị lâu dài</div><div>Kiến Mộc mong muốn được đồng hành cùng khách hàng để xây dựng một tổ ấm hiện đại và giàu trải nghiệm.</div><div><br></div> ",
+     "title": "Sứ mệnh",
+     "contentCenter": true,
+     "image": "/files/256f703d-1c55-4486-aa1b-f46533adf5d6.png"
+    }
+   },
+   {
+    "name": "ImageContentSection",
+    "props": {
+     "content": "Tại Kiến Mộc Design, khách hàng là trung tâm của mọi quyết định thiết kế. Chúng tôi bắt đầu bằng việc lắng nghe để thấu hiểu nhu cầu thật của gia chủ, từ đó phát triển giải pháp hiện đại, chỉn chu và bền vững. Kiến Mộc cam kết đồng hành cùng khách hàng từ ý tưởng đến hoàn thiện, đảm bảo trải nghiệm minh bạch, chuyên nghiệp và chất lượng nhất. ",
+     "imagePosition": "right",
+     "title": "Giá trị cốt lõi",
+     "reverse": true,
+     "contentCenter": true,
+     "image": "/files/a340e797-d6d3-467b-bbee-01a7c8b699cc.jpg"
+    }
+   },
+   {
+    "name": "ContactSection",
+    "props": {
+     "fullWidthButton": true,
+     "title": "Nhận giải pháp thiết kế phù hợp với không gian của bạn",
+     "dark": true
+    }
+   },
+   {
+    "name": "MapSection",
+    "props": {}
+   }
+  ],
+  "isDisplay": true,
+  "align": 3,
+  "sortOrder": 5
+ },
+ {
+  "id": 3,
+  "name": "TIN TỨC",
+  "description": "Tin tức về thiết kế nhà ở hiện đại",
+  "slug": "tin-tuc",
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": " ",
+     "title": "TIN TỨC & SỰ KIỆN",
+     "height": "60",
+     "image": "/files/fd25d161-2571-45d1-8b66-05c9b54b1506.jpg"
+    }
+   },
+   {
+    "name": "SpaceSection",
+    "props": {}
+   },
+   {
+    "name": "NewsList",
+    "props": {
+     "perPage": 4,
+     "items": [
+      "post-1",
+      "post-2",
+      "post-3"
+     ]
+    }
+   },
+   {
+    "name": "SpaceSection",
+    "props": {}
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "align": 3,
+  "sortOrder": 6
+ },
+ {
+  "id": 1,
+  "name": "LIÊN HỆ",
+  "description": "Liên hệ",
+  "slug": "lien-he",
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "KIẾN MỘC DESIGN",
+     "title": "LIÊN HỆ VỚI CHÚNG TÔI",
+     "image": "/files/a1f70457-59e5-4229-b4bd-ccf9fbb2a4ee.jpg"
+    }
+   },
+   {
+    "name": "ContactSection",
+    "props": {
+     "fullWidthButton": true,
+     "title": "Nhận giải pháp thiết kế phù hợp với không gian của bạn"
+    }
+   },
+   {
+    "name": "MapSection",
+    "props": {}
+   }
+  ],
+  "isDisplay": true,
+  "align": 3,
+  "sortOrder": 7
+ },
+ {
+  "id": 9,
+  "name": "CHUNG CƯ",
+  "description": "Dự án chung cư",
+  "slug": "chung-cu",
+  "parentId": 5,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "<br>",
+     "title": "DỰ ÁN CHUNG CƯ",
+     "image": "/files/db6f3143-e9dc-47de-b365-41ac2e84c93e.jpg"
+    }
+   },
+   {
+    "name": "ProjectFilter",
+    "props": {}
+   },
+   {
+    "name": "ListProject",
+    "props": {
+     "perPage": "12",
+     "projects": [
+      "post-76",
+      "post-75",
+      "post-70",
+      "post-71",
+      "post-72",
+      "post-65",
+      "post-57",
+      "post-64",
+      "post-60",
+      "post-66",
+      "post-59",
+      "post-23",
+      "post-39",
+      "post-22",
+      "post-13",
+      "post-7",
+      "post-16",
+      "post-67",
+      "post-33",
+      "post-56",
+      "post-40",
+      "post-49",
+      "post-38",
+      "post-50",
+      "post-51",
+      "post-52",
+      "post-53",
+      "post-12",
+      "post-54",
+      "post-17",
+      "post-11",
+      "post-14",
+      "post-19",
+      "post-36",
+      "post-8",
+      "post-44",
+      "post-37",
+      "post-29",
+      "post-26",
+      "post-28",
+      "post-48",
+      "post-41",
+      "post-32",
+      "post-4",
+      "post-45",
+      "post-43",
+      "post-5",
+      "post-30",
+      "post-42",
+      "post-9",
+      "post-6",
+      "post-15",
+      "post-34",
+      "post-35",
+      "post-25",
+      "post-27"
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 8
+ },
+ {
+  "id": 10,
+  "name": "LIỀN KỀ",
+  "description": "Dự án khu nhà ở liền kề",
+  "slug": "lien-ke",
+  "parentId": 5,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "<br>",
+     "title": "LIỀN KỀ",
+     "image": "/files/2cf0c547-c3c1-4fd8-aaac-fc85760e756d.png"
+    }
+   },
+   {
+    "name": "ProjectFilter",
+    "props": {}
+   },
+   {
+    "name": "ListProject",
+    "props": {
+     "perPage": "12",
+     "projects": [
+      "post-10",
+      "post-18",
+      "post-47",
+      "post-46"
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 9
+ },
+ {
+  "id": 11,
+  "name": "NHÀ PHỐ",
+  "description": "Dự án nhà phố",
+  "slug": "nha-pho",
+  "parentId": 5,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "<br>",
+     "title": "NHÀ PHỐ",
+     "image": "/files/642f9f3b-748d-4d69-bc5b-7f035d95a989.jpg"
+    }
+   },
+   {
+    "name": "ProjectFilter",
+    "props": {}
+   },
+   {
+    "name": "ListProject",
+    "props": {
+     "perPage": "12",
+     "projects": [
+      "post-79",
+      "post-78",
+      "post-77",
+      "post-73",
+      "post-68",
+      "post-63",
+      "post-62",
+      "post-61",
+      "post-21",
+      "post-20",
+      "post-69",
+      "post-31",
+      "post-55"
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 10
+ },
+ {
+  "id": 12,
+  "name": "DUPLEX",
+  "description": "Dự án Duplex",
+  "slug": "duplex",
+  "parentId": 5,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "<br>",
+     "title": "DUPLEX",
+     "image": "/files/52244748-27c8-44da-b7a8-77df149a2209.jpg"
+    }
+   },
+   {
+    "name": "ProjectFilter",
+    "props": {}
+   },
+   {
+    "name": "ListProject",
+    "props": {
+     "perPage": "12",
+     "projects": [
+      "post-23",
+      "post-28",
+      "post-43",
+      "post-42",
+      "post-27"
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 11
+ },
+ {
+  "id": 13,
+  "name": "DỰ ÁN THỰC TẾ",
+  "description": "Công trình kiến trúc - nội thất với hình ảnh thực tế",
+  "slug": "du-an-thuc-te",
+  "backgroundImg": "/files/ce33ff51-a9b7-4ee2-9c4f-82418c69687e.jpg",
+  "parentId": 5,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "<br>",
+     "title": "DỰ ÁN THỰC TẾ",
+     "image": "/files/7f5d460a-78be-4faf-910c-084858feb604.jpg"
+    }
+   },
+   {
+    "name": "ProjectFilter",
+    "props": {}
+   },
+   {
+    "name": "ListProject",
+    "props": {
+     "perPage": "12",
+     "projects": [
+      "post-78",
+      "post-65",
+      "post-22",
+      "post-16",
+      "post-64",
+      "post-13",
+      "post-17",
+      "post-10",
+      "post-56",
+      "post-20",
+      "post-4",
+      "post-8",
+      "post-18",
+      "post-14",
+      "post-21",
+      "post-11",
+      "post-5",
+      "post-9",
+      "post-12",
+      "post-6",
+      "post-15",
+      "post-34",
+      "post-26",
+      "post-25"
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 12
+ },
+ {
+  "id": 14,
+  "name": "HÌNH ẢNH THIẾT KẾ",
+  "description": "Tổng thể dự án concept thiết kế",
+  "slug": "hinh-anh-thiet-ke",
+  "backgroundImg": "/files/f0af996d-7b7b-409a-8db0-17d0c307e267.png",
+  "parentId": 5,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "<br>",
+     "title": "HÌNH ẢNH THIẾT KẾ",
+     "image": "/files/26191eff-dfef-4d9e-998f-df614220a2d2.jpg"
+    }
+   },
+   {
+    "name": "ProjectFilter",
+    "props": {}
+   },
+   {
+    "name": "ListProject",
+    "props": {
+     "perPage": "12",
+     "projects": [
+      "post-79",
+      "post-77",
+      "post-75",
+      "post-76",
+      "post-73",
+      "post-70",
+      "post-72",
+      "post-71",
+      "post-66",
+      "post-60",
+      "post-23",
+      "post-57",
+      "post-28",
+      "post-68",
+      "post-59",
+      "post-37",
+      "post-43",
+      "post-35",
+      "post-33",
+      "post-36",
+      "post-27",
+      "post-63",
+      "post-61",
+      "post-30",
+      "post-7",
+      "post-29",
+      "post-42",
+      "post-19",
+      "post-31",
+      "post-62",
+      "post-39",
+      "post-40",
+      "post-41",
+      "post-32",
+      "post-47",
+      "post-46",
+      "post-48",
+      "post-38",
+      "post-49",
+      "post-50",
+      "post-51",
+      "post-52",
+      "post-53",
+      "post-54",
+      "post-45",
+      "post-44",
+      "post-55"
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 13
+ },
+ {
+  "id": 16,
+  "name": "THIẾT KẾ & THI CÔNG TRỌN GÓI",
+  "description": "Dịch vụ Thiết kế & Thi công trọn gói ",
+  "slug": "thiet-ke-thi-cong-tron-goi",
+  "parentId": 6,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "Giải pháp thiết kế thi công trọn gói của Kiến Mộc Design mang lại cho khách hàng một quy trình hoàn chỉnh, đồng bộ và tối ưu không gian cuối cùng vừa đẹp, vừa tiện nghi và đúng với mong muốn ban đầu của gia chủ.",
+     "image": "/files/6ea7ca5d-9d0d-4d07-8862-20ff718cc79c.jpg",
+     "title": "DỊCH VỤ"
+    }
+   },
+   {
+    "name": "SpaceSection",
+    "props": {}
+   },
+   {
+    "name": "IntroSection",
+    "props": {
+     "content": "<div><b>B1: Tư vấn Online – Thu thập thông tin ban đầu</b></div><div>Kiến Mộc tiếp nhận yêu cầu từ khách hàng thông qua hình thức tư vấn online.</div><div>Chúng tôi thu thập đầy đủ thông tin quan trọng như:</div><div>- Diện tích căn hộ / khu đất</div><div>- Tên dự án</div><div>- Phong cách mong muốn</div><div>- Nhu cầu của từng phòng – từng thành viên</div><div>- Mức ngân sách dự kiến</div><div>Đây là bước giúp chúng tôi hiểu rõ đề bài trước khi đưa ra phương án phù hợp.</div><div><br></div><div><div><b>B2: Tư vấn trực tiếp &amp; Ký hợp đồng thiết kế</b></div><div>Dựa trên thông tin đã thu thập, Kiến Mộc tiến hành buổi tư vấn trực tiếp để trao đổi thông nhất sâu hơn về:</div><div>- Phong cách thiết kế phù hợp</div><div>- Công năng cho từng không gian</div><div>- Thời gian thiết kế và thi công</div><div>Sau khi thống nhất, hai bên tiến hành ký Hợp đồng Thiết kế.</div></div><div><br></div><div><div><b>B3: Thiết kế công trình - Quy trình thiết kế bao gồm 3 giai đoạn:</b></div><div>&nbsp;- Khảo sát hiện trạng: Tiến hành khảo sát thực tế, lấy thông số, hình ảnh cần thiết cho thiết kế. Trao đổi hình ảnh định hướng phong cách.&nbsp;</div><div>- Thiết kế mặt bằng 2D (3–5 ngày): Kiến Mộc lên phương án bố trí mặt bằng nội thất, tối ưu công năng và dòng di chuyển.</div><div>- Phối cảnh 3D &amp; Hồ sơ kỹ thuật: Dựng 3D mô phỏng trực quan không gian, chỉnh sửa theo mong muốn khách hàng (15–20 ngày)</div><div>Sau khi chốt 3D, tiến hành lập Hồ sơ kỹ thuật (chi tiết thi công cho từng hạng mục)</div></div><div><br></div><div><div><b>B4: Báo giá &amp; lựa chọn vật liêu&nbsp;</b></div><div>Dựa toàn bộ phối cảnh 3D &amp; bản vẽ kĩ thuật đã thống nhất. Kiến Mộc đề xuất phương án thi công, vật liệu sử dụng phù hợp với mức đầu tư.&nbsp;</div><div>Khách hàng nhận báo giá chi tiết, trao đổi và thống nhất trước khi ký Hợp đồng Thi công.</div></div><div><br></div><div><div><b>B5: Thi công &amp; hoàn thiện&nbsp;</b></div><div>Đội ngũ Kiến Mộc triển khai thi công các hạng mục theo hợp đồng, đảm bảo:</div><div>- Đúng tiến độ</div><div>- Đúng vật liệu</div><div>- Đúng tiêu chuẩn kỹ thuật</div><div>- Đúng thiết kế</div><div>Quá trình thi công được giám sát chặt chẽ nhằm đảm bảo chất lượng hoàn thiện cao nhất.</div></div><div><br></div><div><div><b>B6: Nghiệm thu&nbsp;</b></div><div>Kiến Mộc phối hợp nghiệm thu với 3 bên: khách hàng – nhà thầu – đội ngũ giám sát của Kiến Mộc.</div><div>Tất cả hạng mục được đối chiếu theo hồ sơ thiết kế, biện pháp thi công và vật liệu đã cam kết trong hợp đồng.</div></div><div><br></div><div><div><b>B7: Quyết toán &amp; thanh lý hợp đồng&nbsp;</b></div><div>Sau khi nghiệm thu hoàn tất và thống nhất toàn bộ hạng mục:</div><div>Khách hàng thanh toán theo giá trị quyết toán</div><div>Kiến Mộc chuyển sang giai đoạn bảo hành – bảo trì theo chính sách cam kết</div></div>",
+     "title": "Quy trình làm việc"
+    }
+   },
+   {
+    "name": "StrengthsSection",
+    "props": {
+     "items": [
+      {
+       "title": "Nhất quán Thiết kế & Thi công ",
+       "content": "Quy trình xuyên suốt từ thiết kế, kĩ thuật, sản xuất, thi công, giám sát, nghiệm thu và bảo hành",
+       "slug": null,
+       "icon": "/assets/functionality-XkmPvtnU.svg"
+      },
+      {
+       "title": "Quản lý tiến độ và chất lượng",
+       "content": "Kiểm soát tiến độ, đảm bảo chất lượng từng giai đoạn tối ưu hiệu suất thi công",
+       "slug": null,
+       "icon": "/assets/aesthetics-B5pk6dQ1.svg"
+      },
+      {
+       "title": "Tối ưu chi phí – minh bạch ngân sách",
+       "content": "Với quy trình khép kín, các hạng mục được dự trù rõ ràng, hạn chế phát sinh ngoài ý muốn và đảm bảo chi phí trong tầm kiểm soát.",
+       "slug": null,
+       "icon": "/assets/suitability-4pmbKRI3.svg"
+      }
+     ],
+     "title": "Thiết kế & thi công trọn gói",
+     "backgroundImg": "/files/278acf62-aac4-41a7-9174-932d6cd93532.jpg"
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 14
+ },
+ {
+  "id": 17,
+  "name": "BẢO HÀNH VÀ BẢO TRÌ",
+  "description": "Dịch vụ bảo hành & bảo trì ",
+  "slug": "bao-hanh-va-bao-tri",
+  "parentId": 6,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "KIẾN MỘC DESIGN",
+     "title": "BẢO HÀNH VÀ BẢO TRÌ",
+     "image": "/files/60fc5ff9-02a9-41ce-95d1-28d6cedff9d4.jpg"
+    }
+   },
+   {
+    "name": "IntroSection",
+    "props": {
+     "content": "<div><b>I. THỜI GIAN BẢO HÀNH</b></div><div>Mọi sản phẩm được cung cấp bởi Kiến Mộc Design đều được bảo hành trong 12 tháng kể từ ngày nghiệm thu cuối của sản phẩm.</div><div><br></div><div><b>II. ĐIỀU KIỆN BẢO HÀNH</b></div><div>Kiến Mộc Design sẽ bảo hành đối với các sản phẩm bị lỗi do nhà sản xuất, quá trình vận chuyển hoặc lỗi trong quá trình lắp đặt gây ra.</div><div>Sau khi hết thời hạn bảo hành, Đối với các sản phẩm được cung cấp bởi Kiến Mộc Design, chúng tôi sẽ tiếp tục hỗ trợ khách hàng lắp đặt và sửa chữa tuy nhiên chi phí sẽ được tính dựa trên thực tế sửa chữa sản phẩm.</div><div><br></div><div><b>III. TRƯỜNG HỢP KHÔNG ÁP DỤNG CHÍNH SÁCH BẢO HÀNH</b></div><div>Đối với những sản phẩm bị hỏng hóc do lỗi người sử dụng như: Gãy, vỡ, trầy, biến dạng, sản phẩm bị thay đổi kết cấu, sản phẩm bị ngập nước, tác động hơi nước hoặc nhiệt độ cao. Tất cả trường hợp trên hoặc tương tự Kiến Mộc Design vẫn sẽ hỗ trợ khách hàng sửa chữa tuy nhiên chi phí vật tư linh kiện thay thế khách hàng sẽ thanh toán.</div><div><br></div><div><b>VI. THỜI GIAN TRIỂN KHAI BẢO HÀNH</b></div><div>Trong vòng 24 tiếng kể từ khi nhận được yêu cầu của khách hàng, Kiến Mộc Design sẽ cử chuyên viên kỹ thuật tới khảo sát thực tế và lên kế hoạch sửa chữa cụ thể với khách hàng.</div><div>Bất kỳ thắc mắc nào về quy trình bảo hành, xin vui lòng liên hệ hotline hoặc truy cập website của Kiến Mộc Design để được tư vấn chi tiết. Chúng tôi cam kết mang lại trải nghiệm tốt nhất cho quý khách hàng và luôn sẵn lòng hỗ trợ trong mọi tình huống.</div>",
+     "title": "CHÍNH SÁCH BẢO HÀNH TẠI Kiến Mộc Design "
+    }
+   },
+   {
+    "name": "SpaceSection",
+    "props": {}
+   },
+   {
+    "name": "StrengthsSection",
+    "props": {
+     "items": [
+      {
+       "title": "Công Năng",
+       "content": "Tối ưu không gian, đáp ứng trọn vẹn nhu cầu và sự thoải mái của gia chủ.",
+       "slug": null,
+       "icon": "/assets/functionality-XkmPvtnU.svg"
+      },
+      {
+       "title": "Thẩm Mỹ",
+       "content": "Kiến tạo phong cách hiện đại, tinh tế và mang đậm dấu ấn cá nhân.",
+       "slug": null,
+       "icon": "/assets/aesthetics-B5pk6dQ1.svg"
+      },
+      {
+       "title": "Phù Hợp",
+       "content": "Giải pháp thiết kế & thi công phù hợp với từng gia chủ.",
+       "slug": null,
+       "icon": "/assets/suitability-4pmbKRI3.svg"
+      }
+     ],
+     "backgroundImg": "/files/d76361d6-04d9-4aef-84fd-ed514c11b67a.jpg"
+    }
+   },
+   {
+    "name": "SpaceSection",
+    "props": {}
+   },
+   {
+    "name": "IntroSection",
+    "props": {
+     "content": "<div><b>Bước 1: Tiếp nhận &amp; xác nhận thông tin</b></div><div>Khách hàng thông báo vấn đề qua hotline hoặc các kênh hỗ trợ.</div><div>Kiến Mộc xác nhận tình trạng sơ bộ và lên lịch kiểm tra.</div><div><br></div><div><div><b>Bước 2: Kiểm tra hiện trạng &amp; đề xuất phương án</b></div><div>Đội kỹ thuật đến công trình để kiểm tra trực tiếp, đánh giá nguyên nhân và mức độ ảnh hưởng.</div><div>Từ đó, Kiến Mộc đề xuất lịch bảo trì và phương án xử lý phù hợp: điều chỉnh kỹ thuật – sửa chữa – thay thế (nếu cần)&nbsp;</div></div><div><b><br></b></div><div><div><b>Bước 3:&nbsp;Tiến hành bảo trì</b></div><div>Kỹ thuật viên thực hiện bảo trì theo đúng tiêu chuẩn kỹ thuật và vật liệu đã cam kết, đảm bảo an toàn và vệ sinh trong quá trình thi công.</div></div><div><br></div><div><div><b>Bước 4: Nghiệm thu &amp; cập nhật hồ sơ bảo trì</b></div><div>Khách hàng kiểm tra và xác nhận hạng mục đã được xử lý hoàn chỉnh.</div><div>Kiến Mộc cập nhật hồ sơ để tiếp tục theo dõi và hỗ trợ trong các lần bảo trì tiếp theo.&nbsp;</div><div>Tùy từng loại công trình, Kiến Mộc có thể: nhắc lịch bảo trì định kỳ (3 tháng / 6 tháng / 1 năm). Kiểm tra tổng thể công năng và độ ổn định của nội thất</div></div><div><br></div>",
+     "title": "Quy trình bảo hành - bảo trì  "
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 15
+ },
+ {
+  "id": 18,
+  "name": "VỀ CHÚNG TÔI",
+  "description": "Về Chúng tôi ",
+  "slug": "ve-chung-toi",
+  "parentId": 7,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "Kiến Mộc Design",
+     "image": "/files/7d6da3b8-1b5e-4257-a3f9-a4ef72e73656.jpg",
+     "title": "VỀ CHÚNG TÔI"
+    }
+   },
+   {
+    "name": "SpaceSection",
+    "props": {}
+   },
+   {
+    "name": "IntroSection",
+    "props": {
+     "content": "<div>Kiến Mộc Design được thành lập vào năm 2021, xuất phát từ mong muốn tạo ra những không gian sống hiện đại, tinh tế và thật sự phù hợp với nhu cầu của từng gia đình. Trải qua từng công trình, Kiến Mộc Design xây dựng cho mình vị thế là đơn vị thiết kế – thi công nội thất hiện đại uy tín hàng đầu miền Bắc, đặc biệt trong phân khúc căn hộ cao cấp, nhà phố và các không gian hiện đại. Mỗi dự án với chúng tôi không chỉ là một công trình, mà là một hành trình đồng hành cùng khách hàng để tạo nên: một không gian đẹp, tiện nghi, bền vững và giàu cảm xúc.</div><div><br></div>",
+     "title": "Câu chuyện thương hiệu"
+    }
+   },
+   {
+    "name": "ImageContentSection",
+    "props": {
+     "content": "<div>Chúng tôi đặt câu hỏi:</div><div>&nbsp;“Điều gì khiến một tổ ấm trở nên trọn vẹn?”</div><div>Từ câu hỏi đó, Kiến Mộc Design ra đời với triết lý rõ ràng:</div><div>&nbsp;Thiết kế tốt phải bắt đầu từ sự lắng nghe và thấu hiểu. Chúng tôi lựa chọn hướng đến những giá trị bền vững.&nbsp;</div><div>Slogan “Sáng tạo những gì bạn muốn” là kim chỉ nam cho mọi dự án. Đại diện cho cam kết của Kiến Mộc: Biến mong ước của khách hàng thành không gian sống lý tưởng, bằng sự sáng tạo, chuyên môn và sự tận tâm trong từng chi tiết.</div>",
+     "imagePosition": "left",
+     "title": "SÁNG TẠO NHỮNG GÌ BẠN MUỐN",
+     "contentCenter": true,
+     "image": "/files/e3a22466-5510-417a-a026-97d0059bfe00.jpg"
+    }
+   },
+   {
+    "name": "ImageContentSection",
+    "props": {
+     "content": "Kiến Mộc Design hướng đến trở thành một trong những đơn vị thiết kế – thi công kiến trúc nội thất hiện đại uy tín hàng đầu. Chúng tôi định hướng phát triển thành thương hiệu đi đầu trong việc thiết kế không gian hiện đại – chỉn chu – bền vững, tạo ra những tổ ấm có giá trị cao và trải nghiệm sống chất lượng cho khách hàng.",
+     "imagePosition": "right",
+     "title": "Tầm nhìn",
+     "contentCenter": true,
+     "image": "/files/38fad5d9-510a-467b-b9ea-30fd559c4883.jpg",
+     "reverse": true
+    }
+   },
+   {
+    "name": "ImageContentSection",
+    "props": {
+     "content": "<div>Sứ mệnh của Kiến Mộc Design là mang đến những giải pháp thiết kế – thi công nội thất hiện đại, tiện nghi và bền vững, đáp ứng trọn vẹn mong muốn của gia chủ. Chúng tôi tạo ra không gian sống không chỉ đẹp về hình thức, mà còn thật sự vận hành tốt, mang lại cảm xúc và giá trị lâu dài</div><div>Kiến Mộc mong muốn được đồng hành cùng khách hàng để xây dựng một tổ ấm hiện đại và giàu trải nghiệm</div>",
+     "contentCenter": true,
+     "title": "Sứ mệnh",
+     "image": "/files/8f5657c6-83e9-412a-9d40-570728e73e43.png"
+    }
+   },
+   {
+    "name": "ImageContentSection",
+    "props": {
+     "content": "Tại Kiến Mộc Design, khách hàng là trung tâm của mọi quyết định thiết kế. Chúng tôi bắt đầu bằng việc lắng nghe để thấu hiểu nhu cầu thật của gia chủ, từ đó phát triển giải pháp hiện đại, chỉn chu và bền vững. Kiến Mộc cam kết đồng hành cùng khách hàng từ ý tưởng đến hoàn thiện, đảm bảo trải nghiệm minh bạch, chuyên nghiệp và chất lượng nhất.",
+     "imagePosition": "right",
+     "title": "Giá trị cốt lõi",
+     "contentCenter": true,
+     "image": "/files/b297e92d-710d-407f-b2f1-e56cbf56a15e.jpg",
+     "reverse": true
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 16
+ },
+ {
+  "id": 8,
+  "name": "KIẾN TRÚC SƯ",
+  "description": "Đội ngũ kiến trúc sư",
+  "slug": "doi-ngu-kien-truc-su",
+  "parentId": 7,
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "<br>",
+     "title": "ĐỘI NGŨ KIẾN TRÚC SƯ",
+     "image": "/files/8ded2c30-f93f-4701-b50a-388c3d76a425.jpg"
+    }
+   },
+   {
+    "name": "TeamArchitect",
+    "props": {
+     "content": "<div>Đội ngũ kiến trúc sư của Kiến Mộc Design là những người trẻ giàu chuyên môn, giàu cảm hứng và sở hữu tư duy thiết kế hiện đại. Chúng tôi làm việc dựa trên nền tảng lắng nghe và thấu hiểu, từ đó phát triển những giải pháp không chỉ đẹp về thẩm mỹ mà còn hiệu quả trong công năng và bền vững trong vận hành.&nbsp;</div><div><br></div><div>Tinh thần làm việc chỉn chu, trách nhiệm và sáng tạo giúp chúng tôi tạo dựng nên phong cách đặc trưng mang dấu ấn Kiến Mộc Design: hiện đại, tinh gọn và giàu tính ứng dụng. Không ngừng học hỏi, cập nhật xu hướng và nâng cao chuyên môn, đội ngũ KTS Kiến Mộc Design cam kết đồng hành cùng khách hàng trong suốt quá trình kiến tạo tổ ấm mang đến những không gian sống chất lượng, đúng mong muốn và có giá trị lâu dài cho mỗi gia đình.</div>",
+     "title": "Đội Ngũ Tâm huyết sáng tạo",
+     "teams": [
+      {
+       "name": "Ngọc Tùng",
+       "slug": "#",
+       "subName": "Tổng giám đốc",
+       "backgroundImg": null
+      },
+      {
+       "name": "Hoàng Sơn",
+       "slug": "#",
+       "subName": "Giám đốc thiết kế",
+       "backgroundImg": null
+      }
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ],
+  "isDisplay": true,
+  "sortOrder": 17
+ }
+]

@@ -1,45 +1,34 @@
-import { getContent } from "@/lib/content-store";
+import { publicationNow } from "@/lib/blog-schema";
+import { readBlogCategories, readBlogPosts } from "@/lib/blog-store";
 
-import PostsTable, { type CategoryOption } from "./PostsTable";
+import BlogTable from "./BlogTable";
 
 /**
- * Posts are cards, not documents: the list blocks on the public pages read `name`, `slug` and
- * `backgroundImg` off them and nothing more, which is exactly what Quick Edit offers.
+ * Bảng danh sách bài blog — cửa vào chính của hệ thống viết bài.
  *
- * There is no "last edited" column because the CMS payload carries no timestamp — the spec asks for
- * one only if it exists, and inventing one would mean adding a field to the snapshot.
+ * Đọc **toàn bộ** bài, kể cả nháp, hẹn giờ và thùng rác: đây là màn hình quản trị, và nó là chỗ duy
+ * nhất nhìn thấy được những bài chưa công khai. Việc lọc theo tab do phía trình duyệt làm — số bài
+ * ở đây tính bằng trăm, nên lọc phía máy chủ chỉ thêm một vòng gọi mạng cho mỗi lần bấm tab mà
+ * không nhanh hơn được chút nào.
+ *
+ * Đường dẫn `/admin/posts` trước đây là bảng thẻ dự án; nó đã dời sang `/admin/projects`. Hai loại
+ * nội dung tách hẳn nhau vì chúng khác nhau thật: dự án là thẻ dẫn tới thư viện ảnh, bài blog là
+ * văn bản dài có thân bài, danh mục, trạng thái và SEO riêng.
  */
-export default async function AdminPostsScreen() {
-  const { posts, categories } = await getContent();
-
-  // Only sections that actually hold posts become filter options; the other 15 categories would be
-  // dead entries in the dropdown.
-  const used = new Set(
-    posts.map((p) => p.categoryId).filter((id): id is number => id !== undefined),
-  );
-  const options: CategoryOption[] = categories
-    .filter((c) => used.has(c.id))
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-    .map((c) => ({ id: c.id, name: c.name }));
+export default async function AdminBlogScreen() {
+  const [posts, categories] = await Promise.all([readBlogPosts(), readBlogCategories()]);
 
   return (
     <>
-      <h1 className="adm-page-title">Bài viết</h1>
+      <h1 className="adm-page-title">Bài blog</h1>
       <p className="adm-page-sub">
-        {posts.length} bài dự án và tin tức. Trang chi tiết của bài không nằm trong phạm vi bản
-        clone, nên ở đây chỉ sửa phần thẻ hiển thị trong các khối danh sách.
+        Viết, sửa và xuất bản bài cho mục Tin tức. Bài nháp và bài hẹn giờ không hiện trên trang
+        thật nhưng xem trước được từ đây.
       </p>
 
-      <PostsTable
-        posts={posts.map((p) => ({
-          id: p.id,
-          name: p.name,
-          slug: p.slug,
-          backgroundImg: p.backgroundImg,
-          categoryId: p.categoryId,
-        }))}
-        categories={options}
-      />
+      {/* Mốc thời gian tính một lần ở đây rồi truyền xuống — xem doc comment của `now` trong
+          BlogTable: nó quyết định bài hẹn giờ nào đã tới hạn, và cả hai lần render phải cùng một số. */}
+      <BlogTable posts={posts} categories={categories} now={publicationNow()} />
     </>
   );
 }

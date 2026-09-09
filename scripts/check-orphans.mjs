@@ -74,16 +74,19 @@ const categories = read("src/data/categories.json");
 const posts = read("src/data/posts.json");
 const drafts = readOr("src/data/drafts.json", {});
 const floatingButtons = readOr("src/data/floating-buttons.json", []);
+const blogPosts = readOr("src/data/blog-posts.json", []);
 
 const input = {
   categories,
   posts,
   drafts,
   floatingButtons,
+  blogPosts,
   images: new Set([...imagesUnder("files"), ...imagesUnder("assets")]),
   refs: new Set([
     ...posts.map((post) => "post-" + post.id),
     ...categories.map((category) => "cat-" + category.id),
+    ...blogPosts.map((post) => "blog-" + post.id),
   ]),
 };
 
@@ -91,7 +94,8 @@ const { issues, counts } = scanOrphans(input);
 
 console.log(
   `Đã quét: ${counts.pages} trang · ${counts.drafts} bản nháp · ${counts.blocks} khối · ` +
-    `${counts.posts} bài viết · ${counts.references} tham chiếu · ${counts.images} đường dẫn ảnh.`,
+    `${counts.posts} bài viết · ${counts.blogPosts} bài blog · ${counts.references} tham chiếu · ` +
+    `${counts.images} đường dẫn ảnh.`,
 );
 
 if (issues.length === 0) {

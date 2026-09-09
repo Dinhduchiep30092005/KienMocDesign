@@ -1,0 +1,14 @@
+[
+ {
+  "id": 1,
+  "name": "Tin tức",
+  "slug": "tin-tuc",
+  "description": "Tin tức và hoạt động của Kiến Mộc Design."
+ },
+ {
+  "id": 2,
+  "name": "Kiến thức nội thất",
+  "slug": "kien-thuc-noi-that",
+  "description": "Kinh nghiệm chọn vật liệu, bố trí không gian và chăm sóc nội thất."
+ }
+]
