@@ -39,11 +39,27 @@ export type HistoryVersion = {
   blocks: number;
 };
 
-/** Kết quả của bước commit sau khi ghi file. `committed: false` không có nghĩa là lưu thất bại. */
+/**
+ * Mức nghiêm trọng của bước đồng bộ sau khi ghi file.
+ *
+ * Ba mức chứ không phải hai, vì "lưu thành công" và "dữ liệu an toàn" là hai chuyện khác nhau trên
+ * Render: mỗi lần deploy là một lần checkout mới từ remote, nên một thay đổi mới chỉ commit trên
+ * máy chủ là một thay đổi **sẽ mất**. Người biên tập thấy "đã lưu" mà dữ liệu vẫn bốc hơi là kiểu
+ * hỏng tệ nhất, nên nó phải có màu riêng chứ không lẫn vào ghi chú thường.
+ *
+ * - `ok` — thay đổi đã lên remote (hoặc đang ở môi trường phát triển, nơi không cần lên).
+ * - `warn` — có gì đó đáng nói nhưng dữ liệu không gặp rủi ro.
+ * - `alert` — file đã ghi và trang đã đúng, **nhưng thay đổi chưa lên remote**: nó sẽ mất ở lần
+ *   deploy tới cho tới khi có người xử lý.
+ */
+export type SyncLevel = "ok" | "warn" | "alert";
+
+/** Kết quả của bước commit/push sau khi ghi file. `committed: false` không có nghĩa là lưu thất bại. */
 export type CommitResult = {
   committed: boolean;
   hash?: string;
   pushed?: boolean;
+  level: SyncLevel;
   reason?: string;
 };
 

@@ -763,6 +763,21 @@ a.adm-table__title:hover {
   color: #6a5200;
 }
 
+/*
+ * Mức đỏ: đã lưu nhưng thay đổi chưa lên remote.
+ *
+ * Phải khác hẳn mức vàng chứ không đậm hơn một chút, vì hai thứ này nói hai chuyện ngược nhau —
+ * vàng là "chưa lưu được, sửa rồi lưu lại", đỏ là "lưu rồi nhưng sẽ mất". Nhầm hai cái là bỏ qua
+ * đúng cái cần xử lý.
+ */
+.adm-note--alert {
+  margin-bottom: 14px;
+  border-left-color: var(--adm-danger);
+  background: #fcf0f1;
+  color: #8a1f21;
+  font-weight: 600;
+}
+
 .adm-btn--danger {
   border-color: var(--adm-danger);
   background: var(--adm-danger);

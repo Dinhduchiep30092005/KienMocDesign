@@ -153,6 +153,28 @@ expectRejected("Tên khối không tồn tại", [{ name: "KhoiKhongCoThat", pro
 // Khoá lạ ở tầng vỏ khối (không phải trong `props`).
 expectRejected("Khoá lạ trên vỏ khối", [{ name: "MapSection", props: {}, script: "x" }], null);
 
+// Khoá lạ trong `props` — đây là phép thử của lỗ hổng mà `looseObject` từng để mở: một client tự
+// viết ghi thẳng `className` xuống file thì bản clone pixel-perfect mất ràng buộc quan trọng nhất.
+{
+  const block = sampleBlock("IntroSection");
+  block.props.className = "text-red-500";
+  expectRejected("Client gửi khoá lạ trong props (className)", [block], null);
+}
+
+// Khoá đóng băng chỉ được phép ở đúng block khai báo nó, không phải ở mọi block.
+{
+  const block = sampleBlock("MapSection");
+  block.props.fontSizeTitle = "32px";
+  expectRejected("Khoá đóng băng của block khác", [block], null);
+}
+
+// Cùng luật đó áp dụng cho từng mục trong danh sách, không chỉ tầng ngoài cùng.
+{
+  const block = sampleBlock("TeamArchitect");
+  block.props.teams[0].style = "color:red";
+  expectRejected("Khoá lạ bên trong một mục của objectList", [block], null);
+}
+
 // Nội dung richtext mang thẻ script.
 {
   const block = sampleBlock("BannerImageBase");

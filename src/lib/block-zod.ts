@@ -43,7 +43,7 @@ import type { BodyBlock } from "./types";
  * lý do `perPage` còn là `"12"` ở ListProject nhưng là `4` ở NewsList — nới lỏng ở đây sẽ khiến
  * một client tự viết đẩy được kiểu kia vào và làm trang lệch khỏi bản gốc.
  */
-function zodForField(field: FieldSchema): z.ZodType {
+function zodForField(field: FieldSchema, frozen: readonly string[]): z.ZodType {
   switch (field.type) {
     case "text":
     case "richtext":
@@ -64,13 +64,18 @@ function zodForField(field: FieldSchema): z.ZodType {
     case "itemPicker":
       return z.array(z.string());
 
-    // `looseObject`: mỗi ảnh trong `images`/`slides` còn mang `childName: {__key}` của CMS gốc.
-    // Dùng `object` thường ở đây là im lặng xoá nó khỏi file ngay lần lưu đầu tiên.
+    // Mỗi ảnh trong `images`/`slides` còn mang `childName: {__key}` của CMS gốc, nên khoá đó phải
+    // được khai báo `frozen` ở block tương ứng — không thì nó bị từ chối ngay lần lưu đầu tiên.
     case "imageList":
-      return z.array(z.looseObject({ [field.itemKey]: z.string().nullable().optional() }));
+      return z.array(
+        z.strictObject({
+          [field.itemKey]: z.string().nullable().optional(),
+          ...frozenShape(frozen),
+        }),
+      );
 
     case "objectList": {
-      const item = z.looseObject(shapeOf(field.fields));
+      const item = z.strictObject({ ...shapeOf(field.fields, frozen), ...frozenShape(frozen) });
       // `single` (nút bấm) là một đối tượng, và `null` là cách bản gốc nói "không có nút".
       return field.single ? z.union([item, z.null()]) : z.array(item);
     }
@@ -89,27 +94,55 @@ function zodForField(field: FieldSchema): z.ZodType {
  * "Bắt buộc" vì thế là ràng buộc của tầng 2 (`required` → "Không được để trống", và `isBlank` coi
  * `null` là trống), không phải của tầng kiểu.
  */
-function shapeOf(fields: FieldSchema[]): Record<string, z.ZodType> {
-  // `z.ZodRawShape` là readonly ở zod 4, nên dựng bằng một record thường rồi mới đưa vào `looseObject`.
+function shapeOf(fields: FieldSchema[], frozen: readonly string[]): Record<string, z.ZodType> {
+  // `z.ZodRawShape` là readonly ở zod 4, nên dựng bằng một record thường rồi mới đưa vào `strictObject`.
   const shape: Record<string, z.ZodType> = {};
-  for (const field of fields) shape[field.key] = zodForField(field).nullable().optional();
+  for (const field of fields) shape[field.key] = zodForField(field, frozen).nullable().optional();
   return shape;
 }
 
 /**
- * Schema `props` của một block: các field đã biết theo đúng kiểu, khoá lạ giữ nguyên.
+ * Các khoá "đóng băng" của một block: có thật trong dữ liệu CMS, cố ý không có ô nhập nào.
  *
- * `looseObject` chứ không phải `strictObject`, và đó là điều bắt buộc: `fontSizeTitle` không được
- * component Vue nào khai báo nên schema không có field cho nó, nhưng nó có thật trong dữ liệu CMS.
- * Chặn khoá lạ ở đây nghĩa là không trang nào chứa nó lưu được nữa; bỏ khoá lạ đi thì lần lưu đầu
- * tiên xoá nó khỏi file. Giữ nguyên là lựa chọn duy nhất không làm hỏng dữ liệu gốc.
+ * Giá trị để `unknown` — mục đích không phải kiểm nội dung mà là **cho phép đúng những cái tên
+ * này**, để chúng đi qua nguyên vẹn còn tên khác thì không. Danh sách lấy từ `passthrough` của
+ * schema, và `scripts/check-block-schemas.mjs` bảo đảm nó phủ hết dữ liệu thật: nó quét mọi khoá ở
+ * mọi tầng của `categories.json` và báo lỗi khi gặp khoá nào không có trong `fields` lẫn
+ * `passthrough`. Vì phép quét đó không phân biệt tầng, danh sách này cũng được chấp nhận ở mọi tầng
+ * bên trong props của block — đúng bằng thứ mà phép quét bảo đảm.
+ */
+function frozenShape(keys: readonly string[]): Record<string, z.ZodType> {
+  const shape: Record<string, z.ZodType> = {};
+  for (const key of keys) shape[key] = z.unknown().optional();
+  return shape;
+}
+
+/**
+ * Schema `props` của một block: **danh sách khoá chốt cứng**, không nhận khoá lạ.
+ *
+ * Đây từng là `looseObject`, và đó là một lỗ hổng. `looseObject` giải đúng bài toán "giữ lại
+ * `fontSizeTitle` và `childName`, những khoá CMS thật mà schema không mô tả", nhưng nó giải bằng
+ * cách cho **mọi** khoá đi qua — kể cả `className` do một client tự viết gửi lên. Toàn bộ ràng buộc
+ * pixel-perfect của bản clone dựa trên việc người biên tập chỉ đổi được nội dung chứ không đổi được
+ * markup hay class; một `props` không giới hạn là đúng cái cửa đó, mở sẵn.
+ *
+ * Cách vá không làm mất gì: khoá CMS không có ô nhập được **khai báo tên** trong `passthrough` của
+ * schema (`frozenShape`), nên chúng vẫn đi qua nguyên vẹn; mọi tên khác bị từ chối. Không phải
+ * merge theo chỉ số với dữ liệu trên đĩa — merge kiểu đó cần ghép khối mới với khối cũ, và sau một
+ * lần kéo-thả thì không còn phép ghép nào đúng.
+ *
+ * Từ chối chứ không lặng lẽ bỏ đi, đúng quy ước của mọi endpoint ghi khác trong `/admin`: khoá lạ
+ * là dấu hiệu có gì đó sai ở phía gọi, và một câu báo lỗi nói rõ tên khoá thì tra được, còn dữ liệu
+ * bị bỏ âm thầm thì không.
  */
 const propsSchemas = new Map<string, z.ZodType>();
 
 function propsSchemaFor(name: string, schema: BlockSchema): z.ZodType {
   const cached = propsSchemas.get(name);
   if (cached) return cached;
-  const built = z.looseObject(shapeOf(schema.fields));
+
+  const frozen = schema.passthrough ?? [];
+  const built = z.strictObject({ ...shapeOf(schema.fields, frozen), ...frozenShape(frozen) });
   propsSchemas.set(name, built);
   return built;
 }
@@ -144,7 +177,7 @@ function typeMessage(issue: z.core.$ZodIssue): string {
   }
   if (issue.code === "invalid_union") return "Sai kiểu dữ liệu";
   if (issue.code === "unrecognized_keys") {
-    return `Khối không nhận khoá: ${issue.keys.join(", ")}`;
+    return `Khoá không được phép: ${issue.keys.join(", ")}`;
   }
   return issue.message;
 }

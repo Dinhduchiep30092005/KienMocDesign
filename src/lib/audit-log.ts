@@ -22,7 +22,7 @@ import path from "node:path";
  */
 export const AUDIT_LOG_FILE = "src/data/admin-log.jsonl";
 
-export type AuditAction = "draft" | "publish" | "discard" | "restore";
+export type AuditAction = "draft" | "publish" | "discard" | "restore" | "sync-failed";
 
 export type AuditEntry = {
   /** ISO 8601, có múi giờ. */
@@ -41,6 +41,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   publish: "Xuất bản",
   discard: "Bỏ nháp",
   restore: "Khôi phục bản trước",
+  "sync-failed": "KHÔNG ĐỒNG BỘ ĐƯỢC",
 };
 
 /**
@@ -69,6 +70,27 @@ export async function logAction(
   detail: string,
 ): Promise<void> {
   await appendAudit({ at: new Date().toISOString(), by: currentOperator(), action, slug, detail });
+}
+
+/**
+ * Dòng thứ hai, ghi khi thay đổi đã lưu xong nhưng **chưa lên được remote**.
+ *
+ * Đây là dòng đáng giá nhất trong cả file. Trên Render, một thay đổi chỉ nằm trên máy chủ sẽ biến
+ * mất ở lần deploy tới mà không để lại dấu vết nào: file bị checkout đè, và cả dòng nhật ký của
+ * thao tác đó cũng đi theo. Ghi riêng ra một dòng có nhãn dễ tìm để khi có người thắc mắc "bài viết
+ * hôm qua đâu rồi", câu trả lời nằm sẵn ở đây thay vì phải đoán.
+ *
+ * Nó cũng chính là dòng có nguy cơ không sống sót cao nhất — nên thông báo đỏ trên màn hình admin
+ * mới là lớp báo động thứ nhất, còn dòng này là lớp thứ hai.
+ */
+export async function logSyncFailure(slug: string, reason: string): Promise<void> {
+  await appendAudit({
+    at: new Date().toISOString(),
+    by: currentOperator(),
+    action: "sync-failed",
+    slug,
+    detail: reason,
+  });
 }
 
 /**

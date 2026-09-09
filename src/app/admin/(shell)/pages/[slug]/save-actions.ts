@@ -94,13 +94,16 @@ export function formatWhen(iso: string): string {
   return Number.isNaN(date.getTime()) ? iso : date.toLocaleString("vi-VN");
 }
 
-/** Một câu về kết quả commit, hoặc `null` khi không có gì đáng nói thêm. */
+/**
+ * Một câu về kết quả đồng bộ, hoặc `null` khi không có gì đáng nói thêm.
+ *
+ * Mọi kết quả `alert` đều mang sẵn `reason` viết cho người đọc, nên nhánh đó chỉ việc trả nguyên
+ * câu đó ra — đừng gói lại thành lời lẽ nhẹ hơn.
+ */
 export function commitNote(commit: CommitResult): string | null {
-  if (commit.committed) {
-    const hash = commit.hash ? ` (${commit.hash})` : "";
-    if (commit.pushed) return `Đã commit${hash} và push lên remote.`;
-    if (commit.reason) return commit.reason;
-    return `Đã commit${hash} trên máy chủ.`;
-  }
-  return commit.reason ? `Không commit được: ${commit.reason}` : null;
+  if (commit.reason) return commit.reason;
+  const hash = commit.hash ? ` (${commit.hash})` : "";
+  if (commit.committed && commit.pushed) return `Đã commit${hash} và đẩy lên remote.`;
+  if (commit.committed) return `Đã commit${hash}.`;
+  return null;
 }

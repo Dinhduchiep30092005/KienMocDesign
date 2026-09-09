@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import type { CommitResult } from "@/lib/admin-types";
+
 /**
  * Nút "Xuất bản" ngay trên hàng của bảng danh sách trang.
  *
@@ -27,10 +29,15 @@ export default function PagePublishButton({ slug, name }: { slug: string; name: 
       const response = await fetch(`/api/admin/pages/${encodeURIComponent(slug)}/publish`, {
         method: "POST",
       });
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json()) as { error?: string; commit?: CommitResult };
       if (!response.ok) {
         setError(data.error ?? "Xuất bản thất bại");
         return;
+      }
+      // Đã xuất bản, nhưng nếu thay đổi chưa lên được remote thì nó sẽ mất ở lần deploy tới —
+      // không được để lần bấm này trông như đã xong xuôi.
+      if (data.commit?.level === "alert") {
+        setError(data.commit.reason ?? "Đã xuất bản nhưng chưa đồng bộ được lên remote");
       }
       startTransition(() => router.refresh());
     } catch {

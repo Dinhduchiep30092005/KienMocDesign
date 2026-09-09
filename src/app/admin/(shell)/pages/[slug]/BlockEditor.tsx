@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import type { DraftRecord } from "@/lib/admin-types";
+import type { DraftRecord, SyncLevel } from "@/lib/admin-types";
 import {
   defaultProps,
   getBlockSchema,
@@ -79,9 +79,11 @@ export default function BlockEditor({
   const [draft, setDraft] = useState<DraftRecord | null>(initialDraft);
   const [busy, setBusy] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [notice, setNotice] = useState<{ bad: boolean; text: string; details: string[] } | null>(
-    null,
-  );
+  const [notice, setNotice] = useState<{
+    level: SyncLevel;
+    text: string;
+    details: string[];
+  } | null>(null);
 
   /**
    * Id bền cho từng khối, song song với `body`.
@@ -223,7 +225,8 @@ export default function BlockEditor({
     setBusy(false);
 
     if (!result.ok) {
-      setNotice({ bad: true, text: result.error, details: result.messages });
+      // Nội dung bị từ chối: khó chịu nhưng không mất gì, nên đây là cảnh báo vàng chứ không đỏ.
+      setNotice({ level: "warn", text: result.error, details: result.messages });
       return;
     }
 
@@ -240,9 +243,14 @@ export default function BlockEditor({
     }
 
     const note = commitNote(result.commit);
+    const level = result.commit.level;
     setNotice({
-      bad: false,
-      text: `${okText}: ${result.summary}`,
+      level,
+      // Lưu xong mà chưa lên được remote thì câu đầu tiên phải nói điều đó, không phải "đã lưu".
+      text:
+        level === "alert"
+          ? `${okText}, NHƯNG thay đổi chưa lên remote — sẽ mất khi deploy lại.`
+          : `${okText}: ${result.summary}`,
       details: note ? [note] : [],
     });
   }
@@ -374,7 +382,16 @@ export default function BlockEditor({
         </header>
 
         {notice ? (
-          <div className={notice.bad ? "adm-note adm-note--warn" : "adm-note"}>
+          <div
+            className={
+              notice.level === "alert"
+                ? "adm-note adm-note--alert"
+                : notice.level === "warn"
+                  ? "adm-note adm-note--warn"
+                  : "adm-note"
+            }
+            role={notice.level === "alert" ? "alert" : undefined}
+          >
             <strong>{notice.text}</strong>
             {notice.details.length > 0 ? (
               <ul className="adm-stack" style={{ marginTop: 6 }}>

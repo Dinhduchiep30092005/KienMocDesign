@@ -2,7 +2,13 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 
-import { AUDIT_LOG_FILE, currentOperator, logAction, type AuditAction } from "./audit-log";
+import {
+  AUDIT_LOG_FILE,
+  currentOperator,
+  logAction,
+  logSyncFailure,
+  type AuditAction,
+} from "./audit-log";
 import type { BodyIssue } from "./block-zod";
 import { validateBodyForSave } from "./body-validate";
 import { summarizeBodyChange } from "./body-diff";
@@ -65,7 +71,20 @@ function isError(value: unknown): value is { error: ActionResult } {
   return typeof value === "object" && value !== null && "error" in value;
 }
 
-/** Ghi nhật ký rồi commit — luôn đi cùng nhau, và luôn ở cuối. */
+const COMMIT_LABELS: Partial<Record<AuditAction, string>> = {
+  draft: "nháp",
+  publish: "xuất bản",
+  discard: "bỏ nháp",
+  restore: "khôi phục",
+};
+
+/**
+ * Ghi nhật ký rồi commit + push — luôn đi cùng nhau, và luôn ở cuối.
+ *
+ * Khi bước đồng bộ trả về `alert`, một dòng nhật ký thứ hai được ghi thêm. Dòng đó nằm ngoài commit
+ * vừa chạy (nó được ghi sau), nên nó không lên remote ở lần này — nhưng nó vẫn nằm trên đĩa máy chủ
+ * cho tới lần lưu kế tiếp, và đó chính là lúc người ta cần đọc nó.
+ */
 async function record(
   action: AuditAction,
   slug: string,
@@ -73,13 +92,18 @@ async function record(
   files: string[],
 ): Promise<CommitResult> {
   await logAction(action, slug, summary);
-  const label = { draft: "nháp", publish: "xuất bản", discard: "bỏ nháp", restore: "khôi phục" }[
-    action
-  ];
-  return commitDataChange(
+
+  const label = COMMIT_LABELS[action] ?? action;
+  const commit = await commitDataChange(
     [...files, AUDIT_LOG_FILE],
     `admin(${label}): ${slug} — ${summary}\n\nNgười thực hiện: ${currentOperator()}`,
   );
+
+  if (commit.level === "alert") {
+    await logSyncFailure(slug, commit.reason ?? "Không rõ nguyên nhân");
+  }
+
+  return commit;
 }
 
 /* ------------------------------------------------------------------ lưu nháp */

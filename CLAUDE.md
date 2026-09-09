@@ -26,7 +26,10 @@ npm run lint       # eslint (flat config, next/core-web-vitals + next/typescript
 ```
 
 There is no test framework. Verification is: `tsc` + `lint` + `build` clean, plus the geometry diff
-described under "How to verify a change" below.
+described under "How to verify a change" below. For the admin there are three checking scripts:
+`npm run check:blocks` (schemas vs. real data), `npm run check:save` (the write validator, offline)
+and `npm run check:e2e` (the real save/publish/restore path against a local `npm run dev`; it refuses
+to run against any host but localhost, because it writes real data).
 
 ## The one rule that governs the whole codebase
 
@@ -227,11 +230,22 @@ src="/">` gives a real mobile viewport (delete it afterwards).
   layers on purpose: zod maps each `FieldSchema["type"]` 1-1 to a zod type and answers only "is this
   the right shape to write as JSON", then `superRefine` calls Task 03's own `validateBlock` for every
   constraint. The constraints are deliberately *not* restated as zod rules — one copy of a rule that
-  everyone edits beats two copies that drift. Two shapes in the real data drive the type layer and
-  look like slack but are not: every field is `nullable` (`StrengthsSection.items[].slug` is `null`
-  on the live site) and `props` is a `looseObject` (dropping unknown keys would delete
-  `fontSizeTitle` and each image's `childName` on the first save). `npm run check:save` runs all 17
-  pages through the schema and fails if the output differs from the input by one key.
+  everyone edits beats two copies that drift. Every field is `nullable`, which looks like slack and
+  is not: `StrengthsSection.items[].slug` is `null` on the live site, and refusing that shape would
+  lock five running pages out of being saved at all.
+- **`props` is a closed key list, not a loose object.** The tempting shortcut is `z.looseObject`,
+  which does keep the CMS keys no component declares (`fontSizeTitle`, each image's `childName`) —
+  but it keeps *every* key, so a hand-written client could write `className` straight into the JSON.
+  The whole pixel-perfect constraint rests on an editor being able to change content and not markup,
+  and a `props` with no key list is exactly that door left open. Instead the frozen CMS keys are
+  named in each schema's `passthrough` and allowed through by name at any depth; anything else is
+  rejected with 422 naming the key, per the same "reject, don't silently drop" rule the other write
+  endpoints follow. This is safe to keep strict because `scripts/check-block-schemas.mjs` already
+  sweeps every key at every depth of `categories.json` and fails on any that no `fields` entry and no
+  `passthrough` covers — so the whitelist is known-complete, not guessed. `npm run check:save` then
+  runs all 17 pages through the schema and fails if the output differs from the input by one key.
+  (Note what this does *not* do: an index-based merge with the on-disk props would need to pair new
+  blocks with old ones, and after one drag-and-drop no pairing is correct.)
 - **Drafts live in `src/data/drafts.json`, never in `categories.json`.** A `draftBody` key would
   double the file and bury every real diff, and — the part that matters — the public page reads
   `category.body`, so "saving a draft cannot change the live site" is structural rather than
@@ -241,14 +255,38 @@ src="/">` gives a real mobile viewport (delete it afterwards).
   first. "Khôi phục" restores into the *draft*, not straight to production: a version from last week
   may reference images since deleted, so it is re-validated and reviewed in the preview before it
   goes live.
-- **Every write ends with a git commit on the server** (`src/lib/git-commit.ts`), because
-  `fs.writeFile` has no history and the next deploy would check the repo out over the editor's work.
-  It commits by explicit pathspec (`git commit -- <paths>`), never the index, so an admin save cannot
-  sweep up whatever else is dirty in the server's working tree, and it *never throws*: by then the
-  file is written and the page is correct, so "not a git repo" or a failed push comes back as a
-  reason string on screen rather than as a failed save. `git push` is opt-in via `ADMIN_GIT_PUSH=1`.
-  `src/data/admin-log.jsonl` answers "who changed what, when" in one line per action, and rides in
-  the same commit as the change it describes.
+- **Every write ends with a commit *and a push*** (`src/lib/git-commit.ts`). The site runs on
+  Render, where each deploy is a fresh checkout from the remote, and `src/data/` lives in the repo —
+  so a change that only reached the server's own git is a change that *will* be lost, not one that
+  is merely untidy. Push therefore defaults to on in production and off in development, overridable
+  with `ADMIN_GIT_PUSH=1`/`0`. (Moving `src/data` onto a persistent disk is the other way out and
+  was rejected: the disk is not mounted at build time, which would cost the 17 prerendered pages.)
+  Three things follow from that, each load-bearing:
+  - **Commit messages carry `[skip render]`.** Render redeploys on every push to the linked branch,
+    and with a persistent disk attached a redeploy is real downtime — so without the skip phrase
+    each "Publish" click would take the site down to rebuild the content just published. The data
+    still reaches the remote; the next real deploy picks it up.
+  - **`git pull --rebase --autostash` runs before the push,** because the server falls behind
+    whenever code is pushed from anywhere else and the push would then fail non-fast-forward.
+  - **Commit failure and push failure are not the same severity.** `CommitResult.level` is
+    `ok`/`warn`/`alert`: by the time git runs the file is written and the page is correct, so
+    nothing here throws — but anything that leaves the change *off the remote* is `alert`, which the
+    editor shows in red saying so plainly, and which adds a second `sync-failed` line to the audit
+    log. "Saved" and "safe" are different claims and the UI must not conflate them.
+- **`src/data/admin-log.jsonl` answers "who changed what, when"** in one line per action, and rides
+  in the same commit as the change it describes. It grows without bound — one line per save — and
+  will eventually want rotating; nothing needs it yet.
+- **Drafts are committed too, deliberately.** It means a little commit noise and unpublished text on
+  the remote (a private repo), and it buys the thing that matters: an in-progress draft survives a
+  deploy triggered by unrelated code. Losing an editor's work to someone else's `git push` is the
+  worse failure. `src/data/history/<slug>.json` is likewise in the publish commit — leave it out and
+  "Khôi phục" dies silently at the next deploy, with the button still there and nothing behind it.
+  `npm run check:e2e` asserts the history file is in the commit for exactly that reason.
+- **Blank is `null` or `""`, and neither gets rewritten.** The CMS uses `null` for unset nested
+  fields while the editor writes `""`; normalising to one form on save would rewrite live data on
+  the first save of every page, which is the one thing this repo does not do. `isBlank()` in
+  `blockSchemas.ts` is the single place that decides what counts as empty — use it rather than
+  testing for a particular form, and the two spellings cost nothing.
 - **Writes go through `writeContentFile`** in `content-store.ts`, which serialises each file in its
   own original style — one-space indent for `categories.json`/`posts.json`, minified with a
   trailing newline for `contact.json` — and renames a temp file over the target so a reader never

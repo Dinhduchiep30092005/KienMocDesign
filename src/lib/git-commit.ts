@@ -12,39 +12,68 @@ export type { CommitInfo, CommitResult } from "./admin-types";
 const run = promisify(execFile);
 
 /**
- * Commit các file dữ liệu ngay trên máy chủ sau mỗi lần admin ghi.
+ * Đưa mỗi lần admin ghi lên remote, ngay trên máy chủ.
  *
  * Vì sao phải có: `fs.writeFile` **không** tự có lịch sử. Dữ liệu của site nằm trong chính repo
- * (`src/data/*.json`), nên lần deploy sau — checkout lại từ remote rồi build — sẽ ghi đè mất mọi
- * thay đổi người biên tập vừa làm. Commit tại chỗ biến thư mục làm việc trên máy chủ thành nguồn
- * sự thật có thể `push` ngược lên, và đồng thời cho luôn cái "xem lại bản trước" mà Task 05 cần.
+ * (`src/data/*.json`), và site chạy trên Render, nơi **mỗi lần deploy là một lần checkout mới từ
+ * remote**. Nên commit thôi là chưa đủ: một thay đổi mới chỉ nằm trên máy chủ là một thay đổi sẽ
+ * mất ở lần deploy tới. `push` là bắt buộc, không phải trang trí.
  *
- * Ba điều đáng chú ý trong cách gọi git ở đây:
+ * (Cách khác — đưa `src/data` ra persistent disk ngoài repo — đã bị loại: disk không được mount lúc
+ * build, nên nó phá luôn phần prerender tĩnh của 17 trang công khai.)
+ *
+ * Năm điều đáng chú ý trong cách gọi git ở đây:
  *
  * 1. **`execFile`, không phải `exec`.** Không có shell nào diễn giải chuỗi, nên tên trang hay lời
  *    nhắn commit không thể trở thành lệnh.
  * 2. **Commit theo đường dẫn cụ thể** (`git commit -- <paths>`), không phải theo index. Máy chủ có
  *    thể đang có thay đổi dở dang khác trong thư mục làm việc; quét hết vào commit của admin là
  *    cách chắc chắn nhất để một lần "Xuất bản" kéo theo thứ chẳng ai định gửi đi.
- * 3. **Không bao giờ làm hỏng lần lưu.** Lúc gọi tới đây thì file đã ghi xong và trang đã đúng;
- *    git chỉ là lớp lịch sử. Máy chủ không phải kho git, chưa đặt danh tính git, remote không tới
- *    được — tất cả đều trả về `committed: false` kèm lý do để hiện lên màn hình admin, chứ không
- *    ném lỗi ra ngoài và làm người biên tập tưởng bài viết chưa được lưu.
+ * 3. **Mọi commit mang skip phrase.** Render tự rebuild và redeploy mỗi khi có push vào nhánh đã
+ *    liên kết, và service này có gắn persistent disk nên redeploy là downtime thật. Không có skip
+ *    phrase thì mỗi lần biên tập viên bấm Xuất bản là một lần site sập vài phút để build lại chính
+ *    nội dung vừa đăng. Dữ liệu vẫn lên remote an toàn; lần deploy thật tiếp theo — do người phát
+ *    triển đẩy mã nguồn — sẽ checkout ra đúng dữ liệu mới nhất.
+ * 4. **`pull --rebase` trước khi push.** Repo trên máy chủ tụt lại phía sau mỗi lần có người đẩy mã
+ *    nguồn từ máy khác, và khi đó `push` fail vì non-fast-forward.
+ * 5. **Không bao giờ làm hỏng lần lưu, nhưng cũng không bao giờ im lặng.** Lúc gọi tới đây thì file
+ *    đã ghi xong và trang đã đúng, nên không lỗi nào ở đây được ném ra ngoài. Nhưng "đã lưu" mà dữ
+ *    liệu vẫn sẽ mất là kiểu hỏng tệ nhất, nên mỗi kết quả mang theo một `level`: commit không chạy
+ *    vì nội dung không đổi là `ok`, còn bất cứ thứ gì khiến thay đổi **chưa lên được remote** là
+ *    `alert` — màn hình admin hiện nó bằng màu đỏ và nhật ký ghi thêm một dòng.
  */
+
+/**
+ * Skip phrase của Render, đặt ở dòng đầu lời nhắn commit vì đó là dòng Render đọc.
+ *
+ * Các dạng được chấp nhận: `[skip render]` / `[render skip]`, và `render` có thể thay bằng `deploy`
+ * hoặc `cd`.
+ */
+const SKIP_PHRASE = "[skip render]";
 
 /** Git treo là treo cả yêu cầu HTTP; mọi lệnh đều có hạn. */
 const TIMEOUT_MS = 15_000;
-const PUSH_TIMEOUT_MS = 60_000;
+const NETWORK_TIMEOUT_MS = 60_000;
+
+function isProduction(): boolean {
+  return process.env.NODE_ENV === "production";
+}
 
 /**
- * Push chỉ chạy khi được bật rõ ràng.
+ * Push có chạy hay không.
  *
- * Mặc định tắt vì push là thao tác ra mạng: nó chậm, cần thông tin xác thực, và có thể thất bại vì
- * lý do chẳng liên quan gì tới nội dung vừa sửa (remote đã đi trước). Bật `ADMIN_GIT_PUSH=1` khi
- * máy chủ thật sự có quyền đẩy lên remote.
+ * Mặc định **theo môi trường**, không phải mặc định tắt. Trên production, push là điều kiện để dữ
+ * liệu còn sống qua lần deploy sau, nên nó phải tự bật — một biến môi trường quên đặt không được
+ * phép âm thầm biến mọi bài viết thành tạm thời. Ở môi trường phát triển thì ngược lại: bật sẵn sẽ
+ * đẩy thẳng dữ liệu thử nghiệm trên máy lập trình viên lên remote thật.
+ *
+ * `ADMIN_GIT_PUSH=1` / `=0` ghi đè cả hai chiều.
  */
 function pushEnabled(): boolean {
-  return process.env.ADMIN_GIT_PUSH === "1";
+  const setting = process.env.ADMIN_GIT_PUSH?.trim().toLowerCase();
+  if (setting === "1" || setting === "true") return true;
+  if (setting === "0" || setting === "false") return false;
+  return isProduction();
 }
 
 async function git(args: string[], timeout = TIMEOUT_MS) {
@@ -68,7 +97,7 @@ function reasonOf(error: unknown): string {
 }
 
 /**
- * Ghi một commit chứa đúng những file được liệt kê.
+ * Ghi một commit chứa đúng những file được liệt kê, rồi đưa nó lên remote.
  *
  * `paths` là đường dẫn tương đối gốc repo, dùng dấu `/` — git nhận dạng đó trên cả Windows, còn
  * `path.join` của Windows cho dấu `\` mà git coi là ký tự thoát trong pathspec.
@@ -77,12 +106,22 @@ export async function commitDataChange(
   paths: string[],
   message: string,
 ): Promise<CommitResult> {
-  if (paths.length === 0) return { committed: false, reason: "Không có file nào để commit" };
+  if (paths.length === 0) {
+    return { committed: false, level: "warn", reason: "Không có file nào để commit" };
+  }
+
+  // Skip phrase đi vào dòng đầu, nơi Render đọc.
+  const lines = message.split("\n");
+  const fullMessage = [`${lines[0]} ${SKIP_PHRASE}`, ...lines.slice(1)].join("\n");
 
   try {
     await git(["rev-parse", "--git-dir"]);
   } catch {
-    return { committed: false, reason: "Thư mục máy chủ không phải kho git" };
+    return {
+      committed: false,
+      level: "alert",
+      reason: "Thư mục máy chủ không phải kho git — thay đổi này sẽ mất khi deploy lại",
+    };
   }
 
   try {
@@ -90,18 +129,19 @@ export async function commitDataChange(
     // tạo ra `drafts.json` là đúng trường hợp đó).
     await git(["add", "--", ...paths]);
   } catch (error) {
-    return { committed: false, reason: reasonOf(error) };
+    return { committed: false, level: "alert", reason: reasonOf(error) };
   }
 
   try {
-    await git(["commit", "-m", message, "--", ...paths]);
+    await git(["commit", "-m", fullMessage, "--", ...paths]);
   } catch (error) {
     const reason = reasonOf(error);
-    // "nothing to commit" là kết quả bình thường: lưu lại đúng nội dung cũ thì không có gì để ghi.
+    // "nothing to commit" là kết quả bình thường: lưu lại đúng nội dung cũ thì không có gì để ghi,
+    // và cũng không có gì để mất.
     if (/nothing to commit|no changes added/i.test(reason)) {
-      return { committed: false, reason: "Nội dung không đổi, không có gì để commit" };
+      return { committed: false, level: "ok", reason: "Nội dung không đổi, không có gì để commit" };
     }
-    return { committed: false, reason };
+    return { committed: false, level: "alert", reason };
   }
 
   let hash: string | undefined;
@@ -111,14 +151,57 @@ export async function commitDataChange(
     // Commit đã xong rồi; không đọc được hash chỉ làm thông báo bớt cụ thể.
   }
 
-  if (!pushEnabled()) return { committed: true, hash };
+  if (!pushEnabled()) {
+    return isProduction()
+      ? {
+          committed: true,
+          hash,
+          pushed: false,
+          level: "alert",
+          reason:
+            "ADMIN_GIT_PUSH đang tắt trên production: thay đổi chỉ nằm trên máy chủ và sẽ mất ở lần deploy tới",
+        }
+      : {
+          committed: true,
+          hash,
+          pushed: false,
+          level: "ok",
+          reason: "Đã commit trên máy (môi trường phát triển nên không push)",
+        };
+  }
 
   try {
-    await git(["push"], PUSH_TIMEOUT_MS);
-    return { committed: true, hash, pushed: true };
+    // `--autostash` vì thư mục làm việc trên máy chủ không bảo đảm sạch, và một file rác sẽ làm
+    // rebase từ chối chạy.
+    await git(["pull", "--rebase", "--autostash"], NETWORK_TIMEOUT_MS);
   } catch (error) {
-    // Commit vẫn còn nguyên trên máy chủ, chỉ là chưa lên remote — nói rõ chứ không nuốt lỗi.
-    return { committed: true, hash, pushed: false, reason: "Đã commit nhưng push thất bại: " + reasonOf(error) };
+    // Dừng giữa chừng thì repo đang kẹt ở trạng thái rebase; dọn lại để lần lưu sau không gặp một
+    // kho dở dang. `--abort` hỏng cũng không sao — nó chỉ có nghĩa là rebase chưa kịp bắt đầu.
+    try {
+      await git(["rebase", "--abort"]);
+    } catch {
+      // không có rebase nào đang chạy
+    }
+    return {
+      committed: true,
+      hash,
+      pushed: false,
+      level: "alert",
+      reason: "Đã commit nhưng KHÔNG đồng bộ được với remote: " + reasonOf(error),
+    };
+  }
+
+  try {
+    await git(["push"], NETWORK_TIMEOUT_MS);
+    return { committed: true, hash, pushed: true, level: "ok" };
+  } catch (error) {
+    return {
+      committed: true,
+      hash,
+      pushed: false,
+      level: "alert",
+      reason: "Đã commit nhưng PUSH THẤT BẠI — thay đổi sẽ mất khi deploy lại: " + reasonOf(error),
+    };
   }
 }
 
