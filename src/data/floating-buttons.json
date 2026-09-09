@@ -2,7 +2,7 @@
  {
   "id": "phone",
   "title": "Phone",
-  "href": "tel:",
+  "href": "tel:0900000000",
   "icon": "/assets/ui/phone.svg"
  },
  {
@@ -15,6 +15,12 @@
   "id": "zalo",
   "title": "Zalo",
   "href": "https://zalo.me/",
+  "icon": "/assets/zalo-D_eR5Onp.svg"
+ },
+ {
+  "id": "e2e-extra",
+  "title": "E2E",
+  "href": "https://example.com/e2e",
   "icon": "/assets/zalo-D_eR5Onp.svg"
  }
 ]
