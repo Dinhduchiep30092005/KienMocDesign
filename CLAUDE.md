@@ -95,7 +95,7 @@ Content lives in `src/data/` as a snapshot of the live CMS API, read **at runtim
 | File | Source endpoint |
 |---|---|
 | `categories.json` | `/api/public/category` — 17 categories, each with a `body: {name, props}[]` |
-| `posts.json` | `/api/public/service/detail?id=…` — card fields for 77 posts |
+| `posts.json` | `/api/public/service/detail?id=…` — 77 projects: card fields **plus** the `body` blocks of their detail pages |
 | `contact.json` | `/api/public/contact-info` |
 | `floating-buttons.json` | *(ours, not the CMS — see "The admin")* |
 
@@ -508,12 +508,39 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 ## Scope boundaries
 
 Cloned: the 7 requested routes (`/`, `/du-an`, `/dich-vu`, `/video`, `/gioi-thieu`, `/tin-tuc`,
-`/lien-he`) plus the 10 sub-category routes the header dropdown links to, and a port of the
-original's 404 view.
+`/lien-he`) plus the 10 sub-category routes the header dropdown links to, the **77 project detail
+pages** under `/du-an/…`, and a port of the original's 404 view.
 
-Not cloned: project and news **detail** pages (their galleries are ~3,000 further images). Card
-links to them land on the 404 page. Contact/booking forms are client-only — the original's
-`/public/contact` endpoint is not called.
+**Project detail pages are not a second kind of page.** On nutdesign.vn, `/du-an/<…>` runs through
+the same `DynamicPage` as every category route — the only difference is that the block array comes
+from `getPostBySlug` instead of `getCategoryBySlug`. So the clone reuses `DynamicRenderer` and every
+section component unchanged, and `posts.json` gained a `body` in the same shape `categories.json`
+has. Three section components were added for them (`ProjectDetailSection`, `GallerySlider`,
+`NewsFeature`); the scoped CSS of all three was already inside the vendored `site.css`, so no CSS
+was written.
+
+They live at `src/app/(site)/du-an/[...slug]/page.tsx` — the clone's only dynamic segment, and a
+**catch-all**, for two reasons that are both read off the data rather than chosen. Projects are not
+a closed list: `/admin` can add one, and a `page.tsx` per project would make "publish a project"
+mean "edit source and deploy". And project slugs are not uniformly two segments — 28 of the 77 are
+`du-an/thiet-ke/<name>`, verified to render on the original, so a single `[slug]` would drop more
+than a third of them. `generateStaticParams` still prerenders all 77.
+
+**Their gallery images were deliberately not mirrored.** The 77 galleries reference ~3,300 further
+`/files/*` images at roughly 2.5 GB — and `src/data` plus `public/files` live in the repo that
+Render re-checks-out on every deploy, so mirroring them would break deploys rather than merely
+bloat the tree (re-encoding to WebP only gets it to ~600 MB, still far too much). What *was*
+downloaded is each project's banner and detail image (185 files, +19 MB, re-encoded to WebP where
+that came out smaller), plus the full gallery of two sample projects
+(`nha-pho-ninh-binh-thiet-ke`, `nha-pho-nam-dinh-thiet-ke`) so at least two pages can be diffed
+against the original numerically. Every other project's `GallerySlider` is seeded with that
+project's own two local images. The consequence that matters: **no dangling reference exists**, so
+`check:orphans` stays meaningful — and the galleries are placeholders the operator replaces through
+`/admin`, which is what they are for.
+
+Not cloned: news **detail** pages on the original (the blog at `/tin-tuc` replaces them —
+see Task 08). Contact/booking forms are client-only — the original's `/public/contact` endpoint is
+not called.
 
 Per the user's explicit request, **both the logo and the "TRANG CHỦ" menu entry link to `/`**, the
 cloned homepage. On nutdesign.vn "TRANG CHỦ" points at `/home` instead.

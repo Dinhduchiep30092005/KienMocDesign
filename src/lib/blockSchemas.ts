@@ -288,6 +288,36 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
     ],
   },
 
+  GallerySlider: {
+    label: "Lưới ảnh dự án",
+    description: "Lưới ảnh kiểu mosaic; bấm vào một ảnh để mở xem toàn màn hình.",
+    fields: [
+      {
+        key: "images",
+        label: "Ảnh trong lưới",
+        type: "imageList",
+        itemKey: "backgroundImg",
+        required: true,
+        min: 1,
+        hint: "Mỗi ô rộng hẹp khác nhau tuỳ tỉ lệ ảnh — ảnh ngang chiếm hai cột, ảnh dọc chiếm một.",
+      },
+      {
+        key: "gap",
+        label: "Khoảng cách giữa các ô",
+        type: "number",
+        // Khác `ListProject.perPage`: CMS gửi số nguyên ở khối này, không phải chuỗi.
+        emit: "number",
+        min: 0,
+        max: 48,
+        unit: "px",
+      },
+    ],
+    // `rowHeight` nằm cùng nhóm với `fontSizeTitle`: CMS gửi nó (33 trang có `rowHeight: 100`)
+    // nhưng component gốc khai báo `baseRow` và không hề đọc tới, nên bản gốc vẫn dựng lưới với
+    // `baseRow = 10`. Cho nó một ô nhập sẽ là dựng ra một cái nút không nối vào đâu cả.
+    passthrough: [CHILD_NAME, "rowHeight"],
+  },
+
   ImageContentSection: {
     label: "Ảnh cạnh nội dung",
     description: "Ảnh một bên, tiêu đề và nội dung bên còn lại.",
@@ -399,6 +429,45 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
     ],
   },
 
+  NewsFeature: {
+    label: "Dự án khác",
+    description: "Khối cuối trang chi tiết: vài thẻ dự án kèm nút xem thêm.",
+    fields: [
+      { key: "title", label: "Tiêu đề", type: "text", required: true },
+      { key: "content", label: "Mô tả", type: "richtext" },
+      {
+        key: "items",
+        label: "Dự án hiển thị",
+        type: "itemPicker",
+        required: true,
+        min: 1,
+        // Lưới là ba cột, nên bốn dự án sẽ để lại một thẻ lẻ ở hàng dưới.
+        multipleOf: { value: 3, reason: "Lưới xếp ba thẻ một hàng." },
+        hint: "Dòng mô tả dưới mỗi thẻ được lấy tự động từ nội dung của dự án được chọn.",
+      },
+      {
+        key: "button",
+        label: "Nút bấm",
+        type: "objectList",
+        single: true,
+        addLabel: "Thêm nút",
+        // Không dùng `BUTTON_FIELDS` được: ở khối này `slug` **không** bắt buộc. 26 trang chi tiết
+        // đang chạy có nút "Xem thêm" mà không hề kèm khoá `slug`, và bản gốc vẫn dựng nút đó
+        // (`normalizedLink(undefined)` trả về `"#"`). Bắt buộc trường này sẽ khoá 26 trang thật
+        // lại không lưu được — đúng kiểu ràng buộc mà `check:blocks` sinh ra để bắt.
+        fields: [
+          { key: "name", label: "Chữ trên nút", type: "text", required: true },
+          {
+            key: "slug",
+            label: "Liên kết",
+            type: "link",
+            hint: "Để trống thì nút vẫn hiện nhưng không dẫn đi đâu.",
+          },
+        ],
+      },
+    ],
+  },
+
   NewsList: {
     label: "Danh sách tin tức",
     description: "Danh sách bài viết dạng dọc, có phân trang.",
@@ -422,6 +491,29 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         required: true,
         min: 1,
         max: 48,
+      },
+    ],
+  },
+
+  ProjectDetailSection: {
+    label: "Mô tả dự án",
+    description: "Hai cột: phần chữ giới thiệu một bên, ảnh kèm chú thích bên kia.",
+    fields: [
+      {
+        key: "title",
+        label: "Tiêu đề",
+        type: "text",
+        required: true,
+        hint: "Đây là tiêu đề chính (thẻ h1) của trang chi tiết.",
+      },
+      { key: "content", label: "Nội dung", type: "richtext" },
+      { key: "image", label: "Ảnh", type: "image", required: true },
+      { key: "descriptionImage", label: "Chú thích dưới ảnh", type: "richtext" },
+      {
+        key: "reverse",
+        label: "Đảo bên ảnh và chữ",
+        type: "switch",
+        hint: "Bật thì ảnh sang trái, chữ sang phải.",
       },
     ],
   },

@@ -34,6 +34,19 @@ export type Post = {
   backgroundImg?: string;
   categoryId?: number;
   subCategoryIds?: number[];
+  /**
+   * Thân trang chi tiết dự án — cùng dạng `BodyBlock[]` như `Category.body`, vì bản gốc dựng
+   * `/du-an/<slug>` bằng đúng `DynamicPage` đã dựng các trang danh mục.
+   *
+   * CMS trả trường này về dưới dạng **chuỗi** JSON; ảnh chụp trong repo lưu nó đã parse, giống hệt
+   * cách `categories.json` lưu `body`, để hai loại trang dùng chung được cả trình sửa lẫn trình
+   * kiểm tra.
+   *
+   * Trường này ở lại phía máy chủ. `getClientContent` không gửi nó đi — 77 thân trang là hơn nửa
+   * megabyte JSON, và thứ duy nhất phía trình duyệt cần từ nó là đoạn trích ba dòng của
+   * `NewsFeature`, đã tính sẵn thành `excerpt`.
+   */
+  body?: BodyBlock[];
 };
 
 export type ContactInfo = {
@@ -51,6 +64,14 @@ export type ListItem = {
   name: string;
   slug: string;
   backgroundImg?: string;
+  /**
+   * Đoạn mô tả ngắn của thẻ; chỉ `NewsFeature` đọc tới.
+   *
+   * Bản gốc rút nó ở trình duyệt từ `item.body` của bài được trỏ tới. Bản port tính sẵn ở máy chủ
+   * bằng `bodyExcerpt()` rồi mới gửi xuống, vì gửi cả `body` thì mỗi trang phải cõng thêm hơn nửa
+   * megabyte JSON để lấy ra ba dòng chữ. HTML render ra không khác một ký tự.
+   */
+  excerpt?: string;
 };
 
 /**
@@ -147,14 +168,24 @@ export type ContentSnapshot = {
  * the server, and it is by far the biggest part of `categories.json`. The client only ever reads
  * category *card* fields (menu tree, project filter), so shipping bodies would be dead weight.
  */
-export type ClientCategory = Omit<Category, "body">;
+export type ClientCategory = Omit<Category, "body"> & {
+  /** Xem `ListItem.excerpt`: đoạn trích tính sẵn từ `body`, thay cho việc gửi cả `body`. */
+  excerpt?: string;
+};
 
 /**
  * Likewise for posts: `resolveItems` is the only thing client code does with them, and it reads
  * these four fields. `description`, `categoryId` and `subCategoryIds` would otherwise ride along in
  * every page's payload without a single reader.
  */
-export type ClientPost = Pick<Post, "id" | "name" | "slug" | "backgroundImg">;
+export type ClientPost = Pick<Post, "id" | "name" | "slug" | "backgroundImg"> & {
+  /**
+   * Đoạn trích tính sẵn từ `body` (xem `ListItem.excerpt`). Trường thứ năm này là cái giá rẻ hơn
+   * hẳn phương án gửi `body`: `NewsFeature` cần ba dòng chữ của bài được trỏ tới, còn `body` của
+   * 77 dự án là hơn nửa megabyte JSON trên **mỗi** trang.
+   */
+  excerpt?: string;
+};
 
 export type ClientContent = {
   categories: ClientCategory[];

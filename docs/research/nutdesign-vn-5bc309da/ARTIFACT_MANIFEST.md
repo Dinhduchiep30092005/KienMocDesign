@@ -4,7 +4,7 @@
 | Source | Local file |
 |---|---|
 | `GET https://nutdesign.vn/api/public/category` | `src/data/categories.json` (17 categories, `body` pre-parsed) |
-| `GET https://nutdesign.vn/api/public/service/detail?id=1..85` | `src/data/posts.json` (77 posts that exist; card fields only) |
+| `GET https://nutdesign.vn/api/public/service/detail?id=1..90` | `src/data/posts.json` (77 projects; card fields **and** the `body` of each detail page) |
 | `GET https://nutdesign.vn/api/public/contact-info` | `src/data/contact.json` |
 
 8 of the 85 probed post ids returned no record — those ids do not exist on the live site, and none of
@@ -40,6 +40,25 @@ them are referenced by any page in scope.
 clone is the original file downloaded from nutdesign.vn.
 
 ## Deliberately not downloaded
-The full-resolution galleries inside project detail pages (~3,060 further `/files/*` images, several
-GB). Project and news *detail* pages were outside the requested scope, so their images were not
-mirrored — see the known-gaps note in the completion report.
+The full-resolution galleries inside project detail pages: ~3,300 further `/files/*` images,
+measured at roughly 2.5 GB (≈758 KB average, sampled — consistent with the 93 MB / 121 files the
+clone already carried).
+
+This is a deploy constraint, not a preference. `src/data` and `public/files` are in the repo, and
+Render re-checks-out the repo on every deploy, so those gigabytes would break deploys rather than
+merely bloat the tree; re-encoding everything to WebP was measured to land near 600 MB, which is
+still far past what the service can carry.
+
+What **was** downloaded, with the operator's agreement:
+
+- the `BannerOverlay` and `ProjectDetailSection` image of **every** project — 185 files, +19 MB,
+  re-encoded to WebP at max width 1920 where that came out smaller than the original bytes (the
+  same "only if smaller" rule `/admin`'s upload path uses);
+- the **full gallery** of two sample projects, `nha-pho-ninh-binh-thiet-ke` (12 images) and
+  `nha-pho-nam-dinh-thiet-ke` (15), so at least two detail pages can be diffed numerically against
+  the original.
+
+Every other project's `GallerySlider` is seeded with that project's own two downloaded images. That
+is the part worth keeping in mind: it means **no `/files/…` reference in the data points at a file
+that is not on disk**, so `check:orphans` still answers a real question. Those galleries are
+placeholders for the operator to fill through `/admin`.

@@ -6,11 +6,14 @@ import BaseCoverflowShowcase from "./sections/BaseCoverflowShowcase";
 import BaseImageSwiper from "./sections/BaseImageSwiper";
 import ContactMapSection from "./sections/ContactMapSection";
 import ContactSection from "./sections/ContactSection";
+import GallerySlider from "./sections/GallerySlider";
 import ImageContentSection from "./sections/ImageContentSection";
 import IntroSection from "./sections/IntroSection";
 import ListProject from "./sections/ListProject";
 import MapSection from "./sections/MapSection";
+import NewsFeature from "./sections/NewsFeature";
 import NewsList from "./sections/NewsList";
+import ProjectDetailSection from "./sections/ProjectDetailSection";
 import ProjectFilter from "./sections/ProjectFilter";
 import ProjectSearch from "./sections/ProjectSearch";
 import SpaceSection from "./sections/SpaceSection";
@@ -32,11 +35,14 @@ const REGISTRY: Record<string, React.ComponentType<any>> = {
   BaseImageSwiper,
   ContactMapSection,
   ContactSection,
+  GallerySlider,
   ImageContentSection,
   IntroSection,
   ListProject,
   MapSection,
+  NewsFeature,
   NewsList,
+  ProjectDetailSection,
   ProjectFilter,
   ProjectSearch,
   SpaceSection,

@@ -93,7 +93,21 @@ type ScanCategory = {
   body?: BodyBlock[] | null;
 };
 
-type ScanPost = { id: number; name: string; slug?: string; backgroundImg?: string | null };
+type ScanPost = {
+  id: number;
+  name: string;
+  slug?: string;
+  backgroundImg?: string | null;
+  /**
+   * Thân trang chi tiết dự án.
+   *
+   * Bài viết từng chỉ là một tấm thẻ — một cái tên và một tấm ảnh — nên phép quét chỉ nhìn
+   * `backgroundImg`. Từ khi `/du-an/<…>` có trang chi tiết, mỗi bài mang theo cả một mảng khối, và
+   * đó mới là nơi **phần lớn** đường dẫn ảnh của cả kho nằm. Bỏ nó ra ngoài thì một ảnh bị xoá chỉ
+   * còn được nhắc tới từ một trang dự án sẽ lọt qua đúng cái lưới dựng ra để bắt nó.
+   */
+  body?: BodyBlock[] | null;
+};
 
 type ScanDraft = { status?: string; body?: BodyBlock[] | null };
 
@@ -389,14 +403,17 @@ class Scanner {
 
     for (const post of posts) {
       this.counts.posts += 1;
+      const where = `Bài viết "${post.name}" (#${post.id})`;
       this.checkImage(post.backgroundImg, {
         scope: "post",
-        where: `Bài viết "${post.name}" (#${post.id})`,
+        where,
         slug: "",
         block: null,
         blockName: null,
         field: "backgroundImg",
       });
+      // Trang chi tiết dự án là một mảng khối y như trang danh mục, nên quét bằng đúng một hàm.
+      if (Array.isArray(post.body)) this.scanBody(post.body, "post", where, post.slug ?? "");
     }
 
     for (const post of this.input.blogPosts ?? []) {

@@ -23,12 +23,26 @@ export default function QImg({
   alt,
   className,
   ratio,
+  fit,
+  position,
   "data-v": scope,
 }: {
   src: string;
   alt?: string;
   className?: string;
   ratio?: number;
+  /**
+   * `object-fit` của thẻ `<img>` bên trong, đúng như prop `fit` của QImg.
+   *
+   * Bản gốc **luôn** đặt `objectFit`/`objectPosition` inline, kể cả khi dùng giá trị mặc định
+   * (`"cover"` / `"50% 50%"`). Bản port này chỉ phát ra khi nơi gọi truyền vào, và đó là chủ ý:
+   * mọi nơi gọi sẵn có đang render **không** có thuộc tính `style`, các trang ấy đã được đối chiếu
+   * số đo với bản gốc và khớp, nên bật mặc định lên sẽ sửa HTML của toàn bộ trang để đổi lấy một
+   * thứ không ai nhìn thấy — đồng thời có nguy cơ đè lên `object-fit` mà stylesheet đã vendor đang
+   * đặt cho vài ảnh. Nơi nào bản gốc nói rõ `fit` thì truyền vào, và HTML ra giống hệt.
+   */
+  fit?: string;
+  position?: string;
   "data-v"?: string;
 }) {
   const scopeAttr = scope ? { [scope]: "" } : {};
@@ -53,6 +67,14 @@ export default function QImg({
           className="q-img__image q-img__image--with-transition q-img__image--loaded"
           src={src}
           alt={alt}
+          style={
+            fit || position
+              ? {
+                  objectFit: fit as React.CSSProperties["objectFit"],
+                  objectPosition: position ?? "50% 50%",
+                }
+              : undefined
+          }
           loading="lazy"
           aria-hidden="true"
           draggable={false}

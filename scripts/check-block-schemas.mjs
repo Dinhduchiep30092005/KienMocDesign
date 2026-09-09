@@ -1,5 +1,10 @@
 /**
- * Đối chiếu `src/lib/blockSchemas.ts` với dữ liệu thật trong `src/data/categories.json`.
+ * Đối chiếu `src/lib/blockSchemas.ts` với dữ liệu thật trong `src/data/categories.json` **và**
+ * trong `src/data/posts.json`.
+ *
+ * Trang chi tiết dự án dùng đúng cơ chế khối như trang danh mục, nên bỏ `posts.json` ra ngoài phép
+ * kiểm này sẽ để 77 trang có khối mà không ai đối chiếu — đúng khoảng trống mà script này sinh ra
+ * để lấp.
  *
  * Chạy: `node scripts/check-block-schemas.mjs`
  *
@@ -77,11 +82,14 @@ const failures = [];
 const advisories = [];
 const seen = new Set();
 
-for (const category of categories) {
-  for (const [index, block] of (category.body ?? []).entries()) {
+/** Trang danh mục và trang chi tiết dự án đều là một mảng khối — kiểm cả hai bằng cùng một vòng. */
+const pages = [...categories, ...posts];
+
+for (const page of pages) {
+  for (const [index, block] of (page.body ?? []).entries()) {
     seen.add(block.name);
     const schema = BLOCK_SCHEMAS[block.name];
-    const where = `${category.slug} · khối ${index + 1} (${block.name})`;
+    const where = `${page.slug} · khối ${index + 1} (${block.name})`;
 
     if (!schema) {
       missing.push(`${where}: chưa có schema`);
@@ -117,7 +125,8 @@ for (const category of categories) {
 const unused = Object.keys(BLOCK_SCHEMAS).filter((name) => !seen.has(name));
 
 console.log(
-  `Đã kiểm tra ${Object.keys(BLOCK_SCHEMAS).length} schema trên ${categories.length} trang ` +
+  `Đã kiểm tra ${Object.keys(BLOCK_SCHEMAS).length} schema trên ${pages.length} trang ` +
+    `(${categories.length} danh mục + ${posts.length} dự án) ` +
     `(${images.size} ảnh, ${refs.size} mục nội dung).`,
 );
 if (unused.length) console.log(`Schema chưa dùng trong dữ liệu hiện tại: ${unused.join(", ")}`);

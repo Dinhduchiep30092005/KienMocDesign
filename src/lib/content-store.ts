@@ -4,6 +4,7 @@ import { readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { isPublicPost, sortByNewest } from "./blog-schema";
+import { bodyExcerpt } from "./content";
 import { BLOG_BASE, type BlogCategory, type BlogPost } from "./blog-types";
 import type {
   Category,
@@ -152,6 +153,18 @@ export async function getFooter(): Promise<FooterContent> {
   return (await getContent()).footer;
 }
 
+/**
+ * Tìm một bài trong `posts.json` theo slug **đầy đủ** (`"du-an/vinhomes-dcapitale"`), đúng cái
+ * `getPostBySlug` của bản gốc nhận.
+ *
+ * Trả về `undefined` chứ không ném lỗi: trang chi tiết trả 404 cho slug lạ, giống bản gốc render
+ * `ErrorNotFound` khi API không trả về bài nào.
+ */
+export async function findPost(slug: string): Promise<Post | undefined> {
+  const posts = await getPosts();
+  return posts.find((post) => post.slug === slug);
+}
+
 export async function findCategory(slug: string): Promise<Category | undefined> {
   return (await getCategories()).find((c) => c.slug === slug);
 }
@@ -183,12 +196,16 @@ export async function getClientContent(): Promise<ClientContent> {
       align: c.align,
       sortOrder: c.sortOrder,
       parentId: c.parentId,
+      excerpt: bodyExcerpt(c.body),
     })),
     posts: posts.map((p) => ({
       id: p.id,
       name: p.name,
       slug: p.slug,
       backgroundImg: p.backgroundImg,
+      // Đoạn trích được tính **ở đây**, không phải ở trình duyệt như bản gốc: `NewsFeature` chỉ cần
+      // ba dòng chữ, còn `body` của 77 dự án là hơn nửa megabyte sẽ đi kèm mọi trang nếu gửi thô.
+      excerpt: bodyExcerpt(p.body),
     })),
     contactInfo,
     // Gửi nguyên, không lọc trường như hai danh sách trên: mỗi nút chỉ có bốn trường và
