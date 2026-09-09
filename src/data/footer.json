@@ -1,0 +1,48 @@
+{
+ "brandHeading": "Kiến Mộc Design",
+ "openingHours": "Thời gian mở cửa: 8h30 – 18h00 từ Thứ 2 đến Thứ 7",
+ "mapLabel": "Kiến Mộc Design trên Google Map",
+ "mapHref": "https://maps.app.goo.gl/ay4N3jnoJarhpFr18",
+ "socialHeading": "Thông tin liên hệ",
+ "socials": [
+  {
+   "id": "facebook",
+   "href": "https://www.facebook.com/Nutdesign247",
+   "icon": "fab fa-facebook-f"
+  },
+  {
+   "id": "youtube",
+   "href": "https://www.youtube.com/@nutdesign1795",
+   "icon": "fab fa-youtube"
+  },
+  {
+   "id": "tiktok",
+   "href": "https://www.tiktok.com/@nutdesign",
+   "icon": "fa-brands fa-tiktok"
+  },
+  {
+   "id": "behance",
+   "href": "https://www.behance.net/designnut1",
+   "icon": "fa-brands fa-behance"
+  }
+ ],
+ "supportHeading": "Hỗ trợ khách hàng",
+ "supportLinks": [
+  {
+   "label": "Chính sách bảo mật thông tin",
+   "href": "/chinh-sach-bao-mat-thong-tin"
+  },
+  {
+   "label": "Quy định và chính sách",
+   "href": "/quy-dinh-va-chinh-sach"
+  }
+ ],
+ "bookingHeading": "Đặt lịch tư vấn",
+ "bookingIntro": "Đặt lịch hẹn trực tiếp tại showroom để được các KTS Kiến Mộc Design tư vấn.",
+ "teamLink": {
+  "label": "Đội ngũ KTS nhiều năm kinh nghiệm",
+  "href": "/doi-ngu-kien-truc-su"
+ },
+ "directorLine": "KTS - TGĐ: Ngọc Tùng",
+ "copyright": "2025 – Copyright by Kiến Mộc Design"
+}
