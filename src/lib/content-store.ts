@@ -11,6 +11,7 @@ import type {
   ContactInfo,
   ContentSnapshot,
   FloatingButton,
+  FooterContent,
   Post,
 } from "./types";
 
@@ -39,6 +40,7 @@ export const CONTENT_FILES = {
   floatingButtons: "floating-buttons.json",
   blogPosts: "blog-posts.json",
   blogCategories: "blog-categories.json",
+  footer: "footer.json",
 } as const;
 
 export type ContentFile = keyof typeof CONTENT_FILES;
@@ -78,7 +80,7 @@ async function readJson<T>(file: ContentFile): Promise<T> {
 }
 
 async function load(): Promise<ContentSnapshot> {
-  const [categories, posts, contact, floatingButtons, blogPosts, blogCategories] =
+  const [categories, posts, contact, floatingButtons, blogPosts, blogCategories, footer] =
     await Promise.all([
       readJson<Category[]>("categories"),
       readJson<Post[]>("posts"),
@@ -86,6 +88,7 @@ async function load(): Promise<ContentSnapshot> {
       readJson<FloatingButton[]>("floatingButtons"),
       readJson<BlogPost[]>("blogPosts"),
       readJson<BlogCategory[]>("blogCategories"),
+      readJson<FooterContent>("footer"),
     ]);
   return {
     categories,
@@ -94,6 +97,7 @@ async function load(): Promise<ContentSnapshot> {
     floatingButtons,
     blogPosts,
     blogCategories,
+    footer,
   };
 }
 
@@ -144,6 +148,10 @@ export async function getBlogCategories(): Promise<BlogCategory[]> {
   return (await getContent()).blogCategories;
 }
 
+export async function getFooter(): Promise<FooterContent> {
+  return (await getContent()).footer;
+}
+
 export async function findCategory(slug: string): Promise<Category | undefined> {
   return (await getCategories()).find((c) => c.slug === slug);
 }
@@ -160,7 +168,7 @@ export async function getCategory(slug: string): Promise<Category> {
  * page content that only ever renders on the server, and they are most of `categories.json`.
  */
 export async function getClientContent(): Promise<ClientContent> {
-  const { categories, posts, contactInfo, floatingButtons, blogPosts } = await getContent();
+  const { categories, posts, contactInfo, floatingButtons, blogPosts, footer } = await getContent();
   const now = Date.now();
   return {
     // Picked field by field rather than spread-minus-`body`, so a field added to the CMS payload
@@ -197,6 +205,7 @@ export async function getClientContent(): Promise<ClientContent> {
       slug: `${BLOG_BASE}/${post.slug}`,
       backgroundImg: post.thumbnail,
     })),
+    footer,
   };
 }
 
@@ -216,6 +225,8 @@ const SERIALIZE: Record<ContentFile, (data: unknown) => string> = {
   // `floating-buttons.json`: một khoảng thụt, có ký tự xuống dòng cuối.
   blogPosts: (data) => JSON.stringify(data, null, 1) + "\n",
   blogCategories: (data) => JSON.stringify(data, null, 1) + "\n",
+  // Cùng quy ước với hai file trên: file của dự án, không phải bản xuất CMS.
+  footer: (data) => JSON.stringify(data, null, 1) + "\n",
   contact: (data) => JSON.stringify(data) + "\n",
   // File của admin, không phải bản xuất CMS — nên theo quy ước của git: một khoảng thụt như hai file
   // kia, kèm ký tự xuống dòng cuối.

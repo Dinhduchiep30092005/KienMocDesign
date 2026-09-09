@@ -32,7 +32,8 @@ export type AuditAction =
   | "sync-failed"
   | "login-blocked"
   | "blog"
-  | "blog-category";
+  | "blog-category"
+  | "footer";
 
 export type AuditEntry = {
   /** ISO 8601, có múi giờ. */
@@ -57,6 +58,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   "login-blocked": "KHOÁ ĐĂNG NHẬP",
   blog: "Sửa bài blog",
   "blog-category": "Sửa danh mục blog",
+  footer: "Sửa chân trang",
 };
 
 /**

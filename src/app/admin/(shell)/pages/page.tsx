@@ -32,6 +32,20 @@ export default async function AdminPagesScreen() {
         các trường cơ bản.
       </p>
 
+      {/*
+        Chân trang không phải một trang nên nó không có hàng trong bảng dưới — nhưng nó là nội dung
+        hiện ở cuối *mọi* trang, nên chỗ tự nhiên để đi tới nó là ngay đây, chứ không phải lẫn trong
+        màn hình Cài đặt cùng với thông tin liên hệ và mấy nút nổi.
+      */}
+      <div className="adm-toolbar">
+        <Link href="/admin/pages/footer" className="adm-btn adm-btn--ghost">
+          Sửa chân trang (dùng chung mọi trang)
+        </Link>
+        <span className="adm-dim">
+          Tiêu đề các cột, mạng xã hội, liên kết hỗ trợ, dòng bản quyền…
+        </span>
+      </div>
+
       <div className="adm-table-wrap">
         <table className="adm-table">
           <thead>

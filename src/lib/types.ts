@@ -70,6 +70,58 @@ export type FloatingButton = {
   icon: string;
 };
 
+/** Một liên kết ở chân trang: nhãn hiện ra và đường dẫn. */
+export type FooterLink = { label: string; href: string };
+
+/**
+ * Một biểu tượng mạng xã hội.
+ *
+ * `icon` là **tên lớp Font Awesome**, và đó là lý do nó không phải ô nhập tự do trong admin mà là
+ * một danh sách chọn (`SOCIAL_ICONS` trong `footer.ts`). Lớp CSS là hợp đồng giữa markup và bộ
+ * stylesheet gốc, không phải nội dung — cho gõ tay ở đây là mở đúng cánh cửa mà cả bản clone
+ * pixel-perfect dựa vào việc nó đóng.
+ */
+export type FooterSocial = { id: string; href: string; icon: string };
+
+/**
+ * Nội dung chân trang — dùng chung cho **mọi** trang.
+ *
+ * Giống `floating-buttons.json`: đây **không** phải dữ liệu CMS gốc. Bản gốc ghi cứng toàn bộ mấy
+ * chuỗi này trong `Footer.tsx`, và file `src/data/footer.json` được dựng ra để sửa được chúng mà
+ * không phải đụng vào mã nguồn. Giá trị mặc định của file là đúng những chuỗi đang ghi cứng, từng
+ * ký tự một, nên HTML sinh ra không đổi một byte nào so với trước khi có màn hình này.
+ *
+ * Chỉ **nội dung** nằm ở đây: chữ, đường dẫn, thứ tự. Cấu trúc bốn cột, tên lớp và biểu mẫu đặt
+ * lịch vẫn thuộc về component — người biên tập đổi được nội dung, không đổi được markup.
+ */
+export type FooterContent = {
+  /** Tiêu đề cột 1. */
+  brandHeading: string;
+  /** Dòng giờ mở cửa dưới danh sách liên hệ. */
+  openingHours: string;
+  mapLabel: string;
+  mapHref: string;
+
+  /** Tiêu đề cột 2. */
+  socialHeading: string;
+  socials: FooterSocial[];
+
+  /** Tiêu đề cột 3. */
+  supportHeading: string;
+  supportLinks: FooterLink[];
+
+  /** Tiêu đề cột 4. */
+  bookingHeading: string;
+  bookingIntro: string;
+  /** Dòng có biểu tượng, **có** liên kết. */
+  teamLink: FooterLink;
+  /** Dòng có biểu tượng, **không** liên kết — bản gốc để nó là `span`, không phải `a`. */
+  directorLine: string;
+
+  /** Dải cuối chân trang. */
+  copyright: string;
+};
+
 /** The whole CMS snapshot as read from disk at runtime. */
 export type ContentSnapshot = {
   categories: Category[];
@@ -86,6 +138,8 @@ export type ContentSnapshot = {
    */
   blogPosts: BlogPost[];
   blogCategories: BlogCategory[];
+  /** Nội dung chân trang, dùng chung mọi trang. */
+  footer: FooterContent;
 };
 
 /**
@@ -117,4 +171,11 @@ export type ClientContent = {
    * kiểm ở mỗi component.
    */
   blogPosts: BlogCard[];
+  /**
+   * Nội dung chân trang.
+   *
+   * Gửi nguyên xuống, không lọc trường như hai danh sách trên: `Footer` là component client và cần
+   * đủ mọi trường của nó. Toàn bộ chỉ là vài chuỗi và một mảng bốn phần tử.
+   */
+  footer: FooterContent;
 };

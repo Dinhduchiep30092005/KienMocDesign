@@ -9,6 +9,7 @@ import type {
   ClientContent,
   ContactInfo,
   FloatingButton,
+  FooterContent,
   ListItem,
 } from "@/lib/types";
 
@@ -74,6 +75,17 @@ export function useFloatingButtons(): FloatingButton[] {
  */
 export function useBlogCards(): BlogCard[] {
   return useContent().blogPosts;
+}
+
+/**
+ * Nội dung chân trang, dùng chung cho mọi trang.
+ *
+ * Trả nguyên khối chứ không tách từng trường thành từng hook: `Footer` là nơi duy nhất đọc nó, và
+ * mười hai hook con cho mười hai chuỗi chỉ là mười hai chỗ nữa phải sửa khi chân trang có thêm một
+ * ô.
+ */
+export function useFooter(): FooterContent {
+  return useContent().footer;
 }
 
 /** `loadByIds` bound to the current snapshot, so callers keep the original one-argument shape. */

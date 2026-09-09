@@ -451,6 +451,33 @@ src="/">` gives a real mobile viewport (delete it afterwards).
   news page in a single click. The four that are there (`trash`, `restore`, `draft`, `setCategories`)
   touch only status and taxonomy. `restore` returns a post to **draft**, never straight to live.
 
+- **The footer is data now (`src/data/footer.json`), and the default file is byte-identical output.**
+  Every string and link in `Footer.tsx` used to be hardcoded — a `MAP_LINK` constant and a `SOCIALS`
+  array included. They moved into a project-owned data file the same way the floating buttons did,
+  and the same bar applies: with the shipped defaults the rendered `<footer>` is unchanged **to the
+  byte**. That was measured, not assumed — 8241 bytes before and after — and `check:e2e` section 23
+  re-measures it on every run by saving the file back unchanged and diffing the markup. It matters
+  more here than anywhere else, because the footer renders at the bottom of *every* page.
+
+  Only content left the component. The four columns, the class names and the booking form stay in
+  `Footer.tsx`: the editor changes words, not markup. Two consequences worth keeping:
+  - **Social icons are a `<select>`, never a text input.** The value is a CSS class name, so a free
+    text box is exactly the door the pixel-perfect constraint depends on being shut — and it fails
+    silently: a typo renders nothing, with no error. `SOCIAL_ICONS` in `lib/footer.ts` lists ten
+    classes, each checked against `site.css` (both FA5 and FA6 are vendored there). `fa-telegram`
+    and `fa-zalo` are absent from that CSS, so they are absent from the list. The first four entries
+    keep the original's exact strings, including its mix of `fab` and `fa-brands` prefixes —
+    normalising them for tidiness would move the HTML off the original.
+  - **The two icon rows in the last column are two fields, not a list.** One is a `<Link>`, the other
+    a `<span>` with no href, because that is what the original does. Merging them would need an "is
+    this a link?" switch, which is an editor toggling an HTML tag.
+
+  It lives at `/admin/pages/footer`, not under `/admin/settings`: it is displayed content, the same
+  kind of work as editing a page, just shared by all of them. `footer` is a static segment so it
+  wins over `[slug]`, and no category uses that slug. There is deliberately **no draft** — a page
+  gets drafts because its content affects only itself, while "preview the footer draft on which
+  page?" has no good answer. Saving publishes, exactly like the settings screen.
+
 - **`check:security` enumerates routes from the filesystem rather than a hand-written list.** That is
   the whole point of it: a write endpoint is never reached by clicking in the admin, so "log out and
   press Save" proves only that a button is inert. A route added next month is knocked on

@@ -64,6 +64,31 @@ rồi lấy phần `body` của trang cần khôi phục từ tệp đó.
 
 ---
 
+## Sửa chân trang
+
+`/admin/pages` → nút **Sửa chân trang**, hoặc vào thẳng `/admin/pages/footer`.
+
+Chân trang hiện ở cuối **mọi** trang, nên sửa ở đây là sửa cho cả website cùng lúc. **Không có bản
+nháp**: bấm Lưu là đăng ngay, giống màn hình Cài đặt.
+
+Sửa được: tiêu đề bốn cột, dòng giờ mở cửa, nút Google Map (chữ và liên kết), danh sách mạng xã hội
+(thêm/xoá/đổi thứ tự), các liên kết "Hỗ trợ khách hàng", đoạn giới thiệu đặt lịch, dòng đội ngũ,
+dòng phụ trách, và dòng bản quyền.
+
+Vài điều hay bị hỏi:
+
+- **Số điện thoại, email, địa chỉ không nằm ở đây** mà ở `/admin/settings` — chúng dùng chung với
+  nhiều chỗ khác trên site, nên chỉ có một nơi để sửa.
+- **Biểu tượng mạng xã hội là danh sách chọn, không gõ tay được.** Giá trị của nó là tên lớp CSS;
+  gõ sai một chữ thì icon không hiện mà cũng không báo lỗi. Danh sách chỉ gồm những biểu tượng mà
+  bộ giao diện thật sự vẽ được — Telegram và Zalo không có trong đó.
+- **Liên kết bản đồ ở đây khác bản đồ nhúng ở Cài đặt.** Cái này là địa chỉ chia sẻ của Google Maps
+  cho nút bấm; cái kia là khung bản đồ nhúng trong trang.
+- Hai dòng có biểu tượng ở cột cuối: dòng đội ngũ **có** liên kết, dòng phụ trách thì **không** —
+  đúng như bản gốc, nên không có ô nhập đường dẫn cho dòng thứ hai.
+
+---
+
 ## Viết bài blog
 
 `/admin/posts` — bảng bài viết, có tab lọc **Tất cả · Đã xuất bản · Nháp · Đã lên lịch · Thùng rác**.
@@ -197,3 +222,4 @@ mật khẩu); `check:e2e` để lại vài commit trong lịch sử nhưng tr�
 - **Khối tin tức trên `/tin-tuc` để trống danh sách là cố ý**: để trống nghĩa là "tự động lấy bài
   blog mới nhất". Chọn tay chỉ khi cần ghim đúng vài bài.
 - **Bản tự lưu không phải bản sao lưu.** Nó không được commit và không sống sót qua một lần deploy.
+- **Sửa chân trang là sửa mọi trang cùng lúc**, và không có bước nháp để lùi lại.

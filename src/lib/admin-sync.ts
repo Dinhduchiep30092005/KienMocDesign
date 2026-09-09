@@ -31,6 +31,7 @@ const COMMIT_LABELS: Partial<Record<AuditAction, string>> = {
   settings: "cài đặt",
   blog: "blog",
   "blog-category": "danh mục blog",
+  footer: "chân trang",
 };
 
 /**

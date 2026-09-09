@@ -704,9 +704,118 @@ console.log("21. Blog — trả dữ liệu về nguyên trạng");
   check(!(await publicHas("/tin-tuc", BLOG_TITLE)), "trang công khai sạch dấu vết phép thử");
 }
 
+/* ---------------------------------------------------------------- Chân trang */
+
+const FOOTER = path.join(root, "src", "data", "footer.json");
+const readFooter = () => JSON.parse(readFileSync(FOOTER, "utf8"));
+const footerBefore = readFooter();
+
+/**
+ * Khối `<footer>` của trang chủ, cắt nguyên văn.
+ *
+ * Đây là phép kiểm đáng giá nhất của cả mục này. Chân trang vừa được chuyển từ chuỗi ghi cứng sang
+ * `footer.json`, và điều phải chứng minh không phải là "nó vẫn chạy" mà là "HTML không đổi một byte
+ * nào" — vì nó có mặt ở cuối **mọi** trang của bản clone pixel-perfect.
+ */
+async function footerMarkup() {
+  const html = await (await fetch(BASE + "/")).text();
+  const start = html.indexOf("<footer");
+  return html.slice(start, html.indexOf("</footer>", start) + 9);
+}
+const footerMarkupBefore = await footerMarkup();
+
+console.log("");
+console.log("23. Chân trang — lưu lại y nguyên thì HTML không đổi một byte");
+{
+  const res = await api("PUT", "/api/admin/footer", { footer: footerBefore });
+  check(res.status === 200, "lưu nguyên trạng → HTTP " + res.status);
+  check(
+    JSON.stringify(readFooter()) === JSON.stringify(footerBefore),
+    "footer.json khớp từng byte sau vòng ghi–đọc",
+  );
+  check(
+    (await footerMarkup()) === footerMarkupBefore,
+    "HTML khối <footer> khớp từng ký tự",
+  );
+  warnIfPushed(res.json?.commit);
+}
+
+console.log("");
+console.log("24. Chân trang — sửa thì hiện đúng trên trang thật");
+{
+  const changed = structuredClone(footerBefore);
+  changed.copyright = "DÒNG BẢN QUYỀN THỬ E2E";
+  changed.socials.push({
+    id: "e2e-extra",
+    href: "https://example.com/e2e",
+    icon: "fa-brands fa-instagram",
+  });
+
+  const res = await api("PUT", "/api/admin/footer", { footer: changed });
+  check(res.status === 200, "lưu → HTTP " + res.status);
+
+  const markup = await footerMarkup();
+  check(markup.includes("DÒNG BẢN QUYỀN THỬ E2E"), "dòng bản quyền mới có trên trang chủ");
+  check(markup.includes("fa-brands fa-instagram"), "icon thứ năm xuất hiện");
+  check(
+    markup.includes('href="https://example.com/e2e"'),
+    "liên kết của icon mới có trong HTML",
+  );
+
+  // Chân trang nằm trong layout nên nó phải đổi ở MỌI trang, không riêng trang chủ.
+  const other = await (await fetch(BASE + "/lien-he")).text();
+  check(other.includes("DÒNG BẢN QUYỀN THỬ E2E"), "trang khác cũng đổi theo (nằm trong layout)");
+  warnIfPushed(res.json?.commit);
+}
+
+console.log("");
+console.log("25. Chân trang — dữ liệu sai bị chặn");
+{
+  const before = hashOf(FOOTER);
+
+  const evil = structuredClone(footerBefore);
+  evil.socials[0].href = "javascript:alert(1)";
+  const res = await api("PUT", "/api/admin/footer", { footer: evil });
+  check(res.status === 422, "liên kết javascript: → HTTP " + res.status + " (mong đợi 422)");
+
+  // Icon là tên lớp CSS: chỉ những giá trị trong danh sách mới được nhận, nếu không thì người biên
+  // tập đổi được markup — đúng cánh cửa mà cả bản clone dựa vào việc nó đóng.
+  const bogus = structuredClone(footerBefore);
+  bogus.socials[0].icon = "text-red-500";
+  const res2 = await api("PUT", "/api/admin/footer", { footer: bogus });
+  check(res2.status === 422, "lớp CSS tự bịa cho icon → HTTP " + res2.status + " (mong đợi 422)");
+
+  const blank = structuredClone(footerBefore);
+  blank.copyright = "";
+  const res3 = await api("PUT", "/api/admin/footer", { footer: blank });
+  check(res3.status === 422, "bỏ trống dòng bản quyền → HTTP " + res3.status + " (mong đợi 422)");
+
+  const extra = structuredClone(footerBefore);
+  extra.className = "text-red-500";
+  const res4 = await api("PUT", "/api/admin/footer", { footer: extra });
+  check(res4.status === 400, "client gửi khoá lạ → HTTP " + res4.status + " (mong đợi 400)");
+
+  check(hashOf(FOOTER) === before, "footer.json không đổi sau bốn lần bị chặn");
+}
+
+console.log("");
+console.log("26. Chân trang — trả về nguyên trạng");
+{
+  const res = await api("PUT", "/api/admin/footer", { footer: footerBefore });
+  check(res.status === 200, "khôi phục → HTTP " + res.status);
+  check(
+    JSON.stringify(readFooter()) === JSON.stringify(footerBefore),
+    "footer.json khớp từng byte với lúc đầu",
+  );
+  check(
+    (await footerMarkup()) === footerMarkupBefore,
+    "HTML khối <footer> đã sạch dấu vết phép thử",
+  );
+}
+
 /* ---------------------------------------------------------------- Kiểm tra dữ liệu (Task 07) */
 
-console.log("\n22. Kiểm tra tham chiếu mồ côi trên dữ liệu đã trở lại nguyên trạng");
+console.log("\n27. Kiểm tra tham chiếu mồ côi trên dữ liệu đã trở lại nguyên trạng");
 {
   const res = await api("GET", "/api/admin/health");
   check(res.status === 200, `GET /api/admin/health → HTTP ${res.status}`);
