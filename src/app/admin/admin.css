@@ -482,7 +482,20 @@ a.adm-table__title:hover {
  * wp-admin only reveals a row's actions on hover, which keeps a long table quiet. Kept visible on
  * keyboard focus as well, or the links would be unreachable without a mouse.
  */
+/**
+ * Hàng thao tác dưới tên mỗi dòng bảng ("Sửa nhanh", "Sửa trang chi tiết", "Xem"…).
+ *
+ * Khoảng cách nằm ở đây chứ không phải ở chỗ gọi, vì JSX **xoá** khoảng trắng giữa hai phần tử viết
+ * trên hai dòng: `<button/>` rồi xuống dòng `<Link/>` render ra hai chữ dính liền nhau, không có gì
+ * báo. Đặt `gap` trên khung chứa nghĩa là mỗi lần có người thêm một thao tác mới, nó tự có chỗ thở
+ * — thay vì phải nhớ chèn tay một dấu phân cách và quên ở lần thứ ba.
+ */
 .adm-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
   margin-top: 2px;
   font-size: 12px;
   visibility: hidden;
