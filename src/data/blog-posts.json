@@ -1,1 +1,27 @@
-[]
+[
+ {
+  "id": 1,
+  "slug": "bai-thu-e2e-xoa-duoc",
+  "title": "BÀI THỬ E2E — XOÁ ĐƯỢC",
+  "excerpt": "Mô tả ngắn của bài thử.",
+  "content": "<h2>Mục</h2><p>Nội dung thử.</p>",
+  "thumbnail": "",
+  "categoryIds": [],
+  "tags": [
+   "e2e"
+  ],
+  "status": "draft",
+  "createdAt": "2026-09-09T06:41:58.255Z",
+  "updatedAt": "2026-09-09T06:41:58.255Z",
+  "publishedAt": null,
+  "scheduledAt": null,
+  "trashedAt": null,
+  "seo": {
+   "title": "",
+   "description": "",
+   "ogImage": "",
+   "canonical": ""
+  },
+  "autosave": null
+ }
+]
