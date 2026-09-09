@@ -1,5 +1,113 @@
 [
  {
+  "savedAt": "2026-09-09T08:20:02.232Z",
+  "by": "admin",
+  "note": "Trước khi xuất bản",
+  "body": [
+   {
+    "name": "BannerOverlay",
+    "props": {
+     "content": "By Kiến Mộc Design",
+     "title": "TIÊU ĐỀ THỬ E2E — XOÁ ĐƯỢC",
+     "image": "/files/57da7f27-e837-4b0c-a494-b15cb6790ed3.jpg"
+    }
+   },
+   {
+    "name": "VideoList",
+    "props": {
+     "button": {
+      "name": "Kênh Youtube",
+      "slug": "https://www.youtube.com/@nutdesign1795"
+     },
+     "videos": [
+      {
+       "name": "Cùng NhaF giải mã sức hút căn hộ hiện đại 120m2 cho gia đình trẻ tại Goldsilk Hà Đông",
+       "url": "https://www.youtube.com/embed/TlTlmWtMeHM?si=NZBKROM6bzfZHaw_"
+      },
+      {
+       "name": "Trải nghiệm căn Liền kề 360𝒎2 tại Vinhomes Ocenpark 3 ",
+       "url": "https://www.youtube.com/embed/CjgIEo8kjB4"
+      },
+      {
+       "name": "Hoàn thiện Trọn Gói 1 TỶ - Căn Hộ Hiện Đại The Matrix One 112m2 Có Gì ?",
+       "url": "https://www.youtube.com/embed/B78jOL-V3B4"
+      },
+      {
+       "name": "CÓ GÌ BÊN TRONG CĂN HỘ HIỆN ĐẠI 120m2 “CHUẨN GU” GIA ĐÌNH TRẺ? ",
+       "url": "https://www.youtube.com/embed/78glcF6YkqY"
+      },
+      {
+       "name": "Khám Phá Căn Hộ Hiện Đại Tại Dự Án ''Han Jardin'' - 105𝒎2 ",
+       "url": "https://www.youtube.com/embed/YS3r93m_WJE "
+      },
+      {
+       "name": "KIẾN MỘC DESIGN cùng NhaF khám Phá Căn Hộ Công Nghệ Đẹp Hơn 3D tại The Matrix One",
+       "url": "https://www.youtube.com/embed/UsbOhB1ytBE "
+      },
+      {
+       "name": "Tuyệt phẩm căn hộ The Matrix One - 112𝒎2",
+       "url": "https://www.youtube.com/embed/Fob9lVuUQ-w"
+      },
+      {
+       "name": "Hoàn thiện căn hộ thông minh chỉ với 10triệu/m2",
+       "url": "https://www.youtube.com/embed/sjamtZ7_Za0"
+      },
+      {
+       "name": "Cực phẩm căn hộ hiện đại tại dự án Havenpark - Ecopark 110𝒎2 ",
+       "url": "https://www.youtube.com/embed/b-tf3RGtFac"
+      },
+      {
+       "name": "Khám phá nội thất căn hộ đập thông Vinhomes Smart City 115𝒎2 ",
+       "url": "https://www.youtube.com/embed/Uo9cF2gKI6s "
+      },
+      {
+       "name": "Cực Phẩm Căn Hộ Hiện Đại Tại Rainbow Văn Quán - Hà Đông 120𝒎2",
+       "url": "https://www.youtube.com/embed/OVJeh6ZMgEU"
+      },
+      {
+       "name": "Trải Nghiệm \"Cuộc Sống Tương Lai\" Với CĂN HỘ SMART HOME Tại Chung cư tại Linh Đàm",
+       "url": "https://www.youtube.com/embed/BRil7Ap2-Wk "
+      },
+      {
+       "name": "THI CÔNG THỰC TẾ CĂN HỘ IMPERIA - SMART CITY ",
+       "url": "https://www.youtube.com/embed/Njp-GEvcWno "
+      },
+      {
+       "name": "KIẾN MỘC DESIGN cùng NhaF Trải Nghiệm Căn Hộ ''Thông Minh'' Tại Golden Land - 275 Nguyễn Trãi",
+       "url": "https://www.youtube.com/embed/s5KKkdVevDM?rel=0&modestbranding=1 "
+      },
+      {
+       "name": "CĂN HỘ THE TONKIN 49M2 - VINSMART CITY ",
+       "url": "https://www.youtube.com/embed/rVPVe70jhhY"
+      },
+      {
+       "name": "Thực Tế Căn Hộ The Tonkin 2 Vinhomes Smart City 83𝒎2",
+       "url": "https://www.youtube.com/embed/n33WbweZnl0 "
+      },
+      {
+       "name": "Khám Phá Nội Thất Tối Giản Căn Hộ Safira Khang Điền 95𝒎2",
+       "url": "https://www.youtube.com/embed/Go_SxGFjNcQ "
+      },
+      {
+       "name": "Thực Tế Căn Hộ CT2 A1 - Tây Nam Linh Đàm 95𝒎2 ",
+       "url": "https://www.youtube.com/embed/MfOMrtKPX6s "
+      },
+      {
+       "name": "Thực Tế Thi Công Căn Hộ Pavilion 75𝒎2",
+       "url": "https://www.youtube.com/embed/ph_NupZDYeE "
+      }
+     ]
+    }
+   },
+   {
+    "name": "ContactMapSection",
+    "props": {
+     "titleForm": "nhận giải pháp thiết kế"
+    }
+   }
+  ]
+ },
+ {
   "savedAt": "2026-09-09T08:20:00.799Z",
   "by": "admin",
   "note": "Trước khi xuất bản",
@@ -333,114 +441,6 @@
     "props": {
      "content": "By Kiến Mộc Design",
      "title": "TIÊU ĐỀ THỬ E2E — XOÁ ĐƯỢC",
-     "image": "/files/57da7f27-e837-4b0c-a494-b15cb6790ed3.jpg"
-    }
-   },
-   {
-    "name": "VideoList",
-    "props": {
-     "button": {
-      "name": "Kênh Youtube",
-      "slug": "https://www.youtube.com/@nutdesign1795"
-     },
-     "videos": [
-      {
-       "name": "Cùng NhaF giải mã sức hút căn hộ hiện đại 120m2 cho gia đình trẻ tại Goldsilk Hà Đông",
-       "url": "https://www.youtube.com/embed/TlTlmWtMeHM?si=NZBKROM6bzfZHaw_"
-      },
-      {
-       "name": "Trải nghiệm căn Liền kề 360𝒎2 tại Vinhomes Ocenpark 3 ",
-       "url": "https://www.youtube.com/embed/CjgIEo8kjB4"
-      },
-      {
-       "name": "Hoàn thiện Trọn Gói 1 TỶ - Căn Hộ Hiện Đại The Matrix One 112m2 Có Gì ?",
-       "url": "https://www.youtube.com/embed/B78jOL-V3B4"
-      },
-      {
-       "name": "CÓ GÌ BÊN TRONG CĂN HỘ HIỆN ĐẠI 120m2 “CHUẨN GU” GIA ĐÌNH TRẺ? ",
-       "url": "https://www.youtube.com/embed/78glcF6YkqY"
-      },
-      {
-       "name": "Khám Phá Căn Hộ Hiện Đại Tại Dự Án ''Han Jardin'' - 105𝒎2 ",
-       "url": "https://www.youtube.com/embed/YS3r93m_WJE "
-      },
-      {
-       "name": "KIẾN MỘC DESIGN cùng NhaF khám Phá Căn Hộ Công Nghệ Đẹp Hơn 3D tại The Matrix One",
-       "url": "https://www.youtube.com/embed/UsbOhB1ytBE "
-      },
-      {
-       "name": "Tuyệt phẩm căn hộ The Matrix One - 112𝒎2",
-       "url": "https://www.youtube.com/embed/Fob9lVuUQ-w"
-      },
-      {
-       "name": "Hoàn thiện căn hộ thông minh chỉ với 10triệu/m2",
-       "url": "https://www.youtube.com/embed/sjamtZ7_Za0"
-      },
-      {
-       "name": "Cực phẩm căn hộ hiện đại tại dự án Havenpark - Ecopark 110𝒎2 ",
-       "url": "https://www.youtube.com/embed/b-tf3RGtFac"
-      },
-      {
-       "name": "Khám phá nội thất căn hộ đập thông Vinhomes Smart City 115𝒎2 ",
-       "url": "https://www.youtube.com/embed/Uo9cF2gKI6s "
-      },
-      {
-       "name": "Cực Phẩm Căn Hộ Hiện Đại Tại Rainbow Văn Quán - Hà Đông 120𝒎2",
-       "url": "https://www.youtube.com/embed/OVJeh6ZMgEU"
-      },
-      {
-       "name": "Trải Nghiệm \"Cuộc Sống Tương Lai\" Với CĂN HỘ SMART HOME Tại Chung cư tại Linh Đàm",
-       "url": "https://www.youtube.com/embed/BRil7Ap2-Wk "
-      },
-      {
-       "name": "THI CÔNG THỰC TẾ CĂN HỘ IMPERIA - SMART CITY ",
-       "url": "https://www.youtube.com/embed/Njp-GEvcWno "
-      },
-      {
-       "name": "KIẾN MỘC DESIGN cùng NhaF Trải Nghiệm Căn Hộ ''Thông Minh'' Tại Golden Land - 275 Nguyễn Trãi",
-       "url": "https://www.youtube.com/embed/s5KKkdVevDM?rel=0&modestbranding=1 "
-      },
-      {
-       "name": "CĂN HỘ THE TONKIN 49M2 - VINSMART CITY ",
-       "url": "https://www.youtube.com/embed/rVPVe70jhhY"
-      },
-      {
-       "name": "Thực Tế Căn Hộ The Tonkin 2 Vinhomes Smart City 83𝒎2",
-       "url": "https://www.youtube.com/embed/n33WbweZnl0 "
-      },
-      {
-       "name": "Khám Phá Nội Thất Tối Giản Căn Hộ Safira Khang Điền 95𝒎2",
-       "url": "https://www.youtube.com/embed/Go_SxGFjNcQ "
-      },
-      {
-       "name": "Thực Tế Căn Hộ CT2 A1 - Tây Nam Linh Đàm 95𝒎2 ",
-       "url": "https://www.youtube.com/embed/MfOMrtKPX6s "
-      },
-      {
-       "name": "Thực Tế Thi Công Căn Hộ Pavilion 75𝒎2",
-       "url": "https://www.youtube.com/embed/ph_NupZDYeE "
-      }
-     ]
-    }
-   },
-   {
-    "name": "ContactMapSection",
-    "props": {
-     "titleForm": "nhận giải pháp thiết kế"
-    }
-   }
-  ]
- },
- {
-  "savedAt": "2026-09-09T08:15:09.300Z",
-  "by": "admin",
-  "note": "Trước khi xuất bản",
-  "body": [
-   {
-    "name": "BannerOverlay",
-    "props": {
-     "content": "By Kiến Mộc Design",
-     "title": "VIDEO DỰ ÁN THỰC TẾ",
      "image": "/files/57da7f27-e837-4b0c-a494-b15cb6790ed3.jpg"
     }
    },
