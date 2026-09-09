@@ -17,9 +17,18 @@ export type CatalogueItem = {
   backgroundImg?: string;
 };
 
-type Assets = { media: MediaOption[]; catalogue: CatalogueItem[] };
+type Assets = {
+  media: MediaOption[];
+  catalogue: CatalogueItem[];
+  /**
+   * Địa chỉ bản đồ đang có ở màn hình Cài đặt — thứ một khối bản đồ **kế thừa** khi ô của nó để
+   * trống. Chỉ để hiện mờ làm placeholder, không bao giờ được ghi xuống props: ghi xuống là dựng
+   * lại đúng cái nguồn sự thật thứ hai vừa bị bỏ đi.
+   */
+  inheritedMapUrl: string;
+};
 
-const AssetsContext = createContext<Assets>({ media: [], catalogue: [] });
+const AssetsContext = createContext<Assets>({ media: [], catalogue: [], inheritedMapUrl: "" });
 
 /**
  * Thư viện ảnh và danh mục bài viết/chuyên mục được nạp một lần ở server component rồi phát xuống
@@ -29,9 +38,12 @@ const AssetsContext = createContext<Assets>({ media: [], catalogue: [] });
 export function EditorAssetsProvider({
   media,
   catalogue,
+  inheritedMapUrl,
   children,
 }: Assets & { children: ReactNode }) {
-  return <AssetsContext value={{ media, catalogue }}>{children}</AssetsContext>;
+  return (
+    <AssetsContext value={{ media, catalogue, inheritedMapUrl }}>{children}</AssetsContext>
+  );
 }
 
 export function useEditorAssets(): Assets {

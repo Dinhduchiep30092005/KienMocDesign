@@ -48,6 +48,15 @@ export type FieldSchema =
       placeholder?: string;
       maxLength?: number;
       pattern?: FieldPattern;
+      /**
+       * Để trống ô này thì giá trị được lấy theo màn hình Cài đặt.
+       *
+       * Cờ tường minh chứ không để trình sửa đoán theo tên khoá: `mapUrl` là tên đủ chung để một
+       * khối khác sau này cũng đặt trùng, và lúc đó một ô không liên quan sẽ tự nhiên mọc ra dòng
+       * "lấy theo Cài đặt chung" sai chỗ. Chỉ ảnh hưởng tới phần hiển thị của trình sửa — giá trị
+       * kế thừa không bao giờ được ghi vào props.
+       */
+      inheritsFromSettings?: boolean;
     })
   | (BaseField & { type: "richtext"; placeholder?: string })
   | (BaseField & { type: "image" })
@@ -373,9 +382,10 @@ export const BLOCK_SCHEMAS: Record<string, BlockSchema> = {
         key: "mapUrl",
         label: "Địa chỉ nhúng bản đồ",
         type: "text",
-        hint: "Dán từ Google Maps → Chia sẻ → Nhúng bản đồ. Để trống thì dùng địa chỉ mặc định.",
+        hint: "Để trống = lấy theo Cài đặt chung. Chỉ điền khi muốn riêng trang này dùng một địa chỉ khác.",
         placeholder: "https://www.google.com/maps/embed?pb=…",
         pattern: MAPS_EMBED,
+        inheritsFromSettings: true,
       },
       {
         key: "height",

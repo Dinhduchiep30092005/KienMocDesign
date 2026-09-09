@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { findCategory, getCategories, getPosts } from "@/lib/content-store";
+import { findCategory, getCategories, getContent, getPosts } from "@/lib/content-store";
+import { CONTACT_TYPE } from "@/lib/content";
 import { categoryHref } from "@/lib/link";
 import { listMedia, listOriginalAssetImages } from "@/lib/media";
 import { getDraft, workingBody } from "@/lib/page-store";
@@ -29,13 +30,19 @@ export default async function AdminPageDetail({
   const page = await findCategory(slug);
   if (!page) notFound();
 
-  const [media, assetImages, posts, categories, draft] = await Promise.all([
+  const [media, assetImages, posts, categories, draft, content] = await Promise.all([
     listMedia(),
     listOriginalAssetImages(),
     getPosts(),
     getCategories(),
     getDraft(slug),
+    getContent(),
   ]);
+
+  // Địa chỉ bản đồ ở màn hình Cài đặt, để ô `mapUrl` của khối bản đồ hiện mờ đúng thứ nó sẽ kế
+  // thừa nếu cứ để trống. Chỉ hiển thị, không đi vào props.
+  const inheritedMapUrl =
+    content.contactInfo.find((item) => item.type === CONTACT_TYPE.mapUrl)?.detail?.trim() ?? "";
 
   // Đúng dạng chuỗi `resolveItems()` đọc: "post-79" / "cat-9".
   const catalogue: CatalogueItem[] = [
@@ -70,6 +77,7 @@ export default async function AdminPageDetail({
         media={media.map((item) => ({ name: item.name, url: item.url }))}
         assetImages={assetImages}
         catalogue={catalogue}
+        inheritedMapUrl={inheritedMapUrl}
       />
     </>
   );

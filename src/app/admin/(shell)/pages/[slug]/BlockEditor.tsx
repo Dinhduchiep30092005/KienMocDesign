@@ -51,6 +51,7 @@ export default function BlockEditor({
   media,
   assetImages,
   catalogue,
+  inheritedMapUrl,
 }: {
   slug: string;
   pageName: string;
@@ -65,6 +66,8 @@ export default function BlockEditor({
    */
   assetImages: string[];
   catalogue: CatalogueItem[];
+  /** Địa chỉ bản đồ ở màn hình Cài đặt, hiện mờ trong ô `mapUrl` để trống. Chỉ để xem. */
+  inheritedMapUrl: string;
 }) {
   const [body, setBody] = useState<BodyBlock[]>(initialBody);
   const [selected, setSelected] = useState(initialBody.length > 0 ? 0 : -1);
@@ -289,7 +292,7 @@ export default function BlockEditor({
   }, [focus]);
 
   return (
-    <EditorAssetsProvider media={media} catalogue={catalogue}>
+    <EditorAssetsProvider media={media} catalogue={catalogue} inheritedMapUrl={inheritedMapUrl}>
       <div className="adm-editor">
         <header className="adm-editor__head">
           <div>

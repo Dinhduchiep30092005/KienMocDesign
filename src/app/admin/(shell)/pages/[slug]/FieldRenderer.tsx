@@ -92,24 +92,7 @@ function FieldInput({
 }) {
   switch (field.type) {
     case "text":
-      return field.multiline ? (
-        <textarea
-          id={id}
-          className="adm-input adm-input--area"
-          value={typeof value === "string" ? value : ""}
-          placeholder={field.placeholder}
-          rows={3}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : (
-        <input
-          id={id}
-          className="adm-input"
-          value={typeof value === "string" ? value : ""}
-          placeholder={field.placeholder}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      );
+      return <TextInput id={id} field={field} value={value} onChange={onChange} />;
 
     case "link":
       return (
@@ -210,6 +193,65 @@ function NumberInput({
       />
       {field.unit ? <span className="adm-number__unit">{field.unit}</span> : null}
     </span>
+  );
+}
+
+/* ------------------------------------------------------------------ chữ */
+
+/**
+ * Ô chữ một hoặc nhiều dòng.
+ *
+ * Phần đáng nói là `inheritsFromSettings`: với ô kiểu đó, để trống **không** phải là bỏ trống mà là
+ * "dùng giá trị chung ở màn hình Cài đặt". Nhìn vào một ô rỗng thì không thể biết điều đó, nên giá
+ * trị đang thực sự kế thừa được hiện mờ ngay trong ô làm placeholder, kèm một dòng nói rõ nó đến
+ * từ đâu. Giá trị kế thừa chỉ để nhìn: nó không nằm trong `value` và không đi qua `onChange`, nên
+ * không có đường nào để nó lọt vào props và dựng lại nguồn sự thật thứ hai.
+ */
+function TextInput({
+  id,
+  field,
+  value,
+  onChange,
+}: {
+  id: string;
+  field: Extract<FieldSchema, { type: "text" }>;
+  value: unknown;
+  onChange: (next: unknown) => void;
+}) {
+  const { inheritedMapUrl } = useEditorAssets();
+  const text = typeof value === "string" ? value : "";
+
+  const inherited = field.inheritsFromSettings ? inheritedMapUrl : "";
+  const placeholder = inherited && !text ? inherited : field.placeholder;
+
+  return (
+    <>
+      {field.multiline ? (
+        <textarea
+          id={id}
+          className="adm-input adm-input--area"
+          value={text}
+          placeholder={placeholder}
+          rows={3}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : (
+        <input
+          id={id}
+          className="adm-input"
+          value={text}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {field.inheritsFromSettings && !text ? (
+        <p className="adm-field__hint">
+          {inherited
+            ? "Đang lấy theo Cài đặt chung (địa chỉ hiện mờ ở trên)."
+            : "Cài đặt chung chưa có địa chỉ bản đồ — khối này sẽ không hiện gì."}
+        </p>
+      ) : null}
+    </>
   );
 }
 
