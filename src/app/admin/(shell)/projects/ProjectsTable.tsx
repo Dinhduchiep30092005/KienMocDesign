@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
@@ -222,6 +223,9 @@ export default function ProjectsTable({
                       <button type="button" className="adm-linkbtn" onClick={() => startEdit(post)}>
                         Sửa nhanh
                       </button>
+                      <Link className="adm-linkbtn" href={`/admin/projects/${post.id}`}>
+                        Sửa trang chi tiết
+                      </Link>
                     </div>
                   </td>
                   <td>

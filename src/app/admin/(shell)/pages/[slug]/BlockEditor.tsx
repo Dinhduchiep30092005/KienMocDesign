@@ -44,6 +44,8 @@ import {
  */
 export default function BlockEditor({
   slug,
+  apiBase,
+  previewPath,
   pageName,
   pageHref,
   initialBody,
@@ -53,7 +55,18 @@ export default function BlockEditor({
   catalogue,
   inheritedMapUrl,
 }: {
+  /** Chỉ để hiện ra cho người biên tập nhận ra mình đang ở đâu. */
   slug: string;
+  /**
+   * Tiền tố endpoint ghi: `/api/admin/pages/<slug>` hoặc `/api/admin/projects/<id>`.
+   *
+   * Trang danh mục và trang chi tiết dự án là cùng một việc — một mảng khối được kiểm tra rồi ghi
+   * xuống JSON — nên chúng dùng chung trình sửa này, chung `save-actions` và chung handler ở
+   * `block-routes.ts`. Thứ duy nhất khác nhau là ghi vào đâu, và nó nằm gọn trong hai prop này.
+   */
+  apiBase: string;
+  /** Route xem trước tương ứng. */
+  previewPath: string;
   pageName: string;
   pageHref: string;
   /** Nội dung đang mở: bản nháp nếu trang có nháp, không thì bản đã xuất bản. */
@@ -354,7 +367,7 @@ export default function BlockEditor({
                 type="button"
                 className="adm-btn adm-btn--ghost"
                 disabled={busy}
-                onClick={() => run(() => discardDraft(slug), "Đã bỏ bản nháp")}
+                onClick={() => run(() => discardDraft(apiBase), "Đã bỏ bản nháp")}
               >
                 Bỏ nháp
               </button>
@@ -368,7 +381,7 @@ export default function BlockEditor({
               type="button"
               className="adm-btn adm-btn--ghost"
               disabled={busy || !dirty || totalErrors > 0}
-              onClick={() => run(() => saveDraft(slug, body), "Đã lưu nháp")}
+              onClick={() => run(() => saveDraft(apiBase, body), "Đã lưu nháp")}
             >
               Lưu nháp
             </button>
@@ -377,7 +390,7 @@ export default function BlockEditor({
               type="button"
               className="adm-btn"
               disabled={busy || totalErrors > 0 || (!dirty && !hasDraft)}
-              onClick={() => run(() => publish(slug, body), "Đã xuất bản")}
+              onClick={() => run(() => publish(apiBase, body), "Đã xuất bản")}
             >
               {busy ? "Đang xử lý…" : "Xuất bản"}
             </button>
@@ -419,7 +432,7 @@ export default function BlockEditor({
           />
 
           <PreviewPane
-            slug={slug}
+            previewPath={previewPath}
             body={body}
             selected={selected}
             onPreviewMessage={onPreviewMessage}
@@ -469,12 +482,12 @@ export default function BlockEditor({
 
         {historyOpen ? (
           <HistoryPanel
-            slug={slug}
+            apiBase={apiBase}
             busy={busy}
             onClose={() => setHistoryOpen(false)}
             onRestore={(index) => {
               setHistoryOpen(false);
-              run(() => restoreVersion(slug, index), "Đã khôi phục vào bản nháp");
+              run(() => restoreVersion(apiBase, index), "Đã khôi phục vào bản nháp");
             }}
           />
         ) : null}

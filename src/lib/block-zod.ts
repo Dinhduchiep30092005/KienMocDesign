@@ -62,7 +62,14 @@ function zodForField(field: FieldSchema, frozen: readonly string[]): z.ZodType {
       return field.emit === "number" ? z.union([z.number(), z.literal("")]) : z.string();
 
     case "itemPicker":
-      return z.array(z.string());
+      // Phần tử `nullable` vì dữ liệu CMS thật có chỗ như thế: `NewsFeature.items` của
+      // `du-an/thiet-ke/nha-pho-long-bien` là `[…, null, …]`. `resolveItems` bỏ qua phần tử không
+      // phải chuỗi mà không nói gì, nên trang vẫn hiện đúng — nhưng nếu tầng này từ chối hình dạng
+      // đó thì trang **đang chạy** ấy vĩnh viễn không lưu lại được từ trình sửa. Cùng lý do khiến
+      // `StrengthsSection.items[].slug` được khai `nullable`: tầng zod trả lời "có ghi xuống JSON
+      // được không", không phải "có đẹp không". `validateBlock` vốn đã chấp nhận hình dạng này, nên
+      // đây cũng là chỗ làm hai tầng thôi mâu thuẫn với nhau.
+      return z.array(z.string().nullable());
 
     // Mỗi ảnh trong `images`/`slides` còn mang `childName: {__key}` của CMS gốc, nên khoá đó phải
     // được khai báo `frozen` ở block tương ứng — không thì nó bị từ chối ngay lần lưu đầu tiên.

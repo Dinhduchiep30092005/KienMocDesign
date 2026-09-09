@@ -1,10 +1,7 @@
-import { NextResponse } from "next/server";
-
 import { requireSession } from "@/lib/admin-auth";
-import { parseJsonObject, unknownFields } from "@/lib/admin-patch";
-import { discardAction, saveDraftAction } from "@/lib/page-actions";
+import { isTargetError, pageTarget } from "@/lib/page-actions";
 
-import { actionResponse } from "../action-response";
+import { actionResponse, handleDiscardDraft, handleSaveDraft } from "../../../block-routes";
 
 /**
  * Bản nháp của một trang.
@@ -16,27 +13,18 @@ import { actionResponse } from "../action-response";
  * phải mâu thuẫn: PATCH kia sửa các trường đơn giản và không có cách nào kiểm nổi một mảng khối,
  * còn đường này chạy `parseBody` với schema của từng khối trước khi ghi. Điều kiện để `body` được
  * phép ghi chính là phải đi qua hàng rào đó.
+ *
+ * Phần xử lý nằm ở `block-routes.ts` và dùng chung với `/api/admin/projects/<id>/draft`.
  */
 export async function PUT(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const denied = await requireSession();
   if (denied) return denied;
 
-  const parsed = await parseJsonObject(request);
-  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
-
-  const extra = unknownFields(parsed.body, ["body"]);
-  if (extra.length) {
-    return NextResponse.json(
-      { error: `Không cho phép gửi trường: ${extra.join(", ")}` },
-      { status: 400 },
-    );
-  }
-  if (!("body" in parsed.body)) {
-    return NextResponse.json({ error: "Thiếu trường body" }, { status: 400 });
-  }
-
   const { slug } = await params;
-  return actionResponse(await saveDraftAction(slug, parsed.body.body));
+  const target = await pageTarget(slug);
+  if (isTargetError(target)) return actionResponse(target.error);
+
+  return handleSaveDraft(request, target);
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -44,5 +32,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ s
   if (denied) return denied;
 
   const { slug } = await params;
-  return actionResponse(await discardAction(slug));
+  const target = await pageTarget(slug);
+  if (isTargetError(target)) return actionResponse(target.error);
+
+  return handleDiscardDraft(target);
 }

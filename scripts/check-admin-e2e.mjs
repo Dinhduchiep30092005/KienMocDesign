@@ -831,6 +831,103 @@ console.log("\n27. Kiểm tra tham chiếu mồ côi trên dữ liệu đã tr�
   );
 }
 
+/* ------------------------------------------------- Trang chi tiết dự án (ghi vào posts.json) */
+
+/**
+ * Trang chi tiết dự án đi qua **cùng** bốn handler với trang danh mục, nên phần lớn đường ghi đã
+ * được các mục trên kiểm rồi. Thứ chỉ riêng nhánh này có — ghi vào `posts.json` thay vì
+ * `categories.json`, và khoá nháp là `post-<id>` thay vì slug — thì chưa có gì chạm tới, nên nó
+ * được kiểm ở đây.
+ *
+ * Phép thử nặng nhất là phép cuối: xuất bản lại đúng nội dung ban đầu phải cho ra `posts.json`
+ * khớp **từng byte**. `posts.json` là 400 KB nội dung đang chạy trên 77 trang; một lỗi thụt lề hay
+ * thứ tự khoá ở đường ghi sẽ viết lại cả tệp và chôn mọi diff thật, mà không có gì báo động.
+ */
+const POSTS = path.join(root, "src", "data", "posts.json");
+const DRAFTS = path.join(root, "src", "data", "drafts.json");
+const PROJECT_ID = 4;
+const readProject = () => JSON.parse(readFileSync(POSTS, "utf8")).find((p) => p.id === PROJECT_ID);
+const projectBefore = readProject();
+const projectSlug = projectBefore?.slug ?? "du-an/vinhomes-dcapitale";
+const projectBody = structuredClone(projectBefore?.body ?? []);
+const postsHashBefore = hashOf(POSTS);
+const projectApi = `/api/admin/projects/${PROJECT_ID}`;
+const projectPageHas = async (text) =>
+  (await (await fetch(BASE + "/" + projectSlug)).text()).includes(text);
+const markedBody = () => {
+  const edited = structuredClone(projectBody);
+  const banner = edited.find((b) => b.name === "BannerOverlay");
+  if (banner) banner.props = { ...banner.props, title: MARKER };
+  return edited;
+};
+
+console.log("");
+console.log("28. Dự án — lưu nháp không đụng tới trang công khai");
+{
+  const res = await api("PUT", projectApi + "/draft", { body: markedBody() });
+  check(res.status === 200, "lưu nháp → HTTP " + res.status);
+  check(hashOf(POSTS) === postsHashBefore, "posts.json không đổi một byte khi lưu nháp");
+  check(!(await projectPageHas(MARKER)), "trang công khai chưa hiện nội dung nháp");
+
+  const drafts = JSON.parse(readFileSync(DRAFTS, "utf8"));
+  check(
+    Object.hasOwn(drafts, "post-" + PROJECT_ID),
+    'nháp khoá theo "post-' + PROJECT_ID + '", không theo slug có dấu gạch chéo',
+  );
+}
+
+console.log("");
+console.log("29. Dự án — xuất bản thì hiện trên trang thật");
+{
+  const res = await api("POST", projectApi + "/publish", { body: markedBody() });
+  check(res.status === 200, "xuất bản → HTTP " + res.status);
+  warnIfPushed(res.json?.commit);
+  check(await projectPageHas(MARKER), "trang chi tiết hiện nội dung vừa xuất bản");
+  check(readProject()?.body?.length === projectBody.length, "số khối giữ nguyên sau khi xuất bản");
+
+  const history = await api("GET", projectApi + "/history");
+  check(history.status === 200, "GET history → HTTP " + history.status);
+  check((history.json?.versions ?? []).length > 0, "bản trước khi xuất bản đã vào lịch sử");
+}
+
+console.log("");
+console.log("30. Dự án — dữ liệu sai bị chặn, tệp không suy suyển");
+{
+  const before = hashOf(POSTS);
+  const broken = structuredClone(projectBody);
+  broken.push({ name: "KhoiKhongTonTai", props: {} });
+  const res1 = await api("POST", projectApi + "/publish", { body: broken });
+  check(res1.status === 422, "khối không có schema → HTTP " + res1.status + " (mong đợi 422)");
+
+  const res2 = await api("POST", projectApi + "/publish", { body: "không phải mảng" });
+  check(res2.status === 422, "body không phải mảng → HTTP " + res2.status + " (mong đợi 422)");
+
+  const res3 = await api("POST", projectApi + "/publish", { body: projectBody, viet: "bậy" });
+  check(res3.status === 400, "client gửi khoá lạ → HTTP " + res3.status + " (mong đợi 400)");
+
+  const res4 = await api("POST", "/api/admin/projects/999999/publish", { body: projectBody });
+  check(res4.status === 404, "dự án không tồn tại → HTTP " + res4.status + " (mong đợi 404)");
+
+  check(hashOf(POSTS) === before, "posts.json không đổi sau bốn lần bị chặn");
+}
+
+console.log("");
+console.log("31. Dự án — trả về nguyên trạng, khớp từng byte");
+{
+  const res = await api("POST", projectApi + "/publish", { body: projectBody });
+  check(res.status === 200, "xuất bản lại nội dung ban đầu → HTTP " + res.status);
+  check(hashOf(POSTS) === postsHashBefore, "posts.json khớp từng byte với lúc đầu");
+  check(!(await projectPageHas(MARKER)), "trang chi tiết đã sạch dấu vết phép thử");
+
+  // `clearDraft` cố ý **không** xoá khoá: nó giữ lại bản ghi để nhớ mốc xuất bản gần nhất, và chỉ
+  // bỏ `body` đi. "Đã dọn" vì thế nghĩa là không còn nội dung nháp, chứ không phải mất bản ghi.
+  const record = JSON.parse(readFileSync(DRAFTS, "utf8"))["post-" + PROJECT_ID];
+  check(
+    record?.status === "published" && record.body === undefined,
+    "nội dung nháp đã được dọn sau khi xuất bản, chỉ còn mốc thời gian",
+  );
+}
+
 console.log(
   failed === 0
     ? "\nĐạt. Nội dung đã trở lại nguyên trạng; mấy commit của phép thử ở lại trong lịch sử."

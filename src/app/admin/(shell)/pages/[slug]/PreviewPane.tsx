@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   EDITOR_SOURCE,
   parsePreviewMessage,
-  previewHref,
   type PreviewMessage,
 } from "@/lib/preview-protocol";
 import type { BodyBlock } from "@/lib/types";
@@ -30,12 +29,13 @@ const VIEWPORTS = {
 type ViewportKey = keyof typeof VIEWPORTS;
 
 export default function PreviewPane({
-  slug,
+  previewPath,
   body,
   selected,
   onPreviewMessage,
 }: {
-  slug: string;
+  /** Đường dẫn route xem trước của thứ đang sửa: `/preview/<slug>` hoặc `/preview/du-an/<…>`. */
+  previewPath: string;
   body: BodyBlock[];
   selected: number;
   onPreviewMessage: (message: PreviewMessage) => void;
@@ -125,7 +125,7 @@ export default function PreviewPane({
         <iframe
           ref={frameRef}
           className="adm-stage__frame"
-          src={previewHref(slug)}
+          src={previewPath}
           title="Xem trước trang"
           style={{
             width: target,

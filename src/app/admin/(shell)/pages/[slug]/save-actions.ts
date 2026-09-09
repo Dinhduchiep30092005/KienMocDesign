@@ -58,36 +58,33 @@ async function send(url: string, init: RequestInit): Promise<SaveResult> {
   return payload as SaveResult;
 }
 
-export function saveDraft(slug: string, body: BodyBlock[]): Promise<SaveResult> {
-  return send(`/api/admin/pages/${encodeURIComponent(slug)}/draft`, {
-    method: "PUT",
-    body: JSON.stringify({ body }),
-  });
+/**
+ * `base` là tiền tố endpoint của thứ đang được sửa: `/api/admin/pages/<slug>` cho trang danh mục,
+ * `/api/admin/projects/<id>` cho trang chi tiết dự án. Hai bên có **cùng** bốn endpoint và cùng
+ * hình dạng trả lời (xem `block-routes.ts`), nên chỗ khác nhau duy nhất đáng để tham số hoá là
+ * tiền tố này — chép cả tệp ra lần thứ hai sẽ là hai bản xử lý lỗi để lệch nhau.
+ */
+export function saveDraft(base: string, body: BodyBlock[]): Promise<SaveResult> {
+  return send(`${base}/draft`, { method: "PUT", body: JSON.stringify({ body }) });
 }
 
-export function discardDraft(slug: string): Promise<SaveResult> {
-  return send(`/api/admin/pages/${encodeURIComponent(slug)}/draft`, { method: "DELETE" });
+export function discardDraft(base: string): Promise<SaveResult> {
+  return send(`${base}/draft`, { method: "DELETE" });
 }
 
 /** Xuất bản đúng nội dung đang mở, không phải bản nháp đã lưu — xem route `publish`. */
-export function publish(slug: string, body: BodyBlock[]): Promise<SaveResult> {
-  return send(`/api/admin/pages/${encodeURIComponent(slug)}/publish`, {
-    method: "POST",
-    body: JSON.stringify({ body }),
-  });
+export function publish(base: string, body: BodyBlock[]): Promise<SaveResult> {
+  return send(`${base}/publish`, { method: "POST", body: JSON.stringify({ body }) });
 }
 
-export function restoreVersion(slug: string, index: number): Promise<SaveResult> {
-  return send(`/api/admin/pages/${encodeURIComponent(slug)}/history`, {
-    method: "POST",
-    body: JSON.stringify({ index }),
-  });
+export function restoreVersion(base: string, index: number): Promise<SaveResult> {
+  return send(`${base}/history`, { method: "POST", body: JSON.stringify({ index }) });
 }
 
 export type HistoryPayload = { versions: HistoryVersion[]; commits: CommitInfo[] };
 
-export async function fetchHistory(slug: string): Promise<HistoryPayload> {
-  const response = await fetch(`/api/admin/pages/${encodeURIComponent(slug)}/history`);
+export async function fetchHistory(base: string): Promise<HistoryPayload> {
+  const response = await fetch(`${base}/history`);
   if (!response.ok) return { versions: [], commits: [] };
   return (await response.json()) as HistoryPayload;
 }

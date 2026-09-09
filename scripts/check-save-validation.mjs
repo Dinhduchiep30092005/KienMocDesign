@@ -60,8 +60,16 @@ function ok(message) {
 
 /* ---------------------------------------------------------------- 1. nội dung thật */
 
+/**
+ * Trang danh mục **và** trang chi tiết dự án — cả hai đều là một mảng khối đi qua cùng `parseBody`.
+ *
+ * Bỏ `posts.json` ra ngoài phép kiểm này từng để lọt đúng hai lỗi mà nó sinh ra để bắt: thân trang
+ * dự án nhập về còn mang khoá `metaProps` của CMS (`categories.json` không có), và một trang có
+ * `NewsFeature.items` chứa `null` mà tầng zod chưa nhận. Cả hai đều khiến một trang **đang chạy**
+ * không lưu lại được từ trình sửa, và cả hai đều không cần máy chủ mới phát hiện ra.
+ */
 let pagesChecked = 0;
-for (const category of categories) {
+for (const category of [...categories, ...posts]) {
   const body = category.body ?? [];
   if (body.length === 0) continue;
   pagesChecked += 1;
@@ -81,7 +89,7 @@ for (const category of categories) {
   }
 }
 if (pagesChecked > 0) {
-  ok(`${pagesChecked} trang nội dung thật đi qua schema và giữ nguyên từng khoá`);
+  ok(`${pagesChecked} trang nội dung thật (${categories.length} danh mục + ${posts.length} dự án) đi qua schema và giữ nguyên từng khoá`);
 }
 
 /* ---------------------------------------------------------------- 2. dữ liệu sai */

@@ -31,12 +31,12 @@ offline and two against a local `npm run dev`:
 
 | Script | Server? | What it proves |
 |---|---|---|
-| `check:blocks` | no | Every block and prop in the real data has a schema, and the live content passes `validateBlock`. |
-| `check:save` | no | All 17 pages round-trip through the write validator without gaining or losing a key. |
+| `check:blocks` | no | Every block and prop in the real data has a schema, and the live content passes `validateBlock` — across all 94 pages (17 categories + 77 project detail pages). |
+| `check:save` | no | All 94 pages round-trip through the write validator without gaining or losing a key. Covering the 77 projects here is not padding: it is what caught the `metaProps` and `null`-item bugs that made running pages unsaveable. |
 | `check:orphans` | no | No content points at a deleted post, image or block name — plus a self-test on fabricated data, because "0 issues" and "the scan is broken" otherwise print the same line. |
 | `check:blog` | no | The HTML sanitiser against 17 real attack payloads, scheduling, slug rules, and the blog data on disk. |
 | `check:security` | yes | Every `/api/admin/*` route, enumerated from the directory tree at run time, is closed to an unauthenticated caller; forged/expired cookies are rejected; login lockout fires. |
-| `check:e2e` | yes | The whole write path: draft → publish → restore → menu → settings. |
+| `check:e2e` | yes | The whole write path: draft → publish → restore → menu → settings → footer → project detail body (which asserts `posts.json` comes back byte-identical). |
 
 `check:e2e` writes real data and leaves real commits, so both server-bound scripts refuse to run
 against any host but localhost. `npm run backup` snapshots `src/data` and `public/files` to
@@ -268,6 +268,25 @@ src="/">` gives a real mobile viewport (delete it afterwards).
   first. "Khôi phục" restores into the *draft*, not straight to production: a version from last week
   may reference images since deleted, so it is re-validated and reviewed in the preview before it
   goes live.
+- **Project detail pages are edited by the *same* editor, not a copy of it.** `/admin/projects/<id>`
+  renders the very `BlockEditor` that `/admin/pages/<slug>` does; the only things that differ are
+  two strings — `apiBase` (where writes go) and `previewPath` (which preview route the iframe
+  loads). Underneath, `page-actions.ts` takes a `ContentTarget` instead of a slug: it names the
+  storage key, the content file, the published body and how to write it back, and `pageTarget()` /
+  `projectTarget()` are the only two places that differ. The four HTTP handlers live once in
+  `src/app/api/admin/block-routes.ts` and both route trees call into them. That shape is the point:
+  a second copy of the write path is a second place to forget `pushHistory` or `revalidatePath`,
+  and nothing would notice until data was gone.
+  - **A project's drafts and history are keyed `post-<id>`, not by slug.** Project slugs contain a
+    `/` (`du-an/thiet-ke/…`) so they cannot become a history filename, and `assertSafeSlug` rejects
+    them outright; ids also survive a slug rename, which a page's history should.
+  - **Two real bugs came out of testing this, and both are the reason `check:save` now covers
+    `posts.json` too.** The imported project bodies still carried the CMS's `metaProps` key, which
+    `categories.json` does not have and `parseBody` rejects — every project was unsaveable. And one
+    project's `NewsFeature.items` holds a `null` between two `"post-…"` strings, which the zod layer
+    refused while `validateBlock` allowed; `itemPicker` elements are now `nullable` for the same
+    reason `StrengthsSection.items[].slug` is. Both make a *running* page unsaveable, and neither
+    needs a server to detect — so the offline check is where they belong.
 - **Every write ends with a commit *and a push*** (`src/lib/git-commit.ts`). The site runs on
   Render, where each deploy is a fresh checkout from the remote, and `src/data/` lives in the repo —
   so a change that only reached the server's own git is a change that *will* be lost, not one that

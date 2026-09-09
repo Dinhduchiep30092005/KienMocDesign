@@ -6,6 +6,7 @@ import { CONTACT_TYPE } from "@/lib/content";
 import { categoryHref } from "@/lib/link";
 import { listMedia, listOriginalAssetImages } from "@/lib/media";
 import { getDraft, workingBody } from "@/lib/page-store";
+import { previewHref } from "@/lib/preview-protocol";
 
 import BlockEditor from "./BlockEditor";
 import type { CatalogueItem } from "./editor-assets";
@@ -70,6 +71,8 @@ export default async function AdminPageDetail({
 
       <BlockEditor
         slug={page.slug}
+        apiBase={`/api/admin/pages/${encodeURIComponent(page.slug)}`}
+        previewPath={previewHref(page.slug)}
         pageName={page.name}
         pageHref={categoryHref(page.slug)}
         initialBody={workingBody(page.body ?? [], draft)}

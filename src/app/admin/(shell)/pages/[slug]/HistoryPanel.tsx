@@ -17,12 +17,13 @@ import { fetchHistory, formatWhen, type HistoryPayload } from "./save-actions";
  * chạy một tiến trình con cho mỗi lần mở trình sửa.
  */
 export default function HistoryPanel({
-  slug,
+  apiBase,
   onRestore,
   onClose,
   busy,
 }: {
-  slug: string;
+  /** Tiền tố endpoint của thứ đang sửa — xem `save-actions.ts`. */
+  apiBase: string;
   onRestore: (index: number) => void;
   onClose: () => void;
   busy: boolean;
@@ -31,13 +32,13 @@ export default function HistoryPanel({
 
   useEffect(() => {
     let alive = true;
-    fetchHistory(slug).then((payload) => {
+    fetchHistory(apiBase).then((payload) => {
       if (alive) setData(payload);
     });
     return () => {
       alive = false;
     };
-  }, [slug]);
+  }, [apiBase]);
 
   return (
     <div className="adm-modal" role="dialog" aria-modal="true">
