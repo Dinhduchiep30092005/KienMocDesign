@@ -551,6 +551,14 @@ a.adm-table__title:hover {
   flex-wrap: wrap;
 }
 
+/*
+ * Trong `.adm-field` (display: grid) thì ô bật/tắt là một grid item và sẽ bị kéo giãn hết chiều
+ * ngang; `justify-self` giữ cái pill và nhãn của nó dính vào nhau ở mép trái thay vì trôi ra xa.
+ */
+.adm-field .adm-switch-cell {
+  justify-self: start;
+}
+
 .adm-switch {
   position: relative;
   width: 34px;

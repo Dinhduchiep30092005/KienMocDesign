@@ -266,18 +266,22 @@ function SwitchInput({
   value: boolean;
   onChange: (next: unknown) => void;
 }) {
+  // Chữ nằm **ngoài** nút, như `PageVisibilityToggle` ở bảng Trang: `.adm-switch` là cái pill và
+  // bị khoá cứng 34x18px, nên một nhãn đặt bên trong sẽ tràn khỏi viền và đè lên knob.
   return (
-    <button
-      id={id}
-      type="button"
-      role="switch"
-      aria-checked={value}
-      className={"adm-switch" + (value ? " adm-switch--on" : "")}
-      onClick={() => onChange(!value)}
-    >
-      <span className="adm-switch__knob" />
+    <span className="adm-switch-cell">
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={value}
+        className={"adm-switch" + (value ? " adm-switch--on" : "")}
+        onClick={() => onChange(!value)}
+      >
+        <span className="adm-switch__knob" />
+      </button>
       <span className="adm-switch__text">{value ? "Bật" : "Tắt"}</span>
-    </button>
+    </span>
   );
 }
 
