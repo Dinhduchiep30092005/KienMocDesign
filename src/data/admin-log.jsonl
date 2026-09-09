@@ -128,3 +128,4 @@
 {"at":"2026-09-09T08:14:37.433Z","by":"198.51.100.34","action":"login-blocked","slug":"","detail":"Khoá tạm thời sau nhiều lần đăng nhập sai liên tiếp."}
 {"at":"2026-09-09T08:14:51.906Z","by":"198.51.100.15","action":"login-blocked","slug":"","detail":"Khoá tạm thời sau nhiều lần đăng nhập sai liên tiếp."}
 {"at":"2026-09-09T08:15:03.319Z","by":"admin","action":"draft","slug":"video","detail":"Sửa 1 khối (Banner chữ chồng ảnh)"}
+{"at":"2026-09-09T08:15:09.307Z","by":"admin","action":"publish","slug":"video","detail":"Sửa 1 khối (Banner chữ chồng ảnh)"}
