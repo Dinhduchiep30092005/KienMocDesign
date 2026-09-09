@@ -12,6 +12,7 @@ const NAV = [
   { href: "/admin/posts", label: "Bài viết", icon: "✎" },
   { href: "/admin/media", label: "Thư viện", icon: "▣" },
   { href: "/admin/menu", label: "Menu", icon: "☰" },
+  { href: "/admin/health", label: "Kiểm tra dữ liệu", icon: "✓" },
   { href: "/admin/settings", label: "Cài đặt", icon: "⚙" },
 ];
 

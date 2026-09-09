@@ -1,0 +1,151 @@
+# Sổ tay vận hành `/admin`
+
+Trang này để đọc **lúc đang có sự cố**, khi không ai còn nhớ tuần trước làm thế nào. Mỗi mục là một
+câu hỏi thật, kèm câu trả lời đủ để làm ngay mà không phải mở mã nguồn.
+
+Mọi lệnh chạy ở thư mục gốc của repo.
+
+---
+
+## Đăng nhập
+
+Địa chỉ: `https://<tên miền>/admin`. Một tài khoản duy nhất, khai trong `.env.local`:
+
+| Biến | Là gì |
+|---|---|
+| `ADMIN_USERNAME` | Tên đăng nhập. Chỉ là nhãn của tài khoản, không phải bí mật thứ hai. |
+| `ADMIN_PASSWORD_HASH` | Mật khẩu đã băm bằng scrypt. Mật khẩu gốc không lưu ở đâu cả. |
+| `ADMIN_SESSION_SECRET` | Khoá ký phiên đăng nhập, tối thiểu 32 ký tự. |
+
+Sinh cả ba bằng một lệnh, rồi chép kết quả vào `.env.local` (và vào phần Environment của Render):
+
+```bash
+node scripts/admin-password.mjs "<tên đăng nhập>" "<mật khẩu>"
+```
+
+**Đăng nhập sai 5 lần liên tiếp thì IP đó bị khoá 15 phút.** Khoá tính theo IP nên người ở nơi khác
+vẫn vào được, và mỗi lần khoá để lại một dòng `login-blocked` trong `src/data/admin-log.jsonl`. Nếu
+chính mình bị khoá: đợi 15 phút, hoặc khởi động lại service trên Render (bộ đếm nằm trong bộ nhớ nên
+mất theo tiến trình).
+
+### Nghi mật khẩu bị lộ → thu hồi mọi phiên
+
+Đổi `ADMIN_SESSION_SECRET` sang một chuỗi mới rồi deploy lại. Mọi cookie đang mở lập tức không còn
+hợp lệ, kể cả của chính mình. Đổi luôn mật khẩu bằng lệnh ở trên. Phiên bình thường sống 7 ngày.
+
+---
+
+## Sửa nội dung một trang
+
+1. `/admin/pages` → bấm tên trang.
+2. Sửa ở cột phải; khung xem trước ở giữa cập nhật sau khoảng 0,3 giây.
+3. **Lưu nháp** — chỉ ghi vào `src/data/drafts.json`, trang thật **không đổi**.
+4. **Xuất bản** — chép bản nháp vào `categories.json` và làm mới trang công khai.
+
+Mỗi lần lưu đều tự commit và push. Xem "Khi có băng đỏ" bên dưới nếu push hỏng.
+
+### Quay lại bản trước ("Khôi phục")
+
+Trong trình sửa có bảng **Lịch sử** với 5 bản đã xuất bản gần nhất. Bấm "Khôi phục" ở một bản:
+
+- Nội dung đó vào **bản nháp**, không lên thẳng trang thật.
+- Xem lại ở khung xem trước, rồi mới bấm **Xuất bản**.
+
+Cố tình làm hai bước, vì một bản từ tuần trước có thể trỏ tới ảnh đã bị xoá trong khi đó.
+
+Cần lùi xa hơn 5 bản thì phải dùng git:
+
+```bash
+git log --oneline -- src/data/categories.json     # tìm commit
+git show <commit>:src/data/categories.json > /tmp/cu.json
+```
+
+rồi lấy phần `body` của trang cần khôi phục từ tệp đó.
+
+---
+
+## Kiểm tra dữ liệu (orphan check)
+
+Tìm những chỗ nội dung còn trỏ tới thứ không còn tồn tại: bài viết đã xoá, ảnh đã xoá, tên khối lạ.
+**Cả ba đều hỏng trong im lặng** — mục hoặc khối chỉ đơn giản biến mất khỏi trang, không có thông
+báo lỗi nào, nên chỉ phép quét này nhìn thấy chúng.
+
+- Trong admin: **Kiểm tra dữ liệu** ở thanh bên trái (`/admin/health`).
+- Ngoài dòng lệnh, không cần máy chủ:
+
+  ```bash
+  npm run check:orphans
+  ```
+
+  Trả mã lỗi khác 0 khi có vấn đề, nên dùng được như cửa chắn trước khi deploy.
+
+Sau khi xoá một ảnh đang được dùng (nút "Vẫn xoá"), thư viện hiện ngay danh sách những chỗ vừa gãy —
+trang nào, khối thứ mấy, trường nào. Mở từng chỗ đó chọn ảnh khác, hoặc chép ảnh cũ trở lại
+`public/files/`.
+
+---
+
+## Sao lưu
+
+```bash
+npm run backup
+```
+
+Chụp `src/data/` (JSON, bản nháp, lịch sử, nhật ký) và `public/files/` (thư viện ảnh) vào
+`../kienmoc-backups/<dấu-thời-gian>/`, **ngoài repo** — để `git clean` hay `git checkout` không với
+tới được. Đổi chỗ bằng biến `BACKUP_DIR`.
+
+Chạy trước mỗi lần làm gì đó có thể sai: đợt sửa lớn, nâng cấp, dọn thư viện ảnh.
+
+Khôi phục: dừng máy chủ, chép đè `src/data` và `public/files` về chỗ cũ, chạy `npm run check:orphans`
+để chắc hai thư mục khớp nhau, rồi khởi động lại. Mỗi thư mục sao lưu có sẵn `README.txt` ghi commit
+tương ứng lúc chụp.
+
+> Vì sao vẫn cần sao lưu khi mọi thứ đã ở trong git: git giữ được `src/data`, nhưng một ảnh do admin
+> tải lên rồi bị xoá bằng "Vẫn xoá" có thể chưa từng có mặt trong lịch sử git. Và nếu lỗi nằm ở
+> chính tầng ghi thì commit "sửa" lại là commit chứa dữ liệu hỏng.
+
+---
+
+## Khi có băng đỏ "KHÔNG ĐỒNG BỘ ĐƯỢC"
+
+Nghĩa là: **nội dung đã lưu đúng trên máy chủ, nhưng chưa lên được remote.** Hai chuyện khác nhau,
+và đây là chuyện nghiêm trọng hơn — Render checkout lại từ remote ở mỗi lần deploy, nên thay đổi
+chưa push sẽ **mất thật** ở lần deploy kế tiếp, không phải chỉ là chưa gọn gàng.
+
+Việc cần làm ngay:
+
+1. Chép lại nội dung vừa sửa (hoặc chụp màn hình) — đó là thứ đang có nguy cơ mất.
+2. Xem log Render tìm dòng của `git push`, và xem `/admin` → nhật ký có dòng `sync-failed`.
+3. Đừng deploy lại cho tới khi push được, vì deploy chính là thao tác làm mất dữ liệu.
+
+Nguyên nhân hay gặp: repo trên máy chủ tụt lại sau khi có người push code (đã có
+`git pull --rebase --autostash` trước mỗi lần push, nhưng rebase vẫn có thể xung đột), hoặc thông
+tin đăng nhập git trên máy chủ hết hạn.
+
+---
+
+## Các phép kiểm tra tự động
+
+| Lệnh | Cần máy chủ? | Kiểm gì |
+|---|---|---|
+| `npm run check:blocks` | không | Mọi khối trong dữ liệu thật đều có schema, và toàn bộ nội dung đang chạy vượt qua validate. |
+| `npm run check:save` | không | 17 trang đi qua schema rồi trở ra không lệch một khoá nào. |
+| `npm run check:orphans` | không | Không còn tham chiếu mồ côi; kèm phần tự kiểm tra chính phép quét. |
+| `npm run check:security` | có (`npm run dev`) | Gõ cửa từng endpoint `/api/admin/*` không cookie, cookie giả, cookie hết hạn; thử khoá đăng nhập. |
+| `npm run check:e2e` | có (`npm run dev`) | Chạy thật cả luồng: nháp → xem trước → xuất bản → khôi phục → menu → cài đặt. **Ghi dữ liệu thật và để lại commit thật**, chỉ chạy được với localhost. |
+
+`check:security` để lại một dòng `login-blocked` trong nhật ký (đúng hành vi của máy chủ khi bị dò
+mật khẩu); `check:e2e` để lại vài commit trong lịch sử nhưng trả nội dung về nguyên trạng từng byte.
+
+---
+
+## Những chỗ dễ hiểu nhầm
+
+- **Lưu nháp không bao giờ đổi trang thật.** Trang công khai đọc `categories.json`, bản nháp nằm ở
+  `drafts.json` — không phải chuyện phải nhớ kiểm tra, mà là chuyện không thể xảy ra.
+- **Xoá bài viết ở màn hình Bài viết không dọn các trang đang trỏ tới nó.** Lưu lại trang đó sẽ bị
+  chặn với lỗi 422, và `npm run check:orphans` chỉ ra đúng chỗ.
+- **Ảnh trong `public/assets/` không nằm trong thư viện** và không xoá được qua admin — đó là ảnh
+  của bộ khung giao diện gốc (icon khối thế mạnh, icon nút liên hệ nổi).
+- **Trang xem trước `/preview/<slug>` cũng cần đăng nhập**, vì nó hiện nội dung chưa xuất bản.

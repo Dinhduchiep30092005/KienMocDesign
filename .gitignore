@@ -46,3 +46,8 @@ src/data/history/*.tmp
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Bản sao lưu nội dung (npm run backup). Mặc định ghi ra ngoài repo; hai dòng này là để
+# phòng khi BACKUP_DIR được trỏ vào bên trong cây làm việc.
+/backups/
+/kienmoc-backups/

@@ -147,6 +147,22 @@ console.log("1. Dữ liệu sai bị chặn, không ghi file");
   check(res.status === 422, `ảnh không còn trong thư viện → HTTP ${res.status} (mong đợi 422)`);
   check(hashOf(CATS) === before, "categories.json không đổi");
 
+  // Tham chiếu tới một bài viết không tồn tại. Đây là hình dạng của sự cố mà Task 07 nhắm tới: xoá
+  // một bài viết không dọn các trang đang trỏ tới nó, và `resolveItems` thì bỏ qua id lạ trong im
+  // lặng — nên nếu đường ghi không chặn, thẻ đó biến mất khỏi trang mà không ai được báo.
+  // Thêm hẳn một khối mới thay vì sửa một khối sẵn có: trang thử không nhất thiết có khối nào dùng
+  // itemPicker, và một phép thử tự bỏ qua khi không tìm thấy chỗ để sửa là một phép thử luôn "đạt".
+  const dangling2 = [
+    ...structuredClone(original),
+    { name: "NewsList", props: { items: ["post-999999"], perPage: 4 } },
+  ];
+  const resRef = await api("PUT", `/api/admin/pages/${SLUG}/draft`, { body: dangling2 });
+  check(
+    resRef.status === 422,
+    `tham chiếu tới bài viết đã xoá → HTTP ${resRef.status} (mong đợi 422)`,
+  );
+  check(hashOf(CATS) === before, "categories.json vẫn không đổi");
+
   // Khoá lạ do client gửi lên — lỗ hổng mà `looseObject` từng để mở.
   const injected = structuredClone(original);
   injected[0].props.className = "text-red-500";
@@ -527,6 +543,24 @@ console.log("\n15. Trả nút liên hệ nổi về nguyên trạng");
   check(
     (await floatMarkup()) === floatBefore,
     "HTML khối nút nổi khớp từng ký tự với lúc đầu",
+  );
+}
+
+/* ---------------------------------------------------------------- Kiểm tra dữ liệu (Task 07) */
+
+console.log("\n16. Kiểm tra tham chiếu mồ côi trên dữ liệu đã trở lại nguyên trạng");
+{
+  const res = await api("GET", "/api/admin/health");
+  check(res.status === 200, `GET /api/admin/health → HTTP ${res.status}`);
+  check(
+    res.json?.counts?.pages === readCats().length,
+    `quét đủ ${res.json?.counts?.pages} / ${readCats().length} trang`,
+  );
+  const found = res.json?.issues ?? [];
+  check(
+    found.length === 0,
+    "không còn tham chiếu mồ côi nào sau cả loạt phép thử ghi dữ liệu" +
+      (found.length ? `: ${found.map((i) => `${i.where} ${i.field}`).join(" | ")}` : ""),
   );
 }
 

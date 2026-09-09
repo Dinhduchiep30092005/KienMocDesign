@@ -58,6 +58,12 @@ export default async function AdminDashboard() {
           sửa dữ liệu, gọi <code>POST /api/admin/revalidate</code> để trang public cập nhật mà không
           cần build lại.
         </div>
+
+        <div className="adm-note">
+          Khi có sự cố — quên cách khôi phục bản trước, cần thu hồi phiên đăng nhập, cần sao lưu
+          trước một đợt sửa lớn — sổ tay vận hành nằm ở <code>docs/admin-README.md</code> trong repo.
+          Phần kiểm tra tham chiếu hỏng có sẵn ở mục <strong>Kiểm tra dữ liệu</strong> bên trái.
+        </div>
       </div>
     </>
   );

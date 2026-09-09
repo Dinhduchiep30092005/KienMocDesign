@@ -26,10 +26,20 @@ npm run lint       # eslint (flat config, next/core-web-vitals + next/typescript
 ```
 
 There is no test framework. Verification is: `tsc` + `lint` + `build` clean, plus the geometry diff
-described under "How to verify a change" below. For the admin there are three checking scripts:
-`npm run check:blocks` (schemas vs. real data), `npm run check:save` (the write validator, offline)
-and `npm run check:e2e` (every admin write path — save/publish/restore, menu, settings — against a local
-`npm run dev`; it refuses to run against any host but localhost, because it writes real data).
+described under "How to verify a change" below. For the admin there are five checking scripts, three
+offline and two against a local `npm run dev`:
+
+| Script | Server? | What it proves |
+|---|---|---|
+| `check:blocks` | no | Every block and prop in the real data has a schema, and the live content passes `validateBlock`. |
+| `check:save` | no | All 17 pages round-trip through the write validator without gaining or losing a key. |
+| `check:orphans` | no | No content points at a deleted post, image or block name — plus a self-test on fabricated data, because "0 issues" and "the scan is broken" otherwise print the same line. |
+| `check:security` | yes | Every `/api/admin/*` route, enumerated from the directory tree at run time, is closed to an unauthenticated caller; forged/expired cookies are rejected; login lockout fires. |
+| `check:e2e` | yes | The whole write path: draft → publish → restore → menu → settings. |
+
+`check:e2e` writes real data and leaves real commits, so both server-bound scripts refuse to run
+against any host but localhost. `npm run backup` snapshots `src/data` and `public/files` to
+`../kienmoc-backups/`, outside the repo; `docs/admin-README.md` is the operator runbook.
 
 ## The one rule that governs the whole codebase
 
@@ -191,8 +201,8 @@ src="/">` gives a real mobile viewport (delete it afterwards).
 `/admin` is a CMS for the JSON snapshot, not part of the clone. It is built task by task from
 `docs/design-page-admin/` — read the numbered file for the task you are on. Tasks 00 (foundation),
 01 (pages/posts tables), 02 (media library), 03 (block schemas + field renderer), 04 (block list
-+ live preview + click-to-select), 05 (save/validate/git/publish) and 06 (menu + settings) are done;
-Task 07 is not.
++ live preview + click-to-select), 05 (save/validate/git/publish), 06 (menu + settings) and 07
+(security review + orphan check + go-live) are all done.
 
 - **`src/lib/blockSchemas.ts` describes every block's editable props** — one entry per section
   component, each field carrying its type, whether it is required, and the constraints the server's
@@ -348,6 +358,40 @@ Task 07 is not.
 - **Admin screens are `force-dynamic`** (set on `admin/(shell)/layout.tsx`). They are the one place
   a prerendered snapshot is always wrong. Public routes stay static and are refreshed by the
   `revalidatePath("/", "layout")` each write ends with.
+
+- **Three kinds of dangling reference fail silently, which is why they get their own scan.**
+  `resolveItems` skips an unknown `"post-79"` without a word, and `DynamicRenderer` returns `null`
+  for an unknown block name — so a deleted post, a deleted image or a typo'd block name makes content
+  *disappear* from a page that still returns 200. Nothing in the write path catches these after the
+  fact: every guard in Task 05 runs at write time, while the damage arrives through a forced image
+  delete, a hand-edited `posts.json` or a `git revert`. `src/lib/orphan-scan.ts` is the scan, and it
+  is **pure** — same split as `block-zod.ts`/`body-validate.ts` — so `checkOrphans()` can feed it the
+  disk and `check:orphans` can feed it fabricated data to test the scanner itself. It walks the
+  schema *and* regex-matches `/files/…` inside every string, because several blocks carry CMS HTML
+  with `<img src>` inside a richtext value that a schema walk cannot see. Path comparison is
+  case-sensitive on purpose: Render is Linux, so `Anh.webp` vs `anh.webp` is a broken image there and
+  a working one on the editor's Windows machine. It reads `/assets/` recursively for the same reason
+  `listOriginalAssetImages()` does — miss `assets/ui/` and the scan condemns the icons the site is
+  currently showing. Surfaced at `/admin/health`, at `GET /api/admin/health`, and — for the one
+  delete that can create an orphan — in the response of `DELETE /api/admin/media/<name>?force=1`,
+  which names page, block and field rather than repeating `findMediaReferences`'s bare count.
+
+- **Login is rate-limited per IP, in memory, with no global counter** (`src/lib/login-rate-limit.ts`).
+  Per-IP is the deliberate half: a global counter would stop an attacker rotating IPs, but it would
+  also let anyone on the internet lock the operator out of their own site, and with one account
+  behind a scrypt hash that trade is a loss. The counter is consulted before the password check, so
+  a locked-out caller never spends a `scrypt`. It resets on deploy — in-memory state on a
+  single-process service, written down here so nobody later mistakes it for something sturdier. A
+  lockout writes **one** audit line, not one per attempt: `admin-log.jsonl` is committed, so a line
+  per request would turn the login box into a way for strangers to grow the repo.
+  `x-forwarded-for` is read from the **last** entry, not the first — proxies append, so the last one
+  is what Render's edge actually saw, while the first is whatever the caller typed.
+
+- **`check:security` enumerates routes from the filesystem rather than a hand-written list.** That is
+  the whole point of it: a write endpoint is never reached by clicking in the admin, so "log out and
+  press Save" proves only that a button is inert. A route added next month is knocked on
+  automatically, even by someone who never heard of the script. It also asserts statically that every
+  handler calls `requireSession()`, so a `matcher` typo is not the only thing in the way.
 
 - **It shares no CSS with the site.** `globals.css` is imported by `(site)/layout.tsx`, never by the
   root layout, and Next code-splits CSS per route, so the vendored Quasar/Swiper bundle cannot reach

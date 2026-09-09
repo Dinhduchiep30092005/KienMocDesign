@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 
 import { requireSession } from "@/lib/admin-auth";
 import { CONTENT_FILES } from "@/lib/content-store";
-import { findMediaReferences, resolveMediaPath } from "@/lib/media";
+import { findMediaReferences, MEDIA_URL_PREFIX, resolveMediaPath } from "@/lib/media";
+import { checkOrphans } from "@/lib/orphan-check";
 
 /** Human labels for the content files, for the "in use in…" warning. */
 const FILE_LABELS: Record<keyof typeof CONTENT_FILES, string> = {
@@ -40,7 +41,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ nam
  *
  * A referenced image is the one deletion with an immediate, visible consequence — a broken picture
  * on the live site — so it takes a deliberate second request carrying `?force=1` to go through.
- * Task 07 turns the same reference scan into a full orphan check across the whole snapshot.
+ *
+ * When it does go through, the response carries the orphan check's own account of what just broke:
+ * page, block and field for every spot now pointing at nothing. `findMediaReferences` counts
+ * occurrences in the raw JSON text, which is the right tool for "may I delete this" but cannot say
+ * *where* — and "3 chỗ" is not something anyone can act on an hour later. Running the scan here
+ * rather than leaving it to `/admin/health` is the difference between being told at the moment of
+ * the decision and finding out on the next sweep.
  */
 export async function DELETE(request: Request, { params }: { params: Promise<{ name: string }> }) {
   const denied = await requireSession();
@@ -72,5 +79,14 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ n
     return NextResponse.json({ error: "Không xoá được tệp" }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true, name, forced: references.length > 0 });
+  // Chỉ quét khi vừa xoá một ảnh đang được dùng: xoá một ảnh không ai trỏ tới thì không thể sinh ra
+  // chỗ hỏng nào, và phép quét cả site không đáng chạy cho mỗi lần dọn thư viện.
+  let orphans: Awaited<ReturnType<typeof checkOrphans>>["issues"] = [];
+  if (references.length > 0) {
+    const url = MEDIA_URL_PREFIX + name;
+    const report = await checkOrphans();
+    orphans = report.issues.filter((issue) => issue.value === url);
+  }
+
+  return NextResponse.json({ ok: true, name, forced: references.length > 0, orphans });
 }

@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
+import type { OrphanIssue } from "@/lib/orphan-scan";
+
 export type MediaItem = {
   name: string;
   url: string;
@@ -23,6 +25,7 @@ const FILE_LABELS: Record<string, string> = {
   categories: "nội dung trang",
   posts: "bài viết",
   contact: "thông tin liên hệ",
+  floatingButtons: "nút liên hệ nổi",
 };
 
 function formatSize(bytes: number): string {
@@ -63,6 +66,14 @@ export default function MediaLibrary({
   const [refsLoading, setRefsLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  /**
+   * Những chỗ vừa gãy vì lần xoá cưỡng bức gần nhất.
+   *
+   * Hộp thoại đóng lại ngay sau khi xoá, nên danh sách này phải sống ở ngoài nó — bằng không thông
+   * tin quan trọng nhất của cả thao tác biến mất cùng lúc với cái nút vừa bấm. Nó ở lại cho tới khi
+   * người dùng tự đóng: đây là việc còn phải làm, không phải một thông báo thoáng qua.
+   */
+  const [broken, setBroken] = useState<{ name: string; orphans: OrphanIssue[] } | null>(null);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -162,12 +173,13 @@ export default function MediaLibrary({
         `/api/admin/media/${encodeURIComponent(item.name)}${force ? "?force=1" : ""}`,
         { method: "DELETE" },
       );
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json()) as { error?: string; orphans?: OrphanIssue[] };
       if (!response.ok) {
         setDeleteError(data.error ?? "Xoá thất bại");
         return;
       }
       setSelected(null);
+      setBroken(data.orphans?.length ? { name: item.name, orphans: data.orphans } : null);
       startTransition(() => router.refresh());
     } catch {
       setDeleteError("Không kết nối được tới máy chủ");
@@ -230,6 +242,28 @@ export default function MediaLibrary({
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {broken ? (
+        <div className="adm-note adm-note--alert">
+          <strong>Đã xoá {broken.name}, và {broken.orphans.length} chỗ đang trỏ tới nó giờ hỏng:</strong>
+          <ul>
+            {broken.orphans.map((issue, index) => (
+              <li key={`${issue.slug}-${issue.field}-${index}`}>
+                {issue.where}
+                {issue.block === null ? "" : ` · khối ${issue.block + 1} (${issue.blockName})`} ·{" "}
+                <code className="adm-code">{issue.field}</code>
+              </li>
+            ))}
+          </ul>
+          Mở từng trang để chọn ảnh khác. Danh sách đầy đủ luôn có ở{" "}
+          <a href="/admin/health">Kiểm tra dữ liệu</a>.
+          <div className="adm-quickedit__actions">
+            <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setBroken(null)}>
+              Đã hiểu
+            </button>
+          </div>
+        </div>
       ) : null}
 
       <div className="adm-toolbar">

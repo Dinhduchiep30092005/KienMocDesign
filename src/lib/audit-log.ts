@@ -29,7 +29,8 @@ export type AuditAction =
   | "restore"
   | "menu"
   | "settings"
-  | "sync-failed";
+  | "sync-failed"
+  | "login-blocked";
 
 export type AuditEntry = {
   /** ISO 8601, có múi giờ. */
@@ -51,6 +52,7 @@ export const ACTION_LABELS: Record<AuditAction, string> = {
   menu: "Sửa menu",
   settings: "Sửa cài đặt",
   "sync-failed": "KHÔNG ĐỒNG BỘ ĐƯỢC",
+  "login-blocked": "KHOÁ ĐĂNG NHẬP",
 };
 
 /**
@@ -99,6 +101,27 @@ export async function logSyncFailure(slug: string, reason: string): Promise<void
     action: "sync-failed",
     slug,
     detail: reason,
+  });
+}
+
+/**
+ * Một IP vừa bị khoá vì gõ sai mật khẩu quá nhiều lần.
+ *
+ * Ghi **một dòng cho mỗi lần khoá**, không phải mỗi lần gõ sai: file này nằm trong `src/data` và
+ * được commit cùng lần ghi dữ liệu kế tiếp, nên một dòng cho mỗi yêu cầu sẽ biến ô đăng nhập thành
+ * cách để người lạ làm phình repo. Một dòng mỗi 15 phút mỗi IP thì vừa đủ để trả lời câu "có ai
+ * đang dò mật khẩu không" mà không tự trở thành lỗ hổng.
+ *
+ * `by` là IP chứ không phải tên tài khoản — người gõ sai thì chưa phải ai cả, và IP mới là thứ duy
+ * nhất tra được về sau.
+ */
+export async function logLoginBlocked(key: string): Promise<void> {
+  await appendAudit({
+    at: new Date().toISOString(),
+    by: key,
+    action: "login-blocked",
+    slug: "",
+    detail: "Khoá tạm thời sau nhiều lần đăng nhập sai liên tiếp.",
   });
 }
 
