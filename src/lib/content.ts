@@ -17,9 +17,6 @@ export const CONTACT_TYPE = {
   mapUrl: 4,
 } as const;
 
-export const DEFAULT_MAP_URL =
-  "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d7450.612577166632!2d105.767518!3d20.980356!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ad000a190fc9%3A0x232c9a6e56b3cda8!2zQ8O0bmcgdHkgVE5ISCBLaeG6v24gVHLDumMgJiBO4buZaSBUaOG6pXQgTlVUIERlc2lnbg!5e0!3m2!1svi!2sus!4v1763627868891!5m2!1svi!2sus";
-
 export const DEFAULT_NO_IMAGE = "/assets/defaultNoImage_large-DToltCLk.png";
 
 /** The two lists `resolveItems` looks ids up in. */

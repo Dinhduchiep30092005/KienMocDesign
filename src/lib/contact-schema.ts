@@ -24,6 +24,11 @@ export type ContactFieldSpec = {
   placeholder?: string;
   /** Ô `detail` nhiều dòng (địa chỉ, địa chỉ nhúng bản đồ). */
   multiline?: boolean;
+  /**
+   * Không được để trống. Chỉ bản đồ mang cờ này: nó là nguồn duy nhất cho cả 16 khối bản đồ, và
+   * trước đây thiếu nó thì site lặng lẽ hiện một địa chỉ cứng trong mã trông như thật.
+   */
+  required?: boolean;
 };
 
 /**
@@ -57,8 +62,9 @@ export const CONTACT_FIELDS: ContactFieldSpec[] = [
     type: CONTACT_TYPE.mapUrl,
     label: "Bản đồ Google Maps",
     defaultName: "Bản đồ",
-    hint: "Google Maps → Chia sẻ → Nhúng bản đồ, rồi lấy địa chỉ trong src của iframe. Để trống thì dùng bản đồ mặc định.",
+    hint: "Google Maps → Chia sẻ → Nhúng bản đồ, rồi lấy địa chỉ trong src của iframe. Đây là địa chỉ dùng cho mọi khối bản đồ trên site.",
     multiline: true,
+    required: true,
   },
 ];
 
@@ -102,12 +108,22 @@ function checkUrl(detail: string): string | null {
 /**
  * Lỗi của ô `detail` theo `type`, hoặc `null` nếu hợp lệ.
  *
- * Ô trống **không** phải lỗi ở đây: một mục chưa điền thì đơn giản là chưa dùng, và
+ * Ô trống **không** phải lỗi với hầu hết các mục: một mục chưa điền thì đơn giản là chưa dùng, và
  * `mergeContactEntries` bỏ nó ra khỏi file thay vì ghi một dòng rỗng lên chân trang.
+ *
+ * Bản đồ là ngoại lệ, và phép kiểm phải nằm **trước** nhánh bỏ qua ô trống ở dưới. Nó là nguồn duy
+ * nhất cho mọi khối bản đồ kể từ khi `DEFAULT_MAP_URL` bị bỏ, nên bỏ trống không còn nghĩa là "chưa
+ * dùng" mà là *xoá bản đồ khỏi 16 trang*. Để lọt xuống `mergeContactEntries` thì mục này bị loại
+ * khỏi file, và trang vẫn trả 200 với một khoảng trắng ở chỗ bản đồ — đúng kiểu hỏng lặng lẽ mà
+ * repo này chặn ngay tại đường ghi.
  */
 export function checkContactDetail(type: number, detail: string): string | null {
   const value = detail.trim();
-  if (!value) return null;
+
+  if (!value) {
+    const spec = CONTACT_FIELDS.find((field) => field.type === type);
+    return spec?.required ? `${spec.label}: chưa nhập, đây là mục bắt buộc` : null;
+  }
 
   switch (type) {
     case CONTACT_TYPE.email:
@@ -184,6 +200,9 @@ export function mergeContactEntries(
 
   for (const draft of drafts) {
     const detail = draft.detail.trim();
+    // Mục bắt buộc không bao giờ tới đây rỗng — `validateContactDrafts` đã chặn ở endpoint. Bỏ qua
+    // nó ở đây chỉ là lớp thứ hai: loại một mục bắt buộc khỏi file là cách bản đồ biến mất khỏi 16
+    // trang mà không có lấy một dòng lỗi.
     if (!detail) continue;
 
     const previous = byType.get(draft.type);

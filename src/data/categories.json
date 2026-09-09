@@ -177,7 +177,6 @@
    {
     "name": "MapSection",
     "props": {
-     "mapUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3725.306156702649!2d105.76494307584036!3d20.980361289437955!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ad000a190fc9%3A0x232c9a6e56b3cda8!2zQ8O0bmcgdHkgVE5ISCBLaeG6v24gVHLDumMgJiBO4buZaSBUaOG6pXQgTlVUIERlc2lnbg!5e0!3m2!1svi!2s!4v1768634253344!5m2!1svi!2s",
      "height": "40"
     }
    }

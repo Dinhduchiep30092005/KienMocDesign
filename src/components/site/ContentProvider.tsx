@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo } from "react";
 
-import { resolveItems as resolveItemsFrom } from "@/lib/content";
+import { CONTACT_TYPE, resolveItems as resolveItemsFrom } from "@/lib/content";
 import type {
   ClientCategory,
   ClientContent,
@@ -43,6 +43,20 @@ export function useCategories(): ClientCategory[] {
 
 export function useContactInfo(): ContactInfo[] {
   return useContent().contactInfo;
+}
+
+/**
+ * Địa chỉ nhúng bản đồ dùng chung cho cả site, lấy từ `contact.json`.
+ *
+ * Một nguồn sự thật duy nhất, cố ý không có giá trị dự phòng cứng trong mã. Trước đây thiếu giá
+ * trị thì rơi về một hằng số `DEFAULT_MAP_URL`, nên một ô bị bỏ trống vẫn **render ra một địa chỉ
+ * trông có vẻ đúng** — địa chỉ cũ của bản gốc — và người sửa không thể nhận ra là mình chưa điền.
+ * Nay màn hình Cài đặt bắt buộc trường này, còn ở đây thiếu thì trả chuỗi rỗng và khối bản đồ
+ * không vẽ gì cả: im lặng nhưng nhìn thấy được, hơn là sai mà giống đúng.
+ */
+export function useMapUrl(): string {
+  const entry = useContactInfo().find((item) => item.type === CONTACT_TYPE.mapUrl);
+  return entry?.detail?.trim() ?? "";
 }
 
 export function useFloatingButtons(): FloatingButton[] {
